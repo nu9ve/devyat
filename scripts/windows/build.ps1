@@ -3,12 +3,16 @@
 #   build\icons\stalker\            íconos por variante y logos del MSIX (nu9ve-icon-v1 §4), si faltan o el core cambió
 #   engine\target\release\          devyat-engine.exe, con el Rust de engine\rust-toolchain.toml
 #   agent\target\release\           nu9ve.exe, el agente que devyat ofrece instalar, de la copia fijada del core
+#   build\ThirdParty.txt            las licencias de terceros, que «Acerca de» abre
 #   dist\windows\app\               la app publicada, con el motor y el agente a un lado: se abre sin instalar
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\build.ps1 [-SkipEngine] [-SkipApp]
 #   -SkipEngine usa el motor y el agente ya compilados. -SkipApp deja la app a package-msix.ps1.
 param([switch]$SkipEngine, [switch]$SkipApp)
 . (Join-Path $PSScriptRoot 'lib.ps1')
+. (Join-Path $CoreScripts 'private-paths.ps1')
+# Lo que se compila aquí se reparte: no debe llevar la carpeta de quien lo compiló.
+Set-PrivatePaths $Repo 'devyat'
 $version = Get-DevyatVersion
 Write-Output "devyat $version"
 if (-not $SkipApp) { Assert-Dotnet }
@@ -44,7 +48,17 @@ foreach ($file in $engine, $agent) {
     if (-not (Test-Path $file)) { throw "Falta ${file}: corre build.ps1 sin -SkipEngine." }
 }
 
-# 3. App. Su .csproj copia los íconos, los sonidos, el motor y el agente que encuentra.
+# 3. Las licencias de lo que va dentro: MIT, BSD e ISC las piden en cada copia. Lee lo que ya bajaron cargo y NuGet.
+Assert-Dotnet
+Assert-Rust (Join-Path $Repo 'engine')
+& dotnet restore $AppProject -r win-x64 --nologo -v quiet
+Assert-Native 'dotnet restore'
+& py -3 -I (Join-Path $Repo 'scripts\third-party.py') (Join-Path $Repo 'build\ThirdParty.txt') --target x86_64-pc-windows-msvc `
+    --workspace (Join-Path $Repo 'engine\Cargo.toml') --workspace (Join-Path $Repo 'agent\Cargo.toml') `
+    --assets (Join-Path (Split-Path -Parent $AppProject) 'obj\project.assets.json')
+Assert-Native 'third-party.py'
+
+# 4. App. Su .csproj copia los íconos, los sonidos, el motor y el agente que encuentra.
 if (-not (Test-Path (Join-Path $Repo 'build\sounds'))) {
     Write-Warning 'Sin build\sounds: devyat no suena. El paquete de sonidos lo exporta el core (nu9ve-sound-v1 §4 y §9).'
 }

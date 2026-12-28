@@ -1,5 +1,6 @@
 ﻿# Instala devyat en este equipo de desarrollo: empaqueta, firma, instala con devyatSetup.exe --quiet y lo abre.
-# El Setup cierra un devyat abierto con calma, y se niega si está grabando.
+# El Setup cierra un devyat abierto con calma, se niega si está grabando y, al terminar, quita el paquete de cuando la app
+# se llamaba Stalker; si sigue abierto, lo dice y se quita al volver a correr con -SkipPackage.
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\install.ps1 [-NoOpen] [-SkipEngine] [-SkipPackage]
 #   -SkipPackage instala el último devyatSetup.exe que dejó package-msix.ps1.
@@ -32,16 +33,6 @@ $installed = Get-AppxPackage -Name $Identity
 if (-not $installed) { throw "El Setup terminó bien, pero Windows no muestra $Identity." }
 Write-Output "Instalado: devyat $($installed.Version) en $($installed.InstallLocation)"
 
-# El paquete de cuando la app se llamaba Stalker: para Windows es otra app, y quedarían dos. Sus datos no están en él.
-$former = Get-AppxPackage -Name 'app.nu9ve.stalker'
-if ($former) {
-    if (@(Get-Process -Name 'Stalker', 'stalker-engine' -ErrorAction SilentlyContinue).Count -gt 0) {
-        Write-Warning 'La versión anterior (Stalker) está abierta. Elige Salir en su ícono y vuelve a correr install.ps1 -SkipPackage para quitarla.'
-        return
-    }
-    $former | Remove-AppxPackage
-    Write-Output "Quitada: la versión anterior, Stalker $($former.Version). Sus grabaciones y ajustes se conservan."
-}
 if ($NoOpen) { return }
 $loose = @(Get-Process -Name 'devyat' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and -not $_.Path.StartsWith($installed.InstallLocation, [StringComparison]::OrdinalIgnoreCase) })
 if ($loose.Count -gt 0) {

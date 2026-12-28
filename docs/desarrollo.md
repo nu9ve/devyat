@@ -103,7 +103,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\build.ps1   
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\package-msix.ps1  # el MSIX y dist\windows\setup\devyatSetup.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\install.ps1       # empaqueta, instala y abre
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\uninstall.ps1     # lo quita; tus archivos se quedan
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\release.ps1       # la descarga, en dist\windows\release; no la publica
 ```
+
+Además hace falta Python 3 (`py -3`): escribe `ThirdParty.txt`, las licencias de lo que va dentro, que «Acerca de» abre. Los
+binarios no llevan la carpeta de quien los compiló, y `release.ps1` se niega si alguno la nombra.
+
+`release.ps1` firma con `CN=nu9ve.xyz`, que sólo tiene quien publica; los demás scripts, con el certificado de desarrollo
+`CN=nu9ve dev (local)`, que se crea solo. Para Windows, otra firma u otro nombre es otra app: el Setup quita la anterior al
+terminar.
 
 El paquete va firmado con un certificado de desarrollo. La primera vez hay que decirle a Windows
 que confíe en él, como administrador: `install.ps1` se detiene y muestra la orden exacta. El Setup

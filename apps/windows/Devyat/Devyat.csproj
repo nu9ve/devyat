@@ -51,6 +51,14 @@
   <ItemGroup>
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- Las licencias de terceros, que «Acerca de» abre: las escribe scripts\third-party.py al empaquetar. -->
+  <PropertyGroup>
+    <DevyatNotices Condition="'$(DevyatNotices)' == ''">$(MSBuildThisFileDirectory)..\..\..\build\ThirdParty.txt</DevyatNotices>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(DevyatNotices)" Link="ThirdParty.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('$(DevyatNotices)')" />
+  </ItemGroup>
   <!-- Los íconos generados, por variante (nu9ve-icon-v1 §6): <variante>\app.ico, su imagen y la marca de la barra. -->
   <ItemGroup>
     <Content Include="$(DevyatIcons)\**\app.ico;$(DevyatIcons)\**\icon-1024.png;$(DevyatIcons)\**\mark-20@3x.png"

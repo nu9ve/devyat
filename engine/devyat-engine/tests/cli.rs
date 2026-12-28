@@ -237,7 +237,7 @@ fn what_is_recovered_goes_to_a_new_file_outside() {
     let inside = folder.join("otra.wav");
     let answer = run(library.path(), &["voice", bundle, inside.to_str().unwrap()]);
     assert_eq!(answer.code, 1);
-    assert!(answer.errors.contains("fuera de cualquier bundle .devyat"));
+    assert!(answer.errors.contains("fuera de cualquier sesión"));
 
     let answer = run(library.path(), &["backup", bundle, &path("respaldo.mp4")]);
     assert_eq!(answer.code, 1);

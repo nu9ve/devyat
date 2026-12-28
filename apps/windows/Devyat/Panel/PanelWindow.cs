@@ -293,12 +293,28 @@ sealed partial class PanelWindow : Window
         AutomationProperties.SetName(mark, "Identidad Dévyat', nueve en ruso");
         var all = UI.Column(8, icon, UI.Text("devyat", TextRole.Display, 22), mark, UI.Text("Grabador local de pantalla, audio y eventos para editar en Clipper."),
             UI.Text($"Versión {App.Version}", TextRole.Mono), UI.Text("Windows " + Environment.OSVersion.Version.ToString(3), TextRole.Mono));
+        // Only a packaged build has it (scripts/windows/package-msix.ps1).
+        var notices = Path.Combine(AppContext.BaseDirectory, "ThirdParty.txt");
+        if (File.Exists(notices)) all.Children.Add(UI.Button("Licencias de terceros", () => OpenNotices(notices)));
         foreach (var one in all.Children.OfType<FrameworkElement>())
         {
             one.HorizontalAlignment = HorizontalAlignment.Center;
             if (one is TextBlock words) words.TextAlignment = TextAlignment.Center;
         }
         return all;
+    }
+
+    /// <summary>Opens a copy: Windows does not let another program read inside an installed package.</summary>
+    static void OpenNotices(string notices)
+    {
+        try
+        {
+            var copy = Path.Combine(Path.GetTempPath(), "devyat-licencias-de-terceros.txt");
+            File.Copy(notices, copy, overwrite: true);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(copy) { UseShellExecute = true })?.Dispose();
+        }
+        // Nothing opens a .txt here, or it is open in a program that holds it: there is nothing to undo.
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }
     }
 
     async void AskRetitle()

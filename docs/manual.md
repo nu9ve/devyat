@@ -256,7 +256,7 @@ también el ruido.
 Graba lo mismo y deja la misma carpeta de sesión para Clipper. Un motor en Rust
 (`devyat-engine.exe`) graba y guarda, y una app en WinUI 3 (`devyat.exe`) pone el ícono,
 el panel, Configuración y lo que se ve al grabar. Versión 0.7.0, contrato
-`devyat-clipper/1` revisión 1.8. **Todavía no se anuncia:** faltan las
+`devyat-clipper/1` revisión 1.9. **Todavía no se anuncia:** faltan las
 [pruebas a mano](estado.md#windows). Qué está igual, distinto o falta, función
 por función: [tabla de paridad](windows-parity.md).
 
@@ -280,6 +280,12 @@ Si otra app ya tiene un atajo, el panel lo dice.
 | Lo que comparte con la suite: registro, señal de grabación, elementos | `%LOCALAPPDATA%\nu9ve` |
 
 Desinstalar no borra ninguna de las tres.
+
+**Instalarla** (todavía no hay una para descargar). `devyatSetup.exe` es un solo archivo. nu9ve firma sus descargas con un
+certificado propio, `CN=nu9ve.xyz`, por el que no responde nadie más: SmartScreen avisa al abrirlo («Más información» →
+«Ejecutar de todas formas») y, la primera vez, el Setup ofrece confiar en ese certificado, que es lo único que pide permiso
+de administrador. Al terminar quita la versión que se llamaba Stalker, si está cerrada, y conserva tus grabaciones y
+ajustes; «iniciar con Windows» se enciende otra vez en Configuración.
 
 **Distinto de la Mac:**
 

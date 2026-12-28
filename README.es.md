@@ -28,7 +28,7 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 
 - *Devyat* es nueve en ruso.
 - Todavía no hay descarga: se compila.
-- También hay una versión para Windows 11, con [algunas diferencias](docs/windows-parity.md). No se ha compilado ni probado desde que la app cambió de nombre, el 28 de diciembre de 2026.
+- También hay una versión para Windows 11, con [algunas diferencias](docs/windows-parity.md). Compila y pasa sus pruebas desde que la app cambió de nombre, el 28 de diciembre de 2026, pero nadie ha grabado con ella todavía.
 
 ## Compilarla
 

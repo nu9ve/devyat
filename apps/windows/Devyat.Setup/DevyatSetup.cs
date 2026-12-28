@@ -51,6 +51,8 @@ static class DevyatSetup
     {
         Voice = new("devyat", TrustScript: @"vendor\nu9ve-core\scripts\windows\trust-dev-cert.ps1", DataFolder: @"Videos\devyat"),
         Identity = Identity,
+        // Hasta el 28 de diciembre de 2026 se llamó Stalker, y para Windows ése es otro paquete.
+        Former = ["app.nu9ve.stalker"],
         Before = Blocker.Wait,
         Styles =
         [
