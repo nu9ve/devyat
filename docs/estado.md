@@ -17,8 +17,11 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Visto en una Mac con Apple Silicon:** grabaciones cortas, notas de voz, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
 
+**El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. Visto instalar desde un disco de prueba y abrir la copia, sin sonido.
+
 **Falta comprobar:**
 
+- el instalador con música, con VoiceOver, con devyat grabando y desde una descarga notarizada en otra Mac;
 - grabaciones de una y dos horas, y su exportación completa;
 - diez minutos en silencio, y un micrófono que cambia a mitad de la grabación;
 - un corte a propósito (`kill -9`, disco lleno, pantalla que se desconecta) y recuperar esa sesión;
@@ -34,7 +37,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
 
-**Falta comprobar:** que compile con su nombre nuevo (el cambio se escribió en una Mac) y lo que copia de Stalker, grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
+**Falta comprobar:** el letrero «devyat» del estilo Moderno del Setup, que decía Stalker; que compile con su nombre nuevo (el cambio se escribió en una Mac) y lo que copia de Stalker, grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
 
 ## Lo que no hace
 

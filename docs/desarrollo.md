@@ -7,7 +7,7 @@ el identificador (`app.nu9ve.devyat`). En el código, los módulos y los tipos s
 
 | Carpeta | Qué guarda |
 | --- | --- |
-| `apps/mac` | La app de Mac: `Package.swift`, `Sources`, `Tests` y `packaging` (Info.plist y permisos). Para Xcode, abre `apps/mac/Package.swift` |
+| `apps/mac` | La app de Mac: `Package.swift`, `Sources`, `Tests` y `packaging` (Info.plist, permisos y la ventana del `.dmg`). Para Xcode, abre `apps/mac/Package.swift` |
 | `apps/windows` | La app de Windows, en C# y WinUI 3 |
 | `engine` | El motor en Rust de la versión de Windows |
 | `agent` | El agente de la suite que va dentro de la app |
@@ -53,6 +53,21 @@ nombre, macOS los pide una vez más. Para distribuir,
 `zsh scripts/release.sh` compila desde un commit limpio, firma con Developer ID,
 notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
 (`--check` dice qué falta). Nunca se ha corrido contra Apple. La app no está en sandbox.
+
+**El instalador de la Mac** va dentro de la app ([`Installer`](../apps/mac/Sources/Devyat/Installer/DevyatInstaller.swift)), sobre
+`Nu9veStage` del core: abierta desde su disco, devyat enseña la caja y se copia sola a Aplicaciones, o adonde ya esté. No
+usa otro programa ni pide contraseña, y arrastrarla sigue sirviendo. El arte y la música son los del Setup de Windows
+(`apps/windows/Devyat.Setup/Assets`); `build-app.sh` los copia al bundle, 5,6 MB los dos estilos.
+
+```sh
+open -n --env DEVYAT_INSTALLER=demo dist/devyat.app        # lo enseña sin instalar nada
+open -n --env DEVYAT_INSTALLER=/ruta/absoluta dist/devyat.app   # instala ahí, para probar
+DEVYAT_INSTALLER_PICTURES=/carpeta swift test --package-path apps/mac --filter InstallerTests   # cada página, en PNG
+DEVYAT_WRITE_WINDOW=1 swift test --package-path apps/mac --filter InstallerTests                # redibuja la ventana del disco
+```
+
+`DEVYAT_INSTALLER_SILENT=1` lo abre sin sonido, y `--no-install` abre la app desde el disco. Instalar de verdad guarda el
+ícono del estilo elegido; con una ruta de prueba también.
 
 **Modo QA:** `DEVYAT_QA_ROOT=/ruta/absoluta` hace de carpeta de inicio para
 presets, `library.json`, journals de retitle y la biblioteca por defecto

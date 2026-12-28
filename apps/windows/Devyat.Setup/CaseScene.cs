@@ -26,7 +26,7 @@ sealed class CaseScene(string style, bool printed) : StageScene
         handle = await Layer("asa", 220, 20, 319.5, 226);
         closed = await Layer("broches", 182, 259, 395, 81);
         open = await Layer("abiertos", 182, 236, 395, 104);
-        name = printed ? await Layer("nombre", 152, 119, 457.5, 126.5) : await Layer("nombre", 124, 119, 516.5, 103.5);
+        name = await Layer("nombre", 152, 119, 457.5, 126.5);
         shadow = StageArt.Shadow(device, box, 9, 0, 7, printed ? 0.4 : 0.62, scale);
         lifted = StageArt.Shadow(device, name, 4, 2, 5, 0.55, scale);
         lamp = new(device, [new() { Position = 0, Color = Rgb(0xFFE9E0, 0.95) }, new() { Position = 0.24f, Color = Rgb(0xFF3A2A, 0.75) }, new() { Position = 1, Color = Rgb(0xFF1A10, 0) }]) { Center = new(680, 372), RadiusX = 42, RadiusY = 42 };

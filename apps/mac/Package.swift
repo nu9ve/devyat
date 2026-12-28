@@ -52,6 +52,7 @@ let package = Package(
             .product(name: "Nu9veSound", package: "swift"),
             .product(name: "Nu9veSoundUI", package: "swift"),
             .product(name: "Nu9veSpeech", package: "swift"),
+            .product(name: "Nu9veStage", package: "swift"),
             .product(name: "Nu9veSurface", package: "swift"),
             .product(name: "NuMacShell", package: "swift"),
             .product(name: "Nu9vePeriod", package: "swift"),
@@ -89,6 +90,7 @@ let package = Package(
             .product(name: "Nu9veMIDI", package: "swift"),
             .product(name: "Nu9veSound", package: "swift"),
             .product(name: "Nu9veSoundUI", package: "swift"),
+            .product(name: "Nu9veStage", package: "swift"),
             .product(name: "Nu9veTheme", package: "swift"),
             .product(name: "Nu9veSurface", package: "swift"),
             .product(name: "Nu9veSurfaceTesting", package: "swift")

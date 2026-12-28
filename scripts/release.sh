@@ -23,6 +23,6 @@ zsh scripts/build-app.sh
 args=()
 [[ -n "$identity" ]] && args=(--identity "$identity")
 python3 -I vendor/nu9ve-core/scripts/nu9ve_sign.py release dist/devyat.app --product devyat \
-    --profile "${DEVYAT_NOTARY_PROFILE:-nu9ve-notary}" --out releases \
+    --profile "${DEVYAT_NOTARY_PROFILE:-nu9ve-notary}" --out releases --window apps/mac/packaging/window \
     --inner Contents/MacOS/devyat-session --inner Contents/MacOS/nu9ve \
     --team-requirement Contents/MacOS/nu9ve --entitlements apps/mac/packaging/Devyat.entitlements $args

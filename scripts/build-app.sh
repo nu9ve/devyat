@@ -38,6 +38,13 @@ cp "$icons/bender/AppIcon.icns" "$resources/AppIcon.icns"
 cp "$icons/original/AppIcon.icns" "$resources/AppIconOriginal.icns"
 cp "$icons/bender/template-18.png" "$resources/MenuBarTemplate.png"
 cp "$icons/bender/template-36.png" "$resources/MenuBarTemplate@2x.png"
+# The case that installs the app from its disk image (apps/mac/Sources/Devyat/Installer): the art and the music of the
+# Windows Setup, one folder per style.
+for style in original devyat; do
+    mkdir -p "$resources/Installer/$style"
+    cp apps/windows/Devyat.Setup/Assets/$style/{asa,broches,abiertos,caja,nombre}{.jpg,-alfa.png} \
+        apps/windows/Devyat.Setup/Assets/$style/{calma,lleno,efectos}.m4a "$resources/Installer/$style/"
+done
 # The licenses of the crates inside the agent: MIT, BSD and ISC ask for them in every copy. «Acerca de» opens the file.
 PATH="$agent_toolchain:$PATH" python3 -I scripts/third-party.py "$resources/ThirdParty.txt" \
     --target "$(uname -m | sed 's/arm64/aarch64/')-apple-darwin"
