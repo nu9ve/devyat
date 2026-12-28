@@ -6,16 +6,16 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 | | Mac | Windows |
 | --- | --- | --- |
-| Versión | 0.5.0 | 0.7.0 |
+| Versión | 0.5.1 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | Todavía no. El `.dmg` de la 0.5.0 (Apple Silicon) está firmado y notarizado, sin publicar | Todavía no. Se compila |
+| Descarga | Todavía no. El `.dmg` de la 0.5.1 (Apple Silicon) está firmado y notarizado, sin publicar | Todavía no. Se compila |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
 
 **Con pruebas automáticas:** el formato de la sesión, el origen común de todos los archivos, la voz, los eventos de teclado y mouse, el cambio de proyecto, las notas y su clasificación, el servidor MCP, y la lectura de lo que dejó Stalker.
 
-**Visto en una Mac con Apple Silicon:** grabaciones cortas, notas de voz, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
+**Visto en una Mac con Apple Silicon:** grabaciones cortas, con una nota de voz a la mitad, notas sueltas, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
 
 **El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. Visto instalar desde un disco de prueba y abrir la copia, sin sonido.
 
@@ -27,7 +27,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 - un corte a propósito (`kill -9`, disco lleno, pantalla que se desconecta) y recuperar esa sesión;
 - dos pantallas a la vez, una de ellas 4K;
 - cuánto se separa un clic del cuadro en que se ve;
-- la onda de la voz en el recuadro de la cámara, en una grabación real;
+- que las ondas de la voz vayan fluidas al grabar con la Mac cargada: en la 0.5.0 daban tirones; desde la 0.5.1 las mueve Core Animation y en una medición aparte cuestan la cuarta parte;
 - VoiceOver en Controles;
 - una Mac con Intel: el `.dmg` es sólo para Apple Silicon.
 

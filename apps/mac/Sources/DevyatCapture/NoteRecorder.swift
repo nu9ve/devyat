@@ -21,6 +21,7 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
 
     // Everything below is confined to `queue`, except `session`, owned by start/stop on the main actor.
     private let queue = DispatchQueue(label: "app.devyat.note", qos: .userInitiated)
+    private let reader = FloatReader()
     private let voice: VoiceProcessing
     private let live: AsyncStream<SpeechAudio>.Continuation
     private var handle: FileHandle?
@@ -103,7 +104,7 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
 
     private func take(_ given: AVAudioPCMBuffer, hostNS: Int64?) {
         guard !finished, failure == nil else { return }
-        guard let buffer = Self.float(given) else {
+        guard let buffer = reader.float(given) else {
             failure = "El micrófono entrega un formato que la nota no sabe leer (\(given.format.channelCount) canales)."
             return
         }
@@ -143,23 +144,6 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
         for sample in samples { sum += sample * sample }
         let rms = (sum / Float(samples.count)).squareRoot()
         return rms > 0 ? max(-120, 20 * log10(rms)) : -120
-    }
-
-    /// The buffer as Float32 non-interleaved (a session's microphone may deliver integers).
-    static func float(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-        if buffer.floatChannelData != nil { return buffer }
-        let channels = buffer.format.channelCount
-        // More than two channels (a Komplete Audio 6) need a layout, or the format is nil: discrete, as AudioMonitor.
-        let format = channels <= 2
-            ? AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: buffer.format.sampleRate, channels: channels, interleaved: false)
-            : AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | channels).map {
-                AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: buffer.format.sampleRate, interleaved: false, channelLayout: $0)
-            }
-        guard let format,
-              let converter = AVAudioConverter(from: buffer.format, to: format),
-              let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: buffer.frameLength) else { return nil }
-        do { try converter.convert(to: output, from: buffer) } catch { return nil }
-        return output
     }
 
     /// What the note captured.

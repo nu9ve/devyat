@@ -77,6 +77,8 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
     private var microphoneTap: (@Sendable (CMSampleBuffer, CMTime) -> Void)?
     private let voiceLock = NSLock()
     private var voice: (level: Float, at: Double) = (-120, 0)
+    /// Used on `queue`.
+    private let voiceReader = FloatReader()
     private let availableCapacity: @Sendable (URL) throws -> Int64?
     private let now: @Sendable () -> CMTime
     private var finishWaiters: [CheckedContinuation<SessionManifest, Error>] = []
@@ -115,7 +117,7 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     private func measureVoice(_ sample: CMSampleBuffer, channel: Int?) {
-        guard let copy = AudioMonitor.copy(sample), let buffer = NoteRecorder.float(copy) else { return }
+        guard let copy = AudioMonitor.copy(sample), let buffer = voiceReader.float(copy) else { return }
         let level = NoteRecorder.rmsDB(VoiceProcessor.mono(buffer, channel: channel))
         voiceLock.withLock { voice = (level, ProcessInfo.processInfo.systemUptime) }
     }

@@ -284,3 +284,26 @@ func aSpokenNoteIsTranscribedLiveAndSaved() async throws {
     #expect(abs(NoteRecorder.rmsDB([1, -1, 1, -1])) < 0.001)
     #expect(abs(NoteRecorder.rmsDB([0.1, -0.1]) - -20) < 0.01)
 }
+
+/// A microphone that delivers integers is read with one converter, not one per buffer, and hears the same; another only
+/// when its format changes. Six channels are the inputs of a Komplete Audio 6.
+@Test(arguments: [AVAudioChannelCount(1), 2, 6]) func integerBuffersShareOneConverter(channels: AVAudioChannelCount) throws {
+    func buffer(rate: Double, value: Int16) throws -> AVAudioPCMBuffer {
+        let layout = try #require(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | channels))
+        let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: rate, interleaved: true, channelLayout: layout)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 480))
+        buffer.frameLength = 480
+        let data = try #require(buffer.int16ChannelData)
+        for index in 0..<(480 * Int(channels)) { data[0][index] = value }
+        return buffer
+    }
+    let reader = FloatReader()
+    for step in 1...50 {
+        let value = Int16(step * 300)
+        let samples = VoiceProcessor.mono(try #require(reader.float(buffer(rate: 48_000, value: value))), channel: 0)
+        #expect(samples.count == 480 && samples.allSatisfy { abs($0 - Float(value) / 32_768) < 0.0001 })
+    }
+    #expect(reader.made == 1)
+    _ = try #require(reader.float(buffer(rate: 44_100, value: 1)))
+    #expect(reader.made == 2)
+}

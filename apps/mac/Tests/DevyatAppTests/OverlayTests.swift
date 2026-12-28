@@ -1,3 +1,4 @@
+import Combine
 import CoreGraphics
 import Foundation
 import Testing
@@ -53,10 +54,10 @@ import Testing
 
 /// The recording's waveform moves with the voice, rests in silence, and is not there without a microphone.
 @MainActor @Test func recordingWaveformFollowsTheVoice() {
-    let voice = RecordingVoiceState()
+    let voice = VoiceBars(count: 14, top: -26)
     #expect(!voice.listening)
     voice.take(-38)
-    #expect(voice.listening && voice.bars.count == RecordingVoiceState.count)
+    #expect(voice.listening && voice.bars.count == voice.count)
     #expect(voice.bars.first == 0)
     // A quiet microphone is still plain to see.
     let quiet = voice.bars.last ?? 0
@@ -65,4 +66,21 @@ import Testing
     #expect(voice.bars.last == 0 && voice.bars.dropLast().last == quiet)
     voice.take(nil)
     #expect(!voice.listening && voice.bars.allSatisfy { $0 == 0 })
+}
+
+/// A sample moves the waveform's own layers and publishes nothing: the overlay is not laid out again 24 times a second.
+@MainActor @Test func aSampleMovesOnlyTheWaveform() {
+    let note = NoteBubbleState(), view = WaveformView(count: 6)
+    view.frame = CGRect(x: 0, y: 0, width: 60, height: 40)
+    view.layoutSubtreeIfNeeded()
+    note.voice.add(view)
+    note.take(-20, elapsed: 1.01)
+    var changes = 0
+    let watch = note.objectWillChange.sink { changes += 1 }, voice = note.voice.objectWillChange.sink { changes += 1 }
+    for step in 1...20 { note.take(-20, elapsed: 1.01 + Double(step) / 24) }
+    #expect(changes == 0)
+    #expect((view.layer?.sublayers ?? []).allSatisfy { abs($0.bounds.height - 40 * OverlayLayout.bar(-20)) < 0.01 })
+    note.take(-20, elapsed: 2.0)
+    #expect(changes == 1 && note.elapsed == 2)
+    withExtendedLifetime((watch, voice)) {}
 }

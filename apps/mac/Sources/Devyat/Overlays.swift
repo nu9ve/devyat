@@ -135,28 +135,6 @@ private extension NSScreen {
 
 // MARK: - Recording overlay
 
-/// The voice while recording, beside the clock. On its own, so that each sample redraws only the waveform.
-@MainActor
-final class RecordingVoiceState: ObservableObject {
-    static let count = 14
-    /// What fills a bar: lower than in the note's big bubble. A quiet input (speech at -38 dB, which mic.wav raises when
-    /// the recording stops) has to show in a few points.
-    static let top: Float = -26
-    @Published private(set) var bars = [CGFloat](repeating: 0, count: RecordingVoiceState.count)
-    /// The session has a microphone.
-    @Published private(set) var listening = false
-
-    func take(_ level: Float?) {
-        if listening != (level != nil) { listening = level != nil }
-        guard let level else { return clear() }
-        bars = Array(bars.dropFirst()) + [OverlayLayout.bar(level, top: Self.top)]
-    }
-
-    private func clear() {
-        if bars.contains(where: { $0 > 0 }) { bars = [CGFloat](repeating: 0, count: Self.count) }
-    }
-}
-
 @MainActor
 final class RecordingClockState: ObservableObject {
     @Published var phase: RecordingState = .idle
@@ -166,7 +144,9 @@ final class RecordingClockState: ObservableObject {
     @Published var warning = false
     @Published var leaving = false
     var theme = OverlayTheme(palette: DevyatPalette(DevyatAppearanceRecord.defaults, systemDark: true))
-    let voice = RecordingVoiceState()
+    /// The voice while recording, beside the clock. It fills lower than in the note's big bubble: a quiet input (speech at
+    /// -38 dB, which mic.wav raises when the recording stops) has to show in a few points.
+    let voice = VoiceBars(count: 14, top: -26)
     /// Global rect of the panel, to fade the clock when the mouse comes near.
     var zone: CGRect = .zero
 
@@ -232,11 +212,12 @@ final class RecordingOverlay {
         let wanted = phase != .idle && mode != .off
         let began = phase == .recording && state.phase != .recording
         if began { state.started = Date() }
-        if phase != .recording, phase != .stopping { state.started = nil }
-        state.phase = phase
-        state.countdown = model.countdownRemaining
-        state.markers = model.markerCount
-        state.warning = !model.liveIssues.isEmpty
+        if phase != .recording, phase != .stopping, state.started != nil { state.started = nil }
+        // The model changes several times a second; what did not change here must not draw the overlay again.
+        if state.phase != phase { state.phase = phase }
+        if state.countdown != model.countdownRemaining { state.countdown = model.countdownRemaining }
+        if state.markers != model.markerCount { state.markers = model.markerCount }
+        if state.warning != !model.liveIssues.isEmpty { state.warning = !model.liveIssues.isEmpty }
         if wanted { present(mode) } else { dismiss() }
         listen(wanted && phase == .recording)
         // The guide as it is when the recording starts is the session's first `pip_layout`, once it holds still.
@@ -490,7 +471,7 @@ private struct RecordingStatusLabel: View {
     /// A small camera frame has less room: a shorter waveform, or only the clock.
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            pill(bars: RecordingVoiceState.count)
+            pill(bars: state.voice.count)
             pill(bars: 6)
             pill(bars: 0)
         }
@@ -531,17 +512,17 @@ private struct RecordingStatusLabel: View {
 
 /// That the microphone hears you: the waveform of the voice notes, small. A flat line is silence.
 private struct RecordingVoiceMeter: View {
-    @ObservedObject var voice: RecordingVoiceState
+    @ObservedObject var voice: VoiceBars
     let theme: OverlayTheme
     let count: Int
 
     var body: some View {
         if voice.listening {
-            Waveform(bars: Array(voice.bars.suffix(count)), active: true, color: theme.live)
+            Waveform(voice: voice, count: count, color: theme.live)
                 .frame(width: CGFloat(count) * 4, height: 18)
                 .accessibilityElement()
                 .accessibilityLabel("Nivel del micrófono")
-                .accessibilityValue((voice.bars.max() ?? 0) > 0.1 ? "Se oye" : "En silencio")
+                .accessibilityValue(voice.heard ? "Se oye" : "En silencio")
         }
     }
 }
@@ -910,8 +891,10 @@ final class NoteBubbleState: ObservableObject {
 
     @Published var stage: Stage = .listening
     @Published var live = ""
-    @Published var bars: [CGFloat] = Array(repeating: 0, count: NoteBubbleState.barCount)
-    @Published var elapsed: TimeInterval = 0
+    /// The waveform draws itself: nothing here changes with each sample, or the whole bubble would be laid out again.
+    let voice = VoiceBars(count: 36, top: -12)
+    /// Whole seconds, as the clock shows them.
+    @Published private(set) var elapsed: TimeInterval = 0
     @Published var leaving = false
     /// The bubble is shown: at once, or as the wave leaves it.
     @Published var arrived = false
@@ -933,7 +916,11 @@ final class NoteBubbleState: ObservableObject {
     var onChooseInput: (String) -> Void = { _ in }
     var onOpenSettings: () -> Void = {}
 
-    static let barCount = 36
+    func take(_ level: Float, elapsed: TimeInterval) {
+        voice.take(level)
+        let second = elapsed.rounded(.down)
+        if second != self.elapsed { self.elapsed = second }
+    }
 }
 
 /// The bubble of a voice note, and the screen behind it. A click anywhere on them ends the note.
@@ -1097,15 +1084,11 @@ final class NoteBubble {
     private func sample() {
         guard state.stage == .listening else {
             // Saving: the waveform settles into a line.
-            if state.bars.contains(where: { $0 > 0.001 }) { state.bars = state.bars.map { $0 * 0.7 } }
+            state.voice.settle()
             return
         }
-        var bars = state.bars
-        bars.removeFirst()
-        bars.append(OverlayLayout.bar(notes.level))
-        state.bars = bars
         // From the note's own start: a note begun again with another input counts from zero.
-        state.elapsed = Date().timeIntervalSince(notes.started ?? started)
+        state.take(notes.level, elapsed: Date().timeIntervalSince(notes.started ?? started))
     }
 
     private func close(after delay: Duration) {
@@ -1316,7 +1299,8 @@ private struct NoteBubbleView: View {
                 Text(OverlayLayout.clock(state.elapsed)).monospacedDigit()
                     .font(theme.body(17, weight: .medium)).foregroundStyle(secondary)
             }
-            Waveform(bars: state.bars, active: state.stage == .listening, color: theme.signal, rest: secondary)
+            Waveform(voice: state.voice, count: state.voice.count, color: state.stage == .listening ? theme.signal : secondary,
+                     fades: state.stage == .listening)
                 .frame(height: 44)
             Text(transcript)
                 .font(theme.body(19))
@@ -1415,28 +1399,5 @@ private struct NoteBubbleView: View {
         case .saving: "Escribiendo el audio de la nota"
         case .done: state.transcribes ? "La transcripción final llega en unos segundos" : "Guardada en Notes/ de la biblioteca"
         }
-    }
-}
-
-private struct Waveform: View {
-    let bars: [CGFloat]
-    let active: Bool
-    var color: Color = .red
-    var rest: Color = .secondary
-
-    var body: some View {
-        GeometryReader { proxy in
-            let count = CGFloat(max(1, bars.count))
-            let width = proxy.size.width / count
-            HStack(alignment: .center, spacing: 0) {
-                ForEach(Array(bars.enumerated()), id: \.offset) { index, value in
-                    Capsule()
-                        .fill(active ? color.opacity(0.55 + 0.45 * Double(index) / Double(count)) : rest)
-                        .frame(width: max(2, width * 0.55), height: max(3, value * proxy.size.height))
-                        .frame(width: width, height: proxy.size.height)
-                }
-            }
-        }
-        .animation(.linear(duration: 1.0 / 24), value: bars)
     }
 }
