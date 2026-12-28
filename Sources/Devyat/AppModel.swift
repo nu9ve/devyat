@@ -92,6 +92,8 @@ final class AppModel: ObservableObject {
     private let engine = CaptureEngine()
     /// devyat's windows that go into the video while the screen records (a voice note shown in it); [] none.
     func showInVideo(windows: [Int]) async { await engine.showInVideo(windows: windows) }
+    /// The voice's level while recording (dBFS), for the overlay; nil without a microphone.
+    var voiceLevel: Float? { state == .recording ? engine.voiceLevel : nil }
     /// nu9ve-recording-v1 producer: `preparing` from the countdown, `idle` once the session is written.
     let signal = RecordingSignalPublisher.forDevyat()
     /// Announced as `preparing` and handed to the engine, so the signal and the manifest share it.

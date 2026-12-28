@@ -12,7 +12,8 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   compresión opcional de respaldos de audio agrega tiempo de finalización.
 - **El recuadro de la cámara, fuera del video:** al grabar, la pantalla muestra
   dónde pondrá Clipper la cámara en multicam, con sus mismas medidas (por omisión
-  arriba a la derecha, 3:4, M) y el tiempo dentro. Se arrastra a otra esquina o se
+  arriba a la derecha, 3:4, M), y dentro el tiempo y una onda pequeña de tu voz: si se
+  mueve, el micrófono te oye; plana es silencio, y sin micrófono no aparece. Se arrastra a otra esquina o se
   manda con la cuadrícula de esquinas; proporción, tamaño y layout se eligen de un clic,
   y además del PiP están los de Clipper (`split_focus`, `doors`, `diptych`, pantalla o
   cámara completa…), con un dibujo de cómo quedará. Cada gesto deja una línea en

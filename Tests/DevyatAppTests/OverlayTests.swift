@@ -50,3 +50,19 @@ import Testing
     #expect(OverlayLayout.hint(trigger: "suite").contains("pad"))
     #expect(OverlayLayout.hint(trigger: "menu").contains("clic"))
 }
+
+/// The recording's waveform moves with the voice, rests in silence, and is not there without a microphone.
+@MainActor @Test func recordingWaveformFollowsTheVoice() {
+    let voice = RecordingVoiceState()
+    #expect(!voice.listening)
+    voice.take(-38)
+    #expect(voice.listening && voice.bars.count == RecordingVoiceState.count)
+    #expect(voice.bars.first == 0)
+    // A quiet microphone is still plain to see.
+    let quiet = voice.bars.last ?? 0
+    #expect(quiet > 0.5 && quiet < 0.7)
+    voice.take(-120)
+    #expect(voice.bars.last == 0 && voice.bars.dropLast().last == quiet)
+    voice.take(nil)
+    #expect(!voice.listening && voice.bars.allSatisfy { $0 == 0 })
+}

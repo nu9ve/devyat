@@ -75,6 +75,8 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
     private var issueHandler: (@Sendable (String) -> Void)?
     private var screenRectHandler: (@Sendable (String, CGRect) -> Void)?
     private var microphoneTap: (@Sendable (CMSampleBuffer, CMTime) -> Void)?
+    private let voiceLock = NSLock()
+    private var voice: (level: Float, at: Double) = (-120, 0)
     private let availableCapacity: @Sendable (URL) throws -> Int64?
     private let now: @Sendable () -> CMTime
     private var finishWaiters: [CheckedContinuation<SessionManifest, Error>] = []
@@ -103,6 +105,19 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             return (try FileManager.default.attributesOfFileSystem(forPath: url.path)[.systemFreeSize] as? NSNumber)?.int64Value
         }
+    }
+
+    /// The voice's level in dBFS as it arrives: RMS of the last buffer on the chosen input, before the gain, the same
+    /// measure as a note's waveform (`NoteRecorder.level`). −120 when the microphone has gone quiet for half a second
+    /// because nothing arrives. Any thread; reading it does not disturb `health`.
+    public var voiceLevel: Float {
+        voiceLock.withLock { ProcessInfo.processInfo.systemUptime - voice.at < 0.5 ? voice.level : -120 }
+    }
+
+    private func measureVoice(_ sample: CMSampleBuffer, channel: Int?) {
+        guard let copy = AudioMonitor.copy(sample), let buffer = NoteRecorder.float(copy) else { return }
+        let level = NoteRecorder.rmsDB(VoiceProcessor.mono(buffer, channel: channel))
+        voiceLock.withLock { voice = (level, ProcessInfo.processInfo.systemUptime) }
     }
 
     /// Hands every microphone buffer the session accepts, with its host time, to `tap` (a voice note taken while
@@ -309,6 +324,7 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
         guard manifest.tracks.contains(where: { $0.kind == kind }), !disabledAudio.contains(kind) else { return }
         if kind == .microphone { microphoneTap?(sample, hostPTS) }
         let voice = manifest.preset.voice
+        if kind == .microphone { measureVoice(sample, channel: voice.channel) }
         let rawPeak = AudioLevel.peak(of: sample, channel: kind == .microphone ? voice.channel : nil)
         // The meter shows what mic.wav will contain: selected input, gain, limiter.
         let meter = kind == .microphone ? VoiceProcessor.meteredPeak(rawPeak, settings: voice) : rawPeak

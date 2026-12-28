@@ -24,7 +24,7 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | No suspender el equipo mientras graba | `devyat-engine/os` | Igual |
 | Al cerrar o apagar, guarda antes de salir | `devyat-engine/app`, `os` | Igual. Si `devyat.exe` muere, el motor también guarda |
 | Marcadores, proyecto antes y durante, vistas | `recording`, `RecordingPage` | Igual |
-| Recuadro de la cámara y tiempo, fuera del video | `Devyat/Overlays` | Igual. Una ventana que Windows no deja excluir no se muestra mientras graba |
+| Recuadro de la cámara y tiempo, fuera del video | `Devyat/Overlays` | Igual, salvo la onda de la voz junto al tiempo, que en Windows falta. Una ventana que Windows no deja excluir no se muestra mientras graba |
 | Escena en vivo y cámara | `devyat-stage`, `CameraPage`, `ScenePage` | Distinta a propósito en dos cosas: los efectos de cámara de macOS (retrato, luz de estudio) no existen en Windows 21H2, y la ventana sale en las grabaciones y, dentro de la escena, su propio hueco se ve oscuro, porque excluirla de la captura la borraría también de Zoom y OBS. Sin probar con una cámara |
 | Cámara virtual | — | Fuera en las dos |
 | **Audio** | | |

@@ -63,8 +63,8 @@ enum OverlayLayout {
     }
 
     /// A voice level (dBFS) as the height of a bar, 0…1: -55 dB or less is a resting line, -12 dB fills it.
-    static func bar(_ db: Float) -> CGFloat {
-        let floor: Float = -55, top: Float = -12
+    static func bar(_ db: Float, top: Float = -12) -> CGFloat {
+        let floor: Float = -55
         return CGFloat(min(1, max(0, (db - floor) / (top - floor))))
     }
 
@@ -135,6 +135,28 @@ private extension NSScreen {
 
 // MARK: - Recording overlay
 
+/// The voice while recording, beside the clock. On its own, so that each sample redraws only the waveform.
+@MainActor
+final class RecordingVoiceState: ObservableObject {
+    static let count = 14
+    /// What fills a bar: lower than in the note's big bubble. A quiet input (speech at -38 dB, which mic.wav raises when
+    /// the recording stops) has to show in a few points.
+    static let top: Float = -26
+    @Published private(set) var bars = [CGFloat](repeating: 0, count: RecordingVoiceState.count)
+    /// The session has a microphone.
+    @Published private(set) var listening = false
+
+    func take(_ level: Float?) {
+        if listening != (level != nil) { listening = level != nil }
+        guard let level else { return clear() }
+        bars = Array(bars.dropFirst()) + [OverlayLayout.bar(level, top: Self.top)]
+    }
+
+    private func clear() {
+        if bars.contains(where: { $0 > 0 }) { bars = [CGFloat](repeating: 0, count: Self.count) }
+    }
+}
+
 @MainActor
 final class RecordingClockState: ObservableObject {
     @Published var phase: RecordingState = .idle
@@ -144,6 +166,7 @@ final class RecordingClockState: ObservableObject {
     @Published var warning = false
     @Published var leaving = false
     var theme = OverlayTheme(palette: DevyatPalette(DevyatAppearanceRecord.defaults, systemDark: true))
+    let voice = RecordingVoiceState()
     /// Global rect of the panel, to fade the clock when the mouse comes near.
     var zone: CGRect = .zero
 
@@ -189,6 +212,8 @@ final class RecordingOverlay {
     /// One `pip_layout` line per gesture, once the guide holds still.
     private var settler = CameraGuideSettler()
     private var flushTask: Task<Void, Never>?
+    /// Reads the voice's level while there is something to draw it on.
+    private var voiceTimer: Timer?
     private static let clockSize = CGSize(width: 260, height: 56)
     /// The card of the layouts that are not a PiP: the clock, a small picture of the render and the controls.
     private static let cardWidth: CGFloat = 300
@@ -213,6 +238,7 @@ final class RecordingOverlay {
         state.markers = model.markerCount
         state.warning = !model.liveIssues.isEmpty
         if wanted { present(mode) } else { dismiss() }
+        listen(wanted && phase == .recording)
         // The guide as it is when the recording starts is the session's first `pip_layout`, once it holds still.
         if began, kind == .guide {
             settler.begin(state.guide, at: CACurrentMediaTime())
@@ -222,6 +248,24 @@ final class RecordingOverlay {
             settler.end()
             flushTask?.cancel(); flushTask = nil
         }
+    }
+
+    /// Same pace as the waveform of a voice note.
+    private func listen(_ on: Bool) {
+        guard on != (voiceTimer != nil) else { return }
+        guard on else {
+            voiceTimer?.invalidate(); voiceTimer = nil
+            state.voice.take(nil)
+            return
+        }
+        let timer = Timer(timeInterval: 1.0 / 24, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.state.voice.take(self.model.voiceLevel)
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        voiceTimer = timer
     }
 
     // MARK: Showing
@@ -443,7 +487,16 @@ private struct RecordingStatusLabel: View {
     let now: Date
     let beat: Bool
 
+    /// A small camera frame has less room: a shorter waveform, or only the clock.
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            pill(bars: RecordingVoiceState.count)
+            pill(bars: 6)
+            pill(bars: 0)
+        }
+    }
+
+    private func pill(bars: Int) -> some View {
         HStack(spacing: 8) {
             switch state.phase {
             case .countdown:
@@ -458,6 +511,7 @@ private struct RecordingStatusLabel: View {
             case .recording, .idle:
                 Circle().fill(state.theme.live).frame(width: 10, height: 10).opacity(beat ? 1 : 0.35)
                 Text(OverlayLayout.clock(state.started.map { now.timeIntervalSince($0) } ?? 0)).monospacedDigit()
+                if bars > 0, state.phase == .recording { RecordingVoiceMeter(voice: state.voice, theme: state.theme, count: bars) }
                 if state.markers > 0 {
                     Label("\(state.markers)", systemImage: "diamond.fill").labelStyle(.titleAndIcon)
                         .font(state.theme.body(12, weight: .semibold)).foregroundStyle(state.theme.muted)
@@ -472,6 +526,23 @@ private struct RecordingStatusLabel: View {
         .padding(.horizontal, 14).padding(.vertical, 7)
         .overlaySurface(state.theme, in: state.theme.capsule)
         .contentTransition(.numericText())
+    }
+}
+
+/// That the microphone hears you: the waveform of the voice notes, small. A flat line is silence.
+private struct RecordingVoiceMeter: View {
+    @ObservedObject var voice: RecordingVoiceState
+    let theme: OverlayTheme
+    let count: Int
+
+    var body: some View {
+        if voice.listening {
+            Waveform(bars: Array(voice.bars.suffix(count)), active: true, color: theme.live)
+                .frame(width: CGFloat(count) * 4, height: 18)
+                .accessibilityElement()
+                .accessibilityLabel("Nivel del micrófono")
+                .accessibilityValue((voice.bars.max() ?? 0) > 0.1 ? "Se oye" : "En silencio")
+        }
     }
 }
 

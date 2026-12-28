@@ -74,6 +74,9 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
 
     private var recordsMicrophone = false
 
+    /// The voice's level now (dBFS), for the recording overlay; nil when the session has no microphone.
+    public var voiceLevel: Float? { recordsMicrophone ? media?.voiceLevel : nil }
+
     /// The streams that record a display (not a window), each with its display, and devyat's own application,
     /// which they leave out: to let some of its windows in while they record.
     private var displayStreams: [(stream: SCStream, display: SCDisplay)] = []

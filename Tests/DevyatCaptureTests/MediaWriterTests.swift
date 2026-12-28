@@ -447,6 +447,19 @@ private func firstVideoPTS(in url: URL) async throws -> Double {
     _ = try await writer.finish(at: time(101))
 }
 
+/// A microphone that stops delivering must not leave the last word drawn on the overlay.
+@Test func voiceLevelFallsWhenTheMicrophoneStopsArriving() async throws {
+    let (root, writer) = try context(system: false)
+    defer { try? FileManager.default.removeItem(at: root) }
+    #expect(writer.voiceLevel == -120)
+    try await writer.begin(epoch: time(100))
+    try await writer.append(audioSample(at: time(100.1), frequency: 440), kind: .microphone, hostPTS: time(100.1))
+    #expect(writer.voiceLevel > -20)
+    try await Task.sleep(for: .milliseconds(600))
+    #expect(writer.voiceLevel == -120)
+    _ = try await writer.finish(at: time(101))
+}
+
 @Test func inputLogProducesHighlightsAtStop() async throws {
     let (root, writer) = try context(microphone: false, system: false)
     defer { try? FileManager.default.removeItem(at: root) }
@@ -581,6 +594,8 @@ private func dBFS(_ value: Float) -> Double { 20 * log10(Double(value)) }
     let progress = await writer.health()
     // Live meter: input 1 only (auto previews unity gain), not the loud input 2.
     #expect(abs(dBFS(progress.microphoneLevel) - (-30)) < 0.5)
+    // The overlay's waveform hears the same input, as RMS: 3 dB under the peak of a tone.
+    #expect(abs(writer.voiceLevel - (-33)) < 0.5)
     let result = try await writer.finish(at: time(103))
     #expect(result.status == .completed)
     let rendering = try #require(result.outputs?.voiceRendering)

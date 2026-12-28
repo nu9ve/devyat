@@ -24,6 +24,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 - un corte a propósito (`kill -9`, disco lleno, pantalla que se desconecta) y recuperar esa sesión;
 - dos pantallas a la vez, una de ellas 4K;
 - cuánto se separa un clic del cuadro en que se ve;
+- la onda de la voz en el recuadro de la cámara, en una grabación real;
 - VoiceOver en Controles;
 - una Mac con Intel, y la app firmada y notarizada para descargar.
 
