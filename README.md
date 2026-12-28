@@ -23,7 +23,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 > **Early development · 0.5.0.** Short recordings work on Apple Silicon. Recordings of an hour or more have not been checked yet, so do not make it the only copy of something you cannot repeat. [What is tested and what is not](docs/estado.md).
 
-- The app used to be called **Stalker**, and its folders still are. *Devyat* is Russian for nine.
+- *Devyat* is Russian for nine.
 - The app and its documentation are in Spanish.
 - There is no download yet: you build it.
 - There is a Windows 11 version too, with [a few differences](docs/windows-parity.md).
@@ -38,7 +38,7 @@ cd devyat
 zsh scripts/install.sh    # builds it, puts it in ~/Applications and opens it
 ```
 
-Then press ⌘⇧9 to start and again to stop. macOS asks for each permission the first time it is needed, never when the app opens. Recordings go to `~/Movies/Stalker`.
+Then press ⌘⇧9 to start and again to stop. macOS asks for each permission the first time it is needed, never when the app opens. Recordings go to `~/Movies/devyat`.
 
 For Windows, see [its build steps](docs/desarrollo.md#windows).
 
@@ -56,4 +56,4 @@ For Windows, see [its build steps](docs/desarrollo.md#windows).
 
 Code and documents are **MIT or Apache-2.0, at your option** ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)). The app carries the licenses of the third-party libraries in its agent, under About.
 
-The names nu9ve, devyat, Stalker and ScreenBender, and their logos and icons, are trademarks and are not covered by that license. If you fork it, give it your own name and icon.
+The names nu9ve, devyat and ScreenBender, and their logos and icons, are trademarks and are not covered by that license. If you fork it, give it your own name and icon.

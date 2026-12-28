@@ -86,6 +86,125 @@ dependencies = [
 ]
 
 [[package]]
+name = "devyat-capture"
+version = "0.1.0"
+dependencies = [
+ "devyat-events",
+ "devyat-scene",
+ "devyat-session",
+ "devyat-voice",
+ "nu9ve-json",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "windows",
+]
+
+[[package]]
+name = "devyat-engine"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "devyat-capture",
+ "devyat-events",
+ "devyat-scene",
+ "devyat-session",
+ "devyat-stage",
+ "devyat-suite",
+ "devyat-voice",
+ "nu9ve-engine",
+ "nu9ve-fs",
+ "nu9ve-ipc",
+ "nu9ve-json",
+ "nu9ve-surface",
+ "nu9ve-time",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "windows-sys",
+]
+
+[[package]]
+name = "devyat-events"
+version = "0.1.0"
+dependencies = [
+ "devyat-session",
+ "nu9ve-fs",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "devyat-scene"
+version = "0.1.0"
+dependencies = [
+ "devyat-session",
+ "nu9ve-fs",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "devyat-session"
+version = "0.1.0"
+dependencies = [
+ "nu9ve-fs",
+ "nu9ve-json",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "devyat-stage"
+version = "0.1.0"
+dependencies = [
+ "devyat-capture",
+ "devyat-scene",
+ "devyat-session",
+ "tempfile",
+ "windows",
+]
+
+[[package]]
+name = "devyat-suite"
+version = "0.1.0"
+dependencies = [
+ "devyat-scene",
+ "devyat-session",
+ "devyat-voice",
+ "nu9ve-commands",
+ "nu9ve-fs",
+ "nu9ve-ipc",
+ "nu9ve-items",
+ "nu9ve-json",
+ "nu9ve-lights",
+ "nu9ve-midi",
+ "nu9ve-recording",
+ "nu9ve-settings",
+ "nu9ve-time",
+ "nu9ve-transcript",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "windows-sys",
+]
+
+[[package]]
+name = "devyat-voice"
+version = "0.1.0"
+dependencies = [
+ "devyat-session",
+ "nu9ve-fs",
+ "nu9ve-json",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -441,125 +560,6 @@ dependencies = [
  "cfg-if",
  "cpufeatures",
  "digest",
-]
-
-[[package]]
-name = "stalker-capture"
-version = "0.1.0"
-dependencies = [
- "nu9ve-json",
- "serde",
- "serde_json",
- "stalker-events",
- "stalker-scene",
- "stalker-session",
- "stalker-voice",
- "tempfile",
- "windows",
-]
-
-[[package]]
-name = "stalker-engine"
-version = "0.1.0"
-dependencies = [
- "base64",
- "nu9ve-engine",
- "nu9ve-fs",
- "nu9ve-ipc",
- "nu9ve-json",
- "nu9ve-surface",
- "nu9ve-time",
- "serde",
- "serde_json",
- "stalker-capture",
- "stalker-events",
- "stalker-scene",
- "stalker-session",
- "stalker-stage",
- "stalker-suite",
- "stalker-voice",
- "tempfile",
- "windows-sys",
-]
-
-[[package]]
-name = "stalker-events"
-version = "0.1.0"
-dependencies = [
- "nu9ve-fs",
- "serde",
- "serde_json",
- "stalker-session",
- "tempfile",
-]
-
-[[package]]
-name = "stalker-scene"
-version = "0.1.0"
-dependencies = [
- "nu9ve-fs",
- "serde",
- "serde_json",
- "stalker-session",
- "tempfile",
-]
-
-[[package]]
-name = "stalker-session"
-version = "0.1.0"
-dependencies = [
- "nu9ve-fs",
- "nu9ve-json",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "stalker-stage"
-version = "0.1.0"
-dependencies = [
- "stalker-capture",
- "stalker-scene",
- "stalker-session",
- "tempfile",
- "windows",
-]
-
-[[package]]
-name = "stalker-suite"
-version = "0.1.0"
-dependencies = [
- "nu9ve-commands",
- "nu9ve-fs",
- "nu9ve-ipc",
- "nu9ve-items",
- "nu9ve-json",
- "nu9ve-lights",
- "nu9ve-midi",
- "nu9ve-recording",
- "nu9ve-settings",
- "nu9ve-time",
- "nu9ve-transcript",
- "serde",
- "serde_json",
- "stalker-scene",
- "stalker-session",
- "stalker-voice",
- "tempfile",
- "windows-sys",
-]
-
-[[package]]
-name = "stalker-voice"
-version = "0.1.0"
-dependencies = [
- "nu9ve-fs",
- "nu9ve-json",
- "serde",
- "serde_json",
- "stalker-session",
- "tempfile",
 ]
 
 [[package]]

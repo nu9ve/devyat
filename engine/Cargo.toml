@@ -1,14 +1,14 @@
-# El motor de Stalker en Rust. Los crates, en docs/windows-engine-api.md §3.
+# El motor de devyat en Rust. Los crates, en docs/windows-engine-api.md §3.
 [workspace]
 members = [
-    "stalker-session",
-    "stalker-events",
-    "stalker-scene",
-    "stalker-voice",
-    "stalker-capture",
-    "stalker-stage",
-    "stalker-suite",
-    "stalker-engine",
+    "devyat-session",
+    "devyat-events",
+    "devyat-scene",
+    "devyat-voice",
+    "devyat-capture",
+    "devyat-stage",
+    "devyat-suite",
+    "devyat-engine",
 ]
 resolver = "3"
 

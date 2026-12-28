@@ -1,6 +1,6 @@
 {
   "contract": "media-naming-vectors-v1",
-  "about": "Casos de la gramática de media-naming-v1.md: entrada → salida de nüün. Los prueban los dos motores de nüün (tests/test_media_naming_vectors.py y layout.rs); Stalker los copia a sus pruebas con el commit de origen. `error` es el código del productor cuando no hay nombre (Stalker: nil).",
+  "about": "Casos de la gramática de media-naming-v1.md: entrada → salida de nüün. Los prueban los dos motores de nüün (tests/test_media_naming_vectors.py y layout.rs); devyat los copia a sus pruebas con el commit de origen. `error` es el código del productor cuando no hay nombre (devyat: nil).",
   "time_zone": "America/Phoenix",
   "slug": [
     {
@@ -287,6 +287,31 @@
       "project": "debloateando mi tele",
       "attempt": 3,
       "output": "26OCT24-195850_STALKER_03-48_MX-DEBLOATEANDO-MI-TELE-3[].stalker"
+    },
+    {
+      "producer": "devyat",
+      "created_at": "2026-10-25T02:58:50Z",
+      "duration": {
+        "value": 228000,
+        "timescale": 1000
+      },
+      "country": "MX",
+      "project": "debloateando mi tele",
+      "attempt": 1,
+      "output": "26OCT24-195850_DEVYAT_03-48_MX-DEBLOATEANDO-MI-TELE[].devyat",
+      "note": "`producer` es el del manifiesto; sin él, o con `stalker`, el nombre sigue siendo el de antes del 2026-12-28"
+    },
+    {
+      "producer": "devyat",
+      "created_at": "2026-10-25T02:58:50Z",
+      "duration": {
+        "value": 228000,
+        "timescale": 1000
+      },
+      "country": "MX",
+      "project": "debloateando mi tele",
+      "attempt": 2,
+      "output": "26OCT24-195850_DEVYAT_03-48_MX-DEBLOATEANDO-MI-TELE-2[].devyat"
     }
   ]
 }

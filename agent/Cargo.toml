@@ -1,9 +1,9 @@
-# El agente de la suite (nu9ve-agent-v1) que Stalker lleva en su bundle: el binario `nu9ve` de la copia fijada del
-# core, compilado con este Cargo.lock. Stalker sólo corre `agent install --by stalker [--auto]` y `agent state`;
+# El agente de la suite (nu9ve-agent-v1) que devyat lleva en su bundle: el binario `nu9ve` de la copia fijada del
+# core, compilado con este Cargo.lock. devyat sólo corre `agent install --by devyat [--auto]` y `agent state`;
 # nunca su `serve` (§5). scripts/build-app.sh: `cargo build --release --offline -p nu9ve-mcp --bin nu9ve`.
 [package]
-name = "stalker-agent"
-description = "Ancla del binario nu9ve en el bundle de Stalker; no tiene código propio"
+name = "devyat-agent"
+description = "Ancla del binario nu9ve en el bundle de devyat; no tiene código propio"
 edition = "2024"
 rust-version = "1.89"
 version = "0.1.0"

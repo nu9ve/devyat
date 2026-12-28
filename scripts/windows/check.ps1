@@ -2,7 +2,7 @@
 # comparten carpetas de salida:
 #   core     la copia fijada de nu9ve/core (sync-core.sh --check, con el bash de Git) y cargo fmt
 #   rust     clippy y las pruebas de engine\, una tras otra: comparten engine\target
-#   csharp   las pruebas de Stalker.Core y la compilación de la app y del Setup, una tras otra: comparten obj\
+#   csharp   las pruebas de Devyat.Core y la compilación de la app y del Setup, una tras otra: comparten obj\
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\check.ps1 [-Only core|rust|csharp]
 #   Con -Only corre esa parte aquí mismo, con toda su salida.
@@ -47,10 +47,10 @@ function Invoke-Rust {
 
 function Invoke-CSharp {
     Assert-Dotnet
-    & dotnet test (Join-Path $Repo 'apps\windows\Stalker.Core.Tests\Stalker.Core.Tests.csproj') --nologo
+    & dotnet test (Join-Path $Repo 'apps\windows\Devyat.Core.Tests\Devyat.Core.Tests.csproj') --nologo
     Assert-Native 'dotnet test'
     # Sin motor: la otra parte lo está compilando, y copiarlo a la vez le cerraría el archivo.
-    & dotnet build $AppProject --nologo -p:StalkerEngineProfile=sin-motor
+    & dotnet build $AppProject --nologo -p:DevyatEngineProfile=sin-motor
     Assert-Native 'dotnet build de la app'
     & dotnet build $SetupProject --nologo
     Assert-Native 'dotnet build del Setup'

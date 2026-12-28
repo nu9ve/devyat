@@ -2,6 +2,7 @@
 dist/
 releases/
 .DS_Store
+*.devyat/
 *.stalker/
 .swiftpm/
 build/

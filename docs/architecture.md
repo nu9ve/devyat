@@ -13,10 +13,10 @@ presets pero nunca inicia una grabación.
 
 | Módulo | Responsabilidad |
 | --- | --- |
-| `StalkerCore` | Presets y biblioteca (v2, con migración), manifest v3, layout de sesión, contrato de eventos (`InputEvent`, `InputEventLog`) y derivación de highlights. Código puro y testeable. |
-| `StalkerCapture` | `CaptureEngine` (resolución de fuentes, streams, permisos), `MediaWriter` (escritura), `SystemAudioTap` (Core Audio por app), `InputEventRecorder` (CGEventTap), `AudioMonitor` (medidores y prueba), `SessionFinalizer`/`VoiceExporter` (derivados al detener) y `ScreenBackupMuxer` (remux de respaldo). |
-| `Stalker` | Ciclo de vida AppKit, `NSStatusItem` + popover, ventana de configuración, atajo global, selector de región, notificaciones. |
-| `stalker-session` | CLI de recuperación; nunca modifica una sesión. |
+| `DevyatCore` | Presets y biblioteca (v2, con migración), manifest v3, layout de sesión, contrato de eventos (`InputEvent`, `InputEventLog`) y derivación de highlights. Código puro y testeable. |
+| `DevyatCapture` | `CaptureEngine` (resolución de fuentes, streams, permisos), `MediaWriter` (escritura), `SystemAudioTap` (Core Audio por app), `InputEventRecorder` (CGEventTap), `AudioMonitor` (medidores y prueba), `SessionFinalizer`/`VoiceExporter` (derivados al detener) y `ScreenBackupMuxer` (remux de respaldo). |
+| `devyat` | Ciclo de vida AppKit, `NSStatusItem` + popover, ventana de configuración, atajo global, selector de región, notificaciones. |
+| `devyat-session` | CLI de recuperación; nunca modifica una sesión. |
 
 ## Flujo de captura
 
@@ -81,9 +81,9 @@ caso se copia el video.
 
 ### Colas
 
-- `app.stalker.media` (userInitiated): callbacks de ScreenCaptureKit y
+- `app.devyat.media` (userInitiated): callbacks de ScreenCaptureKit y
   appends. Sin E/S de archivos, JSON ni consultas de disco.
-- `app.stalker.io` (utility): manifest atómico y espacio disponible. Escrituras
+- `app.devyat.io` (utility): manifest atómico y espacio disponible. Escrituras
   serializadas: una posterior nunca adelanta a una anterior.
 - Tap de Core Audio: hilo de tiempo real; copia el buffer y lo despacha a la
   cola media.
@@ -130,8 +130,8 @@ Fragmentos de 1 s y luego 10 s.
 
 ### Biblioteca, nombre y finalización
 
-Las sesiones van a una biblioteca durable (`~/Movies/Stalker` por defecto), cuya
-ruta se publica en `~/Library/Application Support/Stalker/library.json` para
+Las sesiones van a una biblioteca durable (`~/Movies/devyat` por defecto), cuya
+ruta se publica en `~/Library/Application Support/devyat/library.json` para
 n-creator-utils. `SessionFiles.complete` es el único lugar que escribe
 `completed`: sincroniza todos los archivos (`fsync` + un `F_FULLFSYNC`), con
 proyecto renombra la carpeta con `renamex_np(RENAME_EXCL)` al nombre de

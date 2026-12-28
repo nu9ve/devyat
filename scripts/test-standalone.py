@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run after generating origin/events via STALKER_KEEP_DIR Swift fixtures.
+"""Run after generating origin/events via DEVYAT_KEEP_DIR Swift fixtures.
 No integrations discoverable via PATH; all recovery writes are outside bundles.
 """
 import hashlib
@@ -12,8 +12,8 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
-FIXTURES = Path(os.environ.get('STALKER_KEEP_DIR', '/private/tmp/stalker-closure-fixtures'))
-BINARY = Path(os.environ.get('STALKER_TEST_BINARY', str(REPO / '.build/debug/stalker-session')))
+FIXTURES = Path(os.environ.get('DEVYAT_KEEP_DIR', '/private/tmp/devyat-closure-fixtures'))
+BINARY = Path(os.environ.get('DEVYAT_TEST_BINARY', str(REPO / '.build/debug/devyat-session')))
 
 
 def hashes(root):
@@ -23,10 +23,10 @@ def hashes(root):
 
 class Standalone(unittest.TestCase):
     def test_completed_and_interrupted_recovery_without_integrations(self):
-        with tempfile.TemporaryDirectory(prefix='stalker-standalone-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='devyat-standalone-') as temporary:
             root = Path(temporary)
-            env = dict(os.environ, PATH='/nonexistent-stalker-fixture', HOME=str(root),
-                       STALKER_ARCHIVER=str(root / 'absent-nuun.py'))
+            env = dict(os.environ, PATH='/nonexistent-devyat-fixture', HOME=str(root),
+                       DEVYAT_ARCHIVER=str(root / 'absent-nuun.py'))
             def run(*args):
                 result = subprocess.run([str(BINARY), *map(str, args)], env=env,
                                         capture_output=True, text=True, timeout=30)
@@ -34,8 +34,8 @@ class Standalone(unittest.TestCase):
                 return result
             for status in ('completed', 'interrupted'):
                 with self.subTest(status=status):
-                    bundle = root / (status + '.stalker')
-                    shutil.copytree(FIXTURES / 'origin.stalker', bundle)
+                    bundle = root / (status + '.devyat')
+                    shutil.copytree(FIXTURES / 'origin.devyat', bundle)
                     manifest = bundle / 'manifest.json'
                     value = json.loads(manifest.read_bytes())
                     self.assertEqual(value['status'], 'completed')
@@ -51,7 +51,7 @@ class Standalone(unittest.TestCase):
                     self.assertGreater(voice.stat().st_size, 100)
                     self.assertGreater(backup.stat().st_size, 100)
                     self.assertEqual(hashes(bundle), before)
-            events = FIXTURES / 'events.stalker'
+            events = FIXTURES / 'events.devyat'
             before = hashes(events)
             output = root / 'highlights.json'
             run('highlights', events, output)

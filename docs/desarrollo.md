@@ -1,8 +1,7 @@
 # Compilar y probar devyat
 
-En el código la app se llama Stalker, su nombre hasta el 28 de diciembre de 2026. No cambian el identificador
-(`app.nu9ve.stalker`), el ejecutable, `stalker://`, las carpetas ni los contratos: de ellos cuelgan los permisos, los ajustes
-y las grabaciones de quien ya la usa. Lo que lee una persona dice **devyat**, siempre en minúsculas.
+Lo que lee una persona dice **devyat**, siempre en minúsculas, y así se llaman el ejecutable, las carpetas, `devyat://` y
+el identificador (`app.nu9ve.devyat`). En el código, los módulos y los tipos son `Devyat…`.
 
 ## macOS
 
@@ -24,17 +23,16 @@ abierto lo cierra como “Salir” (una grabación en curso se guarda primero) y
 reabre la nueva. Correrlo cada vez que cambie el código. `build-app.sh` sólo
 compila en `dist/` sin instalar. Genera los íconos desde la copia fijada del core
 (`brand/scripts/make-icons.py stalker --out build/icons`, `nu9ve-icon-v1`; `build/` no entra a git):
-ScreenBender es el ícono del paquete y «devyat», el original, va como recurso. Hace falta
-`rsvg-convert` y `magick` (`brew install librsvg imagemagick`), Pillow y fontTools. Incluye `stalker-session` firmado en
+ScreenBender es el ícono del paquete y el original va como recurso; `stalker` es la clave de los dos en el core. Hace falta
+`rsvg-convert` y `magick` (`brew install librsvg imagemagick`), Pillow y fontTools. Incluye `devyat-session` firmado en
 `devyat.app/Contents/MacOS/`; esa es la ruta estable para `stalker_executable`
-en nüün. Donde había un `Stalker.app`, el nombre de antes, `install.sh` lo cambia por un enlace a `devyat.app`: así sigue
-sirviendo la ruta que nüün tenía guardada. El sello `Nu9veBuildID` de «Acerca de» dice de qué commit salió.
+en nüün. Si encuentra la app con su nombre anterior, `Stalker.app`, la cierra y la quita: quedaría duplicada. El sello `Nu9veBuildID` de «Acerca de» dice de qué commit salió.
 
 **Firma estable, como nüün:** `build-app.sh` firma con la única identidad
 «Apple Development» del llavero (por SHA-1, sin nombres en el log), salvo que
-`STALKER_SIGNING_IDENTITY` o `NU9VE_SIGN_IDENTITY` digan otra; si no hay, usa el
-certificado propio «Stalker Local Development» (`zsh scripts/create-dev-certificate.sh`)
-y, al final, ad hoc (`STALKER_AD_HOC=1` lo fuerza). Con ad hoc la firma cambia en cada
+`DEVYAT_SIGNING_IDENTITY` o `NU9VE_SIGN_IDENTITY` digan otra; si no hay, usa el
+certificado propio «devyat Local Development» (`zsh scripts/create-dev-certificate.sh`)
+y, al final, ad hoc (`DEVYAT_AD_HOC=1` lo fuerza). Con ad hoc la firma cambia en cada
 build y macOS trata cada build como una app nueva: los permisos (pantalla, micrófono,
 teclado) dejan de valer. Al cambiar de identidad, o al renovar el certificado con otro
 nombre, macOS los pide una vez más. Para distribuir,
@@ -42,14 +40,14 @@ nombre, macOS los pide una vez más. Para distribuir,
 notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
 (`--check` dice qué falta). Nunca se ha corrido contra Apple. La app no está en sandbox.
 
-**Modo QA:** `STALKER_QA_ROOT=/ruta/absoluta` hace de carpeta de inicio para
+**Modo QA:** `DEVYAT_QA_ROOT=/ruta/absoluta` hace de carpeta de inicio para
 presets, `library.json`, journals de retitle y la biblioteca por defecto
-(`<raíz>/Movies/Stalker`). QA conserva el ajuste de apertura al iniciar sesión, pero macOS lo apunta a la última copia
+(`<raíz>/Movies/devyat`). QA conserva el ajuste de apertura al iniciar sesión, pero macOS lo apunta a la última copia
 que se abrió, aunque sea la de `dist/`: después de probar una, vuelve a abrir la instalada.
 Con la app instalada:
-`STALKER_QA_ROOT=/tmp/stalker-qa ~/Applications/devyat.app/Contents/MacOS/Stalker`.
-En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.stalker.qa`, y
-`STALKER_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`).
+`DEVYAT_QA_ROOT=/tmp/devyat-qa ~/Applications/devyat.app/Contents/MacOS/Devyat`.
+En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.devyat.qa`, y
+`DEVYAT_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`).
 
 **Luces en QA:** devyat busca al agente en el registro
 `<raíz>/Library/Application Support/nu9ve/engines`. Si allí no hay un agente con
@@ -67,7 +65,7 @@ Con el SDK de .NET 10, Rust para MSVC (rustup, con la versión de
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\check.ps1         # el gate: copia del core, Rust y C#
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\build.ps1         # dist\windows\app\Stalker.exe, sin instalar
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\build.ps1         # dist\windows\app\devyat.exe, sin instalar
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\package-msix.ps1  # el MSIX y dist\windows\setup\devyatSetup.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\install.ps1       # empaqueta, instala y abre
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\uninstall.ps1     # lo quita; tus archivos se quedan
@@ -85,3 +83,32 @@ devyat fija una copia de [`nu9ve/core`](https://github.com/nu9ve/core) en [`vend
 declarada en [`vendor/nu9ve-core.paths`](../vendor/nu9ve-core.paths). No se edita: el arreglo va al core y aquí se vuelve a
 fijar con `vendor/nu9ve-core/scripts/sync-core.sh [<commit>]`. Para compilar no hace falta otro repo; el `--check` del
 gate sí compara contra un checkout del core, si lo hay.
+
+## Con las otras apps
+
+Una nüün o un Clipper de antes del 28 de diciembre de 2026 no ven las sesiones `.devyat`: instala primero las suyas. Con
+una nüün anterior instalada, `realArchiverSeesANewSessionAsNotArchived` falla en el gate; `NUUN_ENGINE=/ruta/a/nuun-engine`
+le da otra. Estas pruebas usan los motores de verdad con discos falsos, y piden un checkout de nüün en `DEVYAT_TEST_NUUN`:
+
+```sh
+python3 -I scripts/test-retitle-bridge.py       # el cambio de proyecto, con sesiones de los dos nombres
+python3 -I scripts/test-contract-closure.py     # una revisión publicada por nüün, adoptada por Clipper
+```
+
+## El nombre anterior
+
+La app se llamó Stalker hasta el 28 de diciembre de 2026. Todo lo que escribe hoy dice devyat; esto queda a propósito:
+
+- **Lo que ya estaba grabado se lee igual.** Una sesión `.stalker`, con `producer: "stalker"` y `stalker-events/1`, se
+  abre, se recupera y cambia de proyecto, y conserva su nombre (`…_STALKER_…[].stalker`): lo da su productor.
+  `CaptureNames.swift` y `capture_names.rs` son el único lugar que conoce los dos nombres.
+- **La primera vez que se abre, copia lo demás** (`FormerData.swift`, `FormerData.cs`): presets, escenas, preferencias,
+  samples, y su mapa de controles, su idioma de notas y sus luces en la suite. Copia y no mueve; lo anterior queda intacto.
+- **Las notas anteriores siguen en su carpeta** (`items/stalker`), que la nube y los otros equipos conocen por ese nombre.
+  Se leen, se editan y se borran ahí; las nuevas van a `items/devyat`.
+- **El cambio de proyecto con nüün conserva sus identificadores** (`stalker-coordinated-retitle/1`, `stalker_executable`,
+  `STALKER_RETITLE_FIXTURE_*`): son de su [contrato](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md),
+  y hay peticiones guardadas con ellos.
+- **`stalker://` también abre la app,** por las páginas de la suite que lo guardaron, y al clasificar una nota se entiende
+  «Stalker» dicho en voz alta.
+- **`stalker` es la clave de los íconos** en la copia fijada del core.

@@ -1,14 +1,14 @@
 # Manual de devyat
 
-Hasta el 28 de diciembre de 2026 la app se llamaba Stalker, y sus carpetas lo conservan: tus permisos, tus ajustes y tus grabaciones siguen donde estaban.
+¿Venías de Stalker, su nombre hasta el 28 de diciembre de 2026? [Qué cambia](#si-usabas-stalker).
 
-Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README](../README.es.md). Describe la Mac; lo de Windows está en [su sección](#stalker-en-windows). Para compilarla: [desarrollo](desarrollo.md).
+Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README](../README.es.md). Describe la Mac; lo de Windows está en [su sección](#devyat-en-windows). Para compilarla: [desarrollo](desarrollo.md).
 
 ## Qué hace
 
 - **Grabar como QuickTime.** ⌘⇧9 inicia. Para detener: ⌘⇧9 o un clic en el
   ícono rojo de la barra. Al detener queda una carpeta nueva en la biblioteca
-  (por defecto `~/Movies/Stalker`) sin recodificar ni copiar el video. La
+  (por defecto `~/Movies/devyat`) sin recodificar ni copiar el video. La
   compresión opcional de respaldos de audio agrega tiempo de finalización.
 - **El recuadro de la cámara, fuera del video:** al grabar, la pantalla muestra
   dónde pondrá Clipper la cámara en multicam, con sus mismas medidas (por omisión
@@ -16,7 +16,7 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   manda con la cuadrícula de esquinas; proporción, tamaño y layout se eligen de un clic,
   y además del PiP están los de Clipper (`split_focus`, `doors`, `diptych`, pantalla o
   cámara completa…), con un dibujo de cómo quedará. Cada gesto deja una línea en
-  `scene.ndjson` (`pip_layout`, `stalker-clipper` 1.7) para que Clipper empiece con la
+  `scene.ndjson` (`pip_layout`, `devyat-clipper` 1.7) para que Clipper empiece con la
   cámara ahí. devyat deja
   fuera de la captura y de `events.ndjson` sus propias ventanas. En Grabación →
   Pantalla se cambia por sólo el tiempo, o nada.
@@ -35,13 +35,13 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   `para:claude`; el nombre de un proyecto de nüün, `proyecto:<slug>`; tus palabras de
   Configuración › Notas de voz › Clasificar, `tema:<palabra>`. Compara sin mayúsculas ni
   acentos y conoce lo que la transcripción hace con los nombres («Non» o «Nun» es nüün).
-  Se revisan por grupos con `stalker-session notes digest` (abajo) o en la Bandeja de
+  Se revisan por grupos con `devyat-session notes digest` (abajo) o en la Bandeja de
   nüün; por MCP, `note_list` filtra por `tag`.
 - **Proyecto y país opcionales, cuando lo sepas:** grabar nunca pide nada.
   El proyecto se escribe antes, **durante** la grabación (se aplica al
   detener, sin interrumpir) o **después** con “Poner proyecto a la última
   sesión…”. Con proyecto la carpeta toma el nombre del archivo de media de
-  n-creator-utils (`26OCT24-195850_STALKER_03-48_MX-PROYECTO[].stalker`) y el
+  n-creator-utils (`26OCT24-195850_DEVYAT_03-48_MX-PROYECTO[].devyat`) y el
   manifest guarda `project`. “Sugerencias” ofrece el último proyecto de
   devyat y los proyectos de n-creator-utils (importaciones de SD); nunca se
   aplica uno solo. Sin proyecto todo funciona como antes.
@@ -119,11 +119,11 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   cámara (la de las capas sin `uniqueID`), el espejo, y la forma del PiP: rectángulo, esquinas redondeadas o
   círculo, tamaño, borde suave y sombra, guardados en `scenes.json` (`mask`, `feather`, `shadow` en la capa;
   aditivos, sin cambiar `schemaVersion`). Abre los efectos de video de macOS. No se graba: `camera.mov`
-  llegará con `stalker-clipper` 1.6, apagado por omisión.
+  llegará con `devyat-clipper` 1.6, apagado por omisión.
 - **Ventana de escena (E1a):** ⌘⇧0, el menú de la barra, Configuración → Escena o el
   Launchpad abren una ventana con la escena en vivo para compartirla como ventana en Zoom,
   Meet u OBS: pantalla, cámara en PiP (con esquinas redondeadas y espejo) o cámara sola, con
-  corte o fundido. Las escenas están en `Application Support/Stalker/scenes.json`
+  corte o fundido. Las escenas están en `Application Support/devyat/scenes.json`
   (pantalla, cámara por `uniqueID`, fondos; rectángulos de 0 a 1). Compositor en Metal y
   fuentes propias (un `SCStream` aparte y una `AVCaptureSession` por cámara): la grabación no
   cambia, y con la ventana cerrada no corre nada. Mientras hay cámara encendida, la barra de
@@ -143,7 +143,7 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   (`pad-2-1` a `pad-2-8`; la de abajo sigue con las escenas). Un pad de esa fila con otra acción la conserva
   y los favoritos lo saltan; uno con un look sigue a los favoritos. Sin el agente no se toca la fila.
   **Al grabar** (L2, «EN EL AIRE»): en Luces se elige un look que devyat pone con la retención
-  `stalker-recording` mientras graba; al detener la suelta con «Lenta» y el agente devuelve lo que había,
+  `devyat-recording` mientras graba; al detener la suelta con «Lenta» y el agente devuelve lo que había,
   salvo lo que la persona cambió a mano. Por omisión, ninguno. Si devyat se cerró grabando, suelta la
   retención que quedó cuando vuelve a ver al agente.
 - **Eficiente:** nada corre en reposo. La cola de muestras sólo escribe; el
@@ -167,7 +167,20 @@ pide ni se graba al abrir la app. Los permisos aparecen al necesitarlos:
 
 Si un permiso aparece concedido en Ajustes pero la app no lo ve: salir de
 devyat, quitar sus entradas viejas (o `tccutil reset ScreenCapture
-app.nu9ve.stalker`), abrir la app, conceder y volver a abrirla.
+app.nu9ve.devyat`), abrir la app, conceder y volver a abrirla.
+
+### Si usabas Stalker
+
+La app se llamó así hasta el 28 de diciembre de 2026. Al abrir devyat por primera vez:
+
+- **Tus grabaciones siguen donde estaban,** en `~/Movies/Stalker` (`Videos\Stalker` en Windows), con su nombre. devyat
+  las abre, las recupera y les cambia el proyecto. Las nuevas van a `~/Movies/devyat`; si habías elegido otra carpeta,
+  se respeta.
+- **Tus ajustes se copian solos:** presets, escenas, samples, apariencia, controles y luces. Lo anterior no se borra.
+- **Tus notas de voz siguen en la lista,** con su audio en la carpeta de antes.
+- **macOS vuelve a pedir los permisos,** porque para el sistema es otra app. En Ajustes del Sistema, quita las entradas
+  de Stalker. Si la abrías al iniciar sesión, enciéndelo otra vez en Configuración.
+- **nüün y Clipper tienen que ser de esa fecha o posteriores** para ver las grabaciones nuevas.
 
 ## Usarla
 
@@ -229,9 +242,9 @@ también el ruido.
 ## devyat en Windows
 
 Graba lo mismo y deja la misma carpeta de sesión para Clipper. Un motor en Rust
-(`stalker-engine.exe`) graba y guarda, y una app en WinUI 3 (`Stalker.exe`) pone el ícono,
+(`devyat-engine.exe`) graba y guarda, y una app en WinUI 3 (`devyat.exe`) pone el ícono,
 el panel, Configuración y lo que se ve al grabar. Versión 0.7.0, contrato
-`stalker-clipper/1` revisión 1.8. **Todavía no se anuncia:** faltan las
+`devyat-clipper/1` revisión 1.8. **Todavía no se anuncia:** faltan las
 [pruebas a mano](estado.md#windows). Qué está igual, distinto o falta, función
 por función: [tabla de paridad](windows-parity.md).
 
@@ -250,8 +263,8 @@ Si otra app ya tiene un atajo, el panel lo dice.
 
 | Qué | Dónde |
 | --- | --- |
-| Sesiones, notas (`Notes`) y samples (`Samples`) | `Videos\Stalker`, o la carpeta que elijas en Almacenamiento |
-| Presets, ajustes y escenas | `%LOCALAPPDATA%\Stalker` |
+| Sesiones, notas (`Notes`) y samples (`Samples`) | `Videos\devyat`, o la carpeta que elijas en Almacenamiento |
+| Presets, ajustes y escenas | `%LOCALAPPDATA%\devyat` |
 | Lo que comparte con la suite: registro, señal de grabación, elementos | `%LOCALAPPDATA%\nu9ve` |
 
 Desinstalar no borra ninguna de las tres.
@@ -270,22 +283,22 @@ Desinstalar no borra ninguna de las tres.
   cuándo escribes una contraseña: exclúyela si registras el teclado.
 - Lo que tecleas en una ventana de administrador no se registra: Windows no lo deja ver.
 
-**Por consola**, `stalker-engine` tiene los comandos de [recuperación](#cli-de-recuperación) y de
+**Por consola**, `devyat-engine` tiene los comandos de [recuperación](#cli-de-recuperación) y de
 notas, y graba sin abrir la app. Funciona en cualquier terminal con devyat instalado:
 
 ```powershell
-stalker-engine record --seconds 60        # con el preset elegido; Ctrl+C detiene y guarda antes
-stalker-engine info "$HOME\Videos\Stalker\<sesión>.stalker"
+devyat-engine record --seconds 60        # con el preset elegido; Ctrl+C detiene y guarda antes
+devyat-engine info "$HOME\Videos\devyat\<sesión>.devyat"
 ```
 
-Para probar sin tocar tus datos, `STALKER_QA_ROOT` con una carpeta absoluta lleva allí los
+Para probar sin tocar tus datos, `DEVYAT_QA_ROOT` con una carpeta absoluta lleva allí los
 ajustes, la biblioteca, lo de la suite y la papelera. Cómo se hablan la app y el motor:
 [su contrato](windows-engine-api.md).
 
 ## Carpeta de sesión
 
 ```text
-~/Movies/Stalker/Stalker_2026-10-23_18-00-00.stalker/   # con proyecto: 26OCT23-180000_STALKER_12-31_MX-PROYECTO[].stalker
+~/Movies/devyat/devyat_2026-10-23_18-00-00.devyat/   # con proyecto: 26OCT23-180000_DEVYAT_12-31_MX-PROYECTO[].devyat
   screen.mov        # video + audio de la computadora (a:0). Abre tal cual en QuickTime
   screen-2.mov      # sólo si grabas pantallas adicionales
   mic.wav           # voz; su t=0 es el t=0 de screen.mov; mismo largo que la sesión
@@ -325,12 +338,12 @@ como `mic.caf`.
 ## Proyecto después de completar
 
 La UI y la CLI usan `RetitleClient` → `retitle_capture` del motor de nüün →
-`stalker-session nuun-retitle`. Configurar en nüün el ejecutable actualizado
+`devyat-session nuun-retitle`. Configurar en nüün el ejecutable actualizado
 `stalker_executable`; reiniciar procesos anteriores. El botón de la UI confirma
 que no hay consumidores externos usando la sesión. Equivalente CLI:
 
 ```sh
-.build/debug/stalker-session retitle /ruta/sesion.stalker "Proyecto" MX --confirm-no-external-consumers
+.build/debug/devyat-session retitle /ruta/sesion.devyat "Proyecto" MX --confirm-no-external-consumers
 ```
 
 Mismo intento conserva UUID/ruta/hash originales para reintentar. Coordinador
@@ -352,17 +365,17 @@ Los comandos de recuperación no modifican la sesión; cada uno escribe fuera.
 `retitle` es una operación de metadata separada, coordinada con nüün.
 
 ```sh
-swift run stalker-session info /ruta/sesion.stalker
-swift run stalker-session inspect /ruta/sesion.stalker  # bytes y formatos observados
-swift run stalker-session voice /ruta/sesion.stalker ~/Desktop/voz.wav
-swift run stalker-session backup /ruta/sesion.stalker ~/Desktop/pantalla+audio.mov
-swift run stalker-session highlights /ruta/sesion.stalker ~/Desktop/highlights.json
+swift run devyat-session info /ruta/sesion.devyat
+swift run devyat-session inspect /ruta/sesion.devyat  # bytes y formatos observados
+swift run devyat-session voice /ruta/sesion.devyat ~/Desktop/voz.wav
+swift run devyat-session backup /ruta/sesion.devyat ~/Desktop/pantalla+audio.mov
+swift run devyat-session highlights /ruta/sesion.devyat ~/Desktop/highlights.json
 ```
 
 Lee manifests v1, v2 y v3. `info` muestra el proyecto si lo hay.
 
 ```sh
-swift run stalker-session archived ~/Downloads           # qué sesiones tienen copia de archivo verificada
+swift run devyat-session archived ~/Downloads           # qué sesiones tienen copia de archivo verificada
 # Para liberar: abrir nüün y revisar su plan con dependencias/reenlace.
 # --trash ya no elimina originales.
 ```
@@ -370,35 +383,35 @@ swift run stalker-session archived ~/Downloads           # qué sesiones tienen 
 ### Notas
 
 ```sh
-stalker-session notes classify --dry-run   # qué etiquetas pondría a las notas que ya hay, sin escribir
-stalker-session notes classify             # las escribe: una versión nueva por nota que cambia (writer.lock)
-stalker-session notes digest --since 1d    # las notas de un día, agrupadas por etiqueta (sólo lectura)
-stalker-session notes digest --tag tipo:tarea --format json
-stalker-session notes digest --tag app:    # todas las de alguna app
+devyat-session notes classify --dry-run   # qué etiquetas pondría a las notas que ya hay, sin escribir
+devyat-session notes classify             # las escribe: una versión nueva por nota que cambia (writer.lock)
+devyat-session notes digest --since 1d    # las notas de un día, agrupadas por etiqueta (sólo lectura)
+devyat-session notes digest --tag tipo:tarea --format json
+devyat-session notes digest --tag app:    # todas las de alguna app
 ```
 
 `--since` acepta `12h`, `1d`, `2w`, un día (`2026-12-14`) o una fecha RFC 3339. Las notas
 sin etiqueta van al final. Reclasificar recalcula sólo las etiquetas de devyat (`para:`,
 `tipo:`, `app:`, `proyecto:`, `tema:`) y deja las demás. `NU9VE_ITEMS_DIR` apunta a otra
-carpeta de elementos (una copia, para probar). En el bundle, `stalker-session` es
-`devyat.app/Contents/MacOS/stalker-session` y lee las palabras propias de la app.
+carpeta de elementos (una copia, para probar). En el bundle, `devyat-session` es
+`devyat.app/Contents/MacOS/devyat-session` y lee las palabras propias de la app.
 
 ## Configuración
 
-- Presets: `~/Library/Application Support/Stalker/presets.json` (biblioteca v2;
+- Presets: `~/Library/Application Support/devyat/presets.json` (biblioteca v2;
   la v1 de 0.2 se migra al leerla y sólo se reescribe al guardar).
-- Controlador MIDI: `~/Library/Application Support/nu9ve/controllers/_/stalker.json`,
+- Controlador MIDI: `~/Library/Application Support/nu9ve/controllers/_/devyat.json`,
   junto a los mapas de las demás apps, donde lo lee el agente de la suite. El
-  `Stalker/controllers.json` de la build 12 se copia una vez
+  `controllers.json` de la build 12, en la carpeta de ajustes, se copia una vez
   (mapa control → acción por dispositivo, con el formato de
   [`nu9ve-controller-map-v1`](../vendor/nu9ve-core/contracts/nu9ve-controller-map-v1.md);
   la lectura, las luces y los perfiles son `Nu9veMIDI` del core). Un archivo ilegible se conserva y no se reescribe.
-- Biblioteca por defecto: `~/Movies/Stalker`. Quien seguía en el default de
-  0.3 (`~/Downloads`) pasa a ella con un aviso; una carpeta elegida a mano se
+- Biblioteca por defecto: `~/Movies/devyat`. Quien seguía en un default anterior
+  (`~/Downloads` en 0.3, `~/Movies/Stalker` hasta el 28 de diciembre de 2026) pasa a ella con un aviso; una carpeta elegida a mano se
   respeta. Las sesiones existentes nunca se mueven.
 - La ruta se publica para otras apps en
-  `~/Library/Application Support/Stalker/library.json`
-  (`stalker-library/1`: `path`, `previous[]`, `updatedAt` y `recentSession`,
+  `~/Library/Application Support/devyat/library.json`
+  (`devyat-library/1`: `path`, `previous[]`, `updatedAt` y `recentSession`,
   la última sesión con proyecto, para que n-creator-utils sugiera ese
   proyecto en la siguiente importación de SD).
 - Proyecto anterior, borrador pendiente, última sesión, país por defecto y, si se eligió a mano, la ruta
@@ -420,7 +433,7 @@ carpeta de elementos (una copia, para probar). En el bundle, `stalker-session` e
 **Señal de grabación** ([`nu9ve-recording-v1`](../vendor/nu9ve-core/contracts/nu9ve-recording-v1.md)):
 devyat avisa a las demás apps de la suite que está grabando, para que callen sus
 sonidos y avisos y alineen su línea de tiempo. Escribe
-`~/Library/Application Support/nu9ve/recording/stalker.json` sólo al cambiar de
+`~/Library/Application Support/nu9ve/recording/devyat.json` sólo al cambiar de
 estado: `preparing` desde la cuenta atrás, `recording` en cuanto fija el epoch,
 `finalizing` al dejar de capturar e `idle` con la sesión escrita. Después manda
 la notificación distribuida `app.nu9ve.recording.changed`. Lleva el `session_id`
@@ -428,6 +441,6 @@ del manifiesto (en minúsculas), el epoch del reloj de host y qué tipos de fuen
 graba (`screen`, `system_audio`, `microphone`), nunca rutas, proyecto ni qué
 pantalla o micrófono. Al salir borra el archivo; si devyat muere grabando, el
 archivo queda, pero su proceso ya no está vivo y no cuenta. En QA va dentro de
-`STALKER_QA_ROOT` (o en `NU9VE_RECORDING_DIR`, si es absoluta), así que nunca calla
+`DEVYAT_QA_ROOT` (o en `NU9VE_RECORDING_DIR`, si es absoluta), así que nunca calla
 a las apps de verdad. Un fallo al escribirla se anota en el registro del sistema
-(`app.nu9ve.stalker`, categoría `recording-signal`) y nunca detiene una grabación.
+(`app.nu9ve.devyat`, categoría `recording-signal`) y nunca detiene una grabación.

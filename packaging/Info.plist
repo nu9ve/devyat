@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-    <key>CFBundleExecutable</key><string>Stalker</string>
-    <key>CFBundleIdentifier</key><string>app.nu9ve.stalker</string>
+    <key>CFBundleExecutable</key><string>devyat</string>
+    <key>CFBundleIdentifier</key><string>app.nu9ve.devyat</string>
     <key>CFBundleName</key><string>devyat</string>
     <key>CFBundleDisplayName</key><string>devyat</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -17,8 +17,8 @@
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>CFBundleURLTypes</key><array><dict>
-        <key>CFBundleURLName</key><string>app.nu9ve.stalker</string>
-        <key>CFBundleURLSchemes</key><array><string>stalker</string></array>
+        <key>CFBundleURLName</key><string>app.nu9ve.devyat</string>
+        <key>CFBundleURLSchemes</key><array><string>devyat</string><string>stalker</string></array>
     </dict></array>
     <key>NSMicrophoneUsageDescription</key><string>devyat graba el micrófono en una pista local independiente para voz o sincronización multicámara.</string>
     <key>NSCameraUsageDescription</key><string>devyat muestra tu cámara en Configuración → Cámara para encuadrarla y en la ventana de escena (PiP) para compartirla en una llamada. No la graba.</string>

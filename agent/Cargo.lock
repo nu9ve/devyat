@@ -675,7 +675,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "stalker-agent"
+name = "devyat-agent"
 version = "0.1.0"
 dependencies = [
  "nu9ve-mcp",

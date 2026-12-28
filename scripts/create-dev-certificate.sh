@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Creates a self-signed code-signing certificate, "Stalker Local Development", in the
+# Creates a self-signed code-signing certificate, "devyat Local Development", in the
 # login keychain. A stable signature lets macOS keep Screen Recording, Microphone and
 # Input Monitoring permissions across rebuilds (ad hoc signatures change every build).
 # The certificate is not marked as trusted and only signs this app. To remove it:
-# Keychain Access → login → My Certificates → "Stalker Local Development" → Delete.
+# Keychain Access → login → My Certificates → "devyat Local Development" → Delete.
 set -euo pipefail
 
 if [[ $EUID -eq 0 ]]; then
@@ -11,7 +11,7 @@ if [[ $EUID -eq 0 ]]; then
     exit 1
 fi
 
-name="Stalker Local Development"
+name="devyat Local Development"
 if security find-identity -p codesigning | grep -q "$name"; then
     print "Ya existe: $name"
     exit 0
@@ -36,6 +36,6 @@ ssl=/usr/bin/openssl
 "$ssl" req -new -newkey rsa:2048 -nodes -x509 -days 3650 -config "$work/cert.cnf" \
     -keyout "$work/key.pem" -out "$work/cert.pem" 2>/dev/null
 "$ssl" pkcs12 -export -inkey "$work/key.pem" -in "$work/cert.pem" -out "$work/identity.p12" \
-    -passout pass:stalker -name "$name" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
-security import "$work/identity.p12" -k "$HOME/Library/Keychains/login.keychain-db" -P stalker -T /usr/bin/codesign
+    -passout pass:devyat -name "$name" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+security import "$work/identity.p12" -k "$HOME/Library/Keychains/login.keychain-db" -P devyat -T /usr/bin/codesign
 print "Listo. Ahora: zsh scripts/build-app.sh"

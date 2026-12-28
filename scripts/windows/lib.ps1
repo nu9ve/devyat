@@ -1,15 +1,15 @@
-﻿# Lo que comparten los scripts de Windows de Stalker. Cada uno lo carga con: . (Join-Path $PSScriptRoot 'lib.ps1')
+﻿# Lo que comparten los scripts de Windows de devyat. Cada uno lo carga con: . (Join-Path $PSScriptRoot 'lib.ps1')
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Dist = Join-Path $Repo 'dist\windows'
 $CoreScripts = Join-Path $Repo 'vendor\nu9ve-core\scripts\windows'
-$AppProject = Join-Path $Repo 'apps\windows\Stalker\Stalker.csproj'
-$SetupProject = Join-Path $Repo 'apps\windows\Stalker.Setup\Stalker.Setup.csproj'
-$Identity = 'app.nu9ve.stalker'
+$AppProject = Join-Path $Repo 'apps\windows\Devyat\Devyat.csproj'
+$SetupProject = Join-Path $Repo 'apps\windows\Devyat.Setup\Devyat.Setup.csproj'
+$Identity = 'app.nu9ve.devyat'
 $DevSubject = 'CN=nu9ve dev (local)'
 
-# La única fuente de la versión: <Version> de Stalker.csproj. El paquete le suma su revisión.
-function Get-StalkerVersion {
+# La única fuente de la versión: <Version> de Devyat.csproj. El paquete le suma su revisión.
+function Get-DevyatVersion {
     [xml]$project = Get-Content $AppProject -Raw -Encoding UTF8
     $version = @($project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1)[0].Version
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "La <Version> de $AppProject («$version») debe tener tres números (x.y.z)." }
@@ -48,7 +48,7 @@ function Get-SigningCertificate([string]$Subject) {
 }
 
 # Los procesos de esa carpeta instalada: la app, su motor y lo que otra app haya abierto de él.
-function Get-StalkerProcesses([string]$Folder) {
-    return @(Get-Process -Name 'Stalker', 'stalker-engine' -ErrorAction SilentlyContinue |
+function Get-DevyatProcesses([string]$Folder) {
+    return @(Get-Process -Name 'devyat', 'devyat-engine' -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -and $_.Path.StartsWith("$Folder\", [StringComparison]::OrdinalIgnoreCase) })
 }

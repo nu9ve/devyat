@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Devyat para Windows (WinUI 3): el ícono del área de notificación, los atajos, el panel, Configuración, los
+       overlays, los sonidos y los avisos. Presenta el estado de devyat-engine.exe y le pide acciones; nunca graba ni
+       decide (docs/windows-engine-api.md). Sin empaquetar y autocontenido, como nove y nüün; el MSIX se arma aparte. -->
+  <!-- Lo que se genera, fuera de git. Los íconos (nu9ve-icon-v1 §4) los deja scripts\windows\build.ps1. -->
+  <PropertyGroup>
+    <DevyatIcons Condition="'$(DevyatIcons)' == ''">$(MSBuildThisFileDirectory)..\..\..\build\icons\stalker</DevyatIcons>
+    <DevyatSounds Condition="'$(DevyatSounds)' == ''">$(MSBuildThisFileDirectory)..\..\..\build\sounds</DevyatSounds>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <RootNamespace>Devyat</RootNamespace>
+    <AssemblyName>devyat</AssemblyName>
+    <!-- La versión de Devyat para Windows. De aquí la toman scripts\windows (motor, paquete y Setup): sólo se cambia aquí. -->
+    <Version>0.7.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- El Bender (nu9ve-icon-v1 §6). Sin generarlo todavía, el del Setup: el mismo dibujo, sólo a 72 px. -->
+    <ApplicationIcon>$(DevyatIcons)\bender\app.ico</ApplicationIcon>
+    <ApplicationIcon Condition="!Exists('$(DevyatIcons)\bender\app.ico')">..\Devyat.Setup\Assets\original\app.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <!-- Program.cs tiene su Main: redirige a la instancia abierta antes de cargar XAML. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Sólo cuenta al recortar o compilar nativo, y esas listas no salen a ninguna API de Windows. -->
+    <NoWarn>$(NoWarn);CsWinRT1032</NoWarn>
+    <SatelliteResourceLanguages>es-MX;es;en-US;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);DEVYAT_DEVELOPMENT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\vendor\nu9ve-core\windows\Nu9ve.WinUI\Nu9ve.WinUI.csproj" />
+    <ProjectReference Include="..\..\..\vendor\nu9ve-core\windows\Nu9ve.Stage\Nu9ve.Stage.csproj" />
+    <ProjectReference Include="..\Devyat.Core\Devyat.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Los íconos generados, por variante (nu9ve-icon-v1 §6): <variante>\app.ico, su imagen y la marca de la barra. -->
+  <ItemGroup>
+    <Content Include="$(DevyatIcons)\**\app.ico;$(DevyatIcons)\**\icon-1024.png;$(DevyatIcons)\**\mark-20@3x.png"
+             Link="Assets\icons\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- El paquete de sonidos (nu9ve-sound-v1 §4, camino A): <voz>\<gesto>-<variante>.wav, como SoundRecipe.PackPath. Lo
+       exporta el core en una Mac; sin él, Devyat calla. -->
+  <ItemGroup>
+    <Content Include="$(DevyatSounds)\**\*.wav;$(DevyatSounds)\**\*.json"
+             Link="Assets\sounds\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- El motor de Rust, junto a la app (`cargo build` en engine\), y el agente de la suite (nu9ve-agent-v1 §3), siempre
+       en release, que Configuración ofrece instalar (`cargo build` en agent\). Los compila scripts\windows\build.ps1. -->
+  <PropertyGroup>
+    <DevyatEngineProfile Condition="'$(DevyatEngineProfile)' == '' and '$(Configuration)' == 'Release'">release</DevyatEngineProfile>
+    <DevyatEngineProfile Condition="'$(DevyatEngineProfile)' == ''">debug</DevyatEngineProfile>
+    <DevyatEngineBinary>$(MSBuildThisFileDirectory)..\..\..\engine\target\$(DevyatEngineProfile)\devyat-engine.exe</DevyatEngineBinary>
+    <DevyatAgentBinary>$(MSBuildThisFileDirectory)..\..\..\agent\target\release\nu9ve.exe</DevyatAgentBinary>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(DevyatEngineBinary)" Link="devyat-engine.exe" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" Condition="Exists('$(DevyatEngineBinary)')" />
+    <None Include="$(DevyatAgentBinary)" Link="nu9ve.exe" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" Condition="Exists('$(DevyatAgentBinary)')" />
+  </ItemGroup>
+</Project>

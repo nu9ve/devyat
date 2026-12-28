@@ -1,7 +1,7 @@
-# Lo que Stalker sigue de nu9ve/core. Se fija con vendor/nu9ve-core/scripts/sync-core.sh [<commit>].
+# Lo que devyat sigue de nu9ve/core. Se fija con vendor/nu9ve-core/scripts/sync-core.sh [<commit>].
 # La copia no se edita: el cambio va a nu9ve/core y se vuelve a sincronizar.
-# `swift`: Stalker usa AboutView y AppIdentity de NuMacShell; las pruebas del paquete corren en el core.
-# `nu9ve-recording-v1`: Stalker es el productor; sus pruebas leen `data/recording-examples-v1.json`.
+# `swift`: devyat usa AboutView y AppIdentity de NuMacShell; las pruebas del paquete corren en el core.
+# `nu9ve-recording-v1`: devyat es el productor; sus pruebas leen `data/recording-examples-v1.json`.
 # Controladores: `Nu9veMIDI` viene de `swift` (con los perfiles embebidos); los contratos, para leerlos aquí.
 contracts/macos-app-v1.md
 contracts/nu9ve-interaction-v1.md
@@ -13,7 +13,7 @@ contracts/nu9ve-registry-v1.md
 data/recording-examples-v1.json
 contracts/nu9ve-controller-map-v1.md
 contracts/nu9ve-surface-v1.md
-# `nu9ve-commands-v1`: el catálogo de StalkerAction sigue su forma; las pruebas lo validan con la referencia.
+# `nu9ve-commands-v1`: el catálogo de DevyatAction sigue su forma; las pruebas lo validan con la referencia.
 contracts/nu9ve-commands-v1.md
 data/commands-examples-v1.json
 scripts/commands-examples.py
@@ -30,7 +30,7 @@ brand/fonts.json
 contracts/nu9ve-items-v1.md
 contracts/nu9ve-transcript-v1.md
 contracts/nu9ve-settings-v1.md
-# El agente de la suite (nu9ve-agent-v1): Stalker lleva el binario `nu9ve` en su bundle, compilado de esta copia con
+# El agente de la suite (nu9ve-agent-v1): devyat lleva el binario `nu9ve` en su bundle, compilado de esta copia con
 # agent/Cargo.lock, para instalarlo o ponerlo al día (§3.1). Son nu9ve-mcp y los crates que usa al compilar. La firma
 # del binario, por equipo, con el ayudante del core.
 contracts/nu9ve-agent-v1.md
@@ -57,7 +57,7 @@ rust/nu9ve-link
 rust/nu9ve-projects
 # Sonidos (`Nu9veSound`, `Nu9veSoundUI`, de `swift`): el contrato, para leerlo aquí.
 contracts/nu9ve-sound-v1.md
-# El Setup de Windows (windows-app-v1 §9), `apps/windows/Stalker.Setup`. `Nu9ve.Stage` y lo que enlaza.
+# El Setup de Windows (windows-app-v1 §9), `apps/windows/Devyat.Setup`. `Nu9ve.Stage` y lo que enlaza.
 contracts/windows-app-v1.md
 windows/Directory.Build.props
 windows/Nu9ve.Core

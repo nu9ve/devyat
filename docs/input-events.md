@@ -63,7 +63,7 @@ lector puede ordenar de forma estable por `t` igualmente. Una última línea
 cortada por un crash se ignora.
 
 ```json
-{"type":"header","schema":"stalker-events/1","timescale":1000000,"clock":"coremedia-host-clock","sessionID":"…","keyboard":"all","mouse":true,"clicks":true,"scroll":true,"cursor":true,"clipboard":"names","ordered":true,"keyboardLayout":"com.apple.keylayout.Spanish-ISO","screens":[{"track":"screen","rect":[0,0,1512,982],"scale":2}]}
+{"type":"header","schema":"devyat-events/1","timescale":1000000,"clock":"coremedia-host-clock","sessionID":"…","keyboard":"all","mouse":true,"clicks":true,"scroll":true,"cursor":true,"clipboard":"names","ordered":true,"keyboardLayout":"com.apple.keylayout.Spanish-ISO","screens":[{"track":"screen","rect":[0,0,1512,982],"scale":2}]}
 {"t":1532100,"type":"app","bundle":"com.apple.finder","name":"Finder"}
 {"t":2010334,"type":"key","phase":"down","code":8,"key":"c","mods":["cmd"],"repeat":false}
 {"t":2010334,"type":"clipboard","op":"copy","clip":1,"kinds":["files"],"fileCount":2,"files":[{"name":"demo.mov","ext":"mov"},{"name":"Clips","dir":true}]}
@@ -115,7 +115,7 @@ un `paste` por vez, todos con el mismo `clip`.
 
 ## highlights.json
 
-Derivado al detener con reglas simples (`HighlightDeriver` en `StalkerCore`).
+Derivado al detener con reglas simples (`HighlightDeriver` en `DevyatCore`).
 Clipper puede ignorarlo y re-derivar desde `events.ndjson`. Mismos tiempos.
 
 | Lista | Regla | Ejemplo |
@@ -129,7 +129,7 @@ Clipper puede ignorarlo y re-derivar desde `events.ndjson`. Mismos tiempos.
 | `apps` | Rangos por app al frente | Finder 0:12–1:40 |
 | `gaps` | Huecos sin registro y su motivo | Secure Input |
 
-Regenerar: `stalker-session highlights <sesion> <salida.json>`.
+Regenerar: `devyat-session highlights <sesion> <salida.json>`.
 
 ## Recetas para Clipper
 

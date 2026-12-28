@@ -1,6 +1,6 @@
 # El motor de devyat en Windows: módulos y métodos
 
-Lo que `stalker-engine.exe` ofrece a `Stalker.exe` y cómo se reparten los crates. Es el contrato interno de devyat en Windows: la interfaz y el motor se escriben por separado contra este documento. Si el código necesita algo distinto, se cambia aquí en el mismo commit.
+Lo que `devyat-engine.exe` ofrece a `devyat.exe` y cómo se reparten los crates. Es el contrato interno de devyat en Windows: la interfaz y el motor se escriben por separado contra este documento. Si el código necesita algo distinto, se cambia aquí en el mismo commit.
 
 **Regla:** la lógica vive en el motor. La interfaz presenta `state`, pide acciones y pone lo que sólo ella puede poner: el ícono del área de notificación, los atajos globales, las ventanas, los sonidos y los avisos.
 
@@ -8,42 +8,42 @@ Lo que `stalker-engine.exe` ofrece a `Stalker.exe` y cómo se reparten los crate
 
 | Proceso | Qué hace |
 | --- | --- |
-| `Stalker.exe` (C#, WinUI 3) | Una instancia por usuario. Ícono, atajos, panel, Configuración, overlays, sonidos y avisos. Arranca sin ventana. Es el padre del motor |
-| `stalker-engine.exe serve --parent-pid <pid> --endpoint <archivo>` | Graba y guarda. Sirve `nu9ve-engine-v1` en un named pipe (`nu9ve_ipc::pipe::Server`, prefijo `stalker-engine`), escribe `{"pipe":…,"pid":…,"process_start_us":…}` en `<archivo>` y se registra en `engines\stalker.json`. Si el padre muere, detiene y guarda la grabación, y sale. Al salir, lo primero es la grabación, la nota, los ajustes y la señal; apagar el controlador y soltar el look van después, a la vez y con 1 s entre los dos: un controlador que no contesta no retrasa el apagado de Windows |
-| `stalker-engine.exe <orden>` | La CLI: `record`, `info`, `inspect`, `voice`, `backup`, `highlights`, `retitle`, `archived`, `notes …`, y `serve` sin argumentos, por líneas en la entrada y salida estándar (registro §10.3) |
+| `devyat.exe` (C#, WinUI 3) | Una instancia por usuario. Ícono, atajos, panel, Configuración, overlays, sonidos y avisos. Arranca sin ventana. Es el padre del motor |
+| `devyat-engine.exe serve --parent-pid <pid> --endpoint <archivo>` | Graba y guarda. Sirve `nu9ve-engine-v1` en un named pipe (`nu9ve_ipc::pipe::Server`, prefijo `devyat-engine`), escribe `{"pipe":…,"pid":…,"process_start_us":…}` en `<archivo>` y se registra en `engines\devyat.json`. Si el padre muere, detiene y guarda la grabación, y sale. Al salir, lo primero es la grabación, la nota, los ajustes y la señal; apagar el controlador y soltar el look van después, a la vez y con 1 s entre los dos: un controlador que no contesta no retrasa el apagado de Windows |
+| `devyat-engine.exe <orden>` | La CLI: `record`, `info`, `inspect`, `voice`, `backup`, `highlights`, `retitle`, `archived`, `notes …`, y `serve` sin argumentos, por líneas en la entrada y salida estándar (registro §10.3) |
 
 Un marco por conexión, 1 MiB como máximo. `state` puede esperar hasta 20 s dentro del motor, así que el servidor usa `max_clients: 16` y un `stop_wait` corto.
 
-**La señal de grabación** (`recording\stalker.json`, `nu9ve-recording-v1`) la comparten la app y `stalker-engine record`: en reposo no hay archivo, que el contrato lee como `idle`. La publica quien graba, y la retira al guardar. Nadie pisa la de otro proceso vivo; una que dejó un proceso muerto se reemplaza. Si la app y la consola graban a la vez, se anuncia la primera, y la segunda toma el archivo en su siguiente cambio de fase cuando queda libre.
+**La señal de grabación** (`recording\devyat.json`, `nu9ve-recording-v1`) la comparten la app y `devyat-engine record`: en reposo no hay archivo, que el contrato lee como `idle`. La publica quien graba, y la retira al guardar. Nadie pisa la de otro proceso vivo; una que dejó un proceso muerto se reemplaza. Si la app y la consola graban a la vez, se anuncia la primera, y la segunda toma el archivo en su siguiente cambio de fase cuando queda libre.
 
 ## 2. Carpetas
 
-| Qué | Normal | Con `STALKER_QA_ROOT` (absoluta) |
+| Qué | Normal | Con `DEVYAT_QA_ROOT` (absoluta) |
 | --- | --- | --- |
-| Datos de devyat: `presets.json`, `library.json`, `scenes.json`, `settings.json`, `agent-changes.ndjson`, `retitle\` | `%LOCALAPPDATA%\Stalker\` | `<raíz>\AppData\Local\Stalker\` |
-| Biblioteca por omisión | `<carpeta Videos conocida>\Stalker` | `<raíz>\Videos\Stalker` |
+| Datos de devyat: `presets.json`, `library.json`, `scenes.json`, `settings.json`, `agent-changes.ndjson`, `retitle\` | `%LOCALAPPDATA%\devyat\` | `<raíz>\AppData\Local\devyat\` |
+| Biblioteca por omisión | `<carpeta Videos conocida>\devyat` | `<raíz>\Videos\devyat` |
 | Lo de la suite: `engines`, `installed`, `recording`, `items`, `controllers`, `lights`, `agent` | `%LOCALAPPDATA%\nu9ve\…` | `<raíz>\AppData\Local\nu9ve\…`, salvo la variable `NU9VE_*_DIR` de cada contrato |
 
-`stalker_suite::paths::Paths` es la única fuente de estas rutas en Rust, y `Stalker.Core.StalkerPaths` en C#.
+`devyat_suite::paths::Paths` es la única fuente de estas rutas en Rust, y `Devyat.Core.DevyatPaths` en C#.
 
 ## 3. Crates de `engine/`
 
 | Crate | Qué tiene | Depende de |
 | --- | --- | --- |
-| `stalker-session` | Manifest, layout, nombres, cierre, recuperación; `library` (`presets.json`, `library.json`, espacio) y las reglas de cada preset. `json` es el único escritor de JSON «como Swift» (`pretty`, `line`, `struct_line`): los demás crates usan ése | core |
-| `stalker-events` | `events.ndjson` y `highlights.json`: tipos, privacidad, modificadores, orden y derivación. Sin Windows | `stalker-session` |
-| `stalker-scene` | `scene.ndjson`, `midi.ndjson`, geometría del recuadro de la cámara, `scenes.json` y su estado. Sin Windows | `stalker-session` |
-| `stalker-voice` | Procesador, limitador, analizador, medidor, actividad, WAV (con RF64) y recorte de notas. Sin Windows | `stalker-session` |
-| `stalker-capture` | Sólo Windows: reloj QPC, pantallas y ventanas, vista previa, video, audio, entrada, y el grabador que los junta | los cuatro anteriores |
-| `stalker-suite` | Rutas, señal de grabación, catálogo de acciones, notas, etiquetas, samples, luces, controlador, nüün, `installed` | core, `stalker-session`, `stalker-scene`, `stalker-voice` |
-| `stalker-stage` | Sólo Windows: la escena en vivo, con la cámara y el compositor en Direct3D 11 | `stalker-scene` |
-| `stalker-engine` | El binario: la máquina de estados de la app, los métodos, el pipe y la CLI | todos |
+| `devyat-session` | Manifest, layout, nombres, cierre, recuperación; `library` (`presets.json`, `library.json`, espacio) y las reglas de cada preset. `json` es el único escritor de JSON «como Swift» (`pretty`, `line`, `struct_line`): los demás crates usan ése | core |
+| `devyat-events` | `events.ndjson` y `highlights.json`: tipos, privacidad, modificadores, orden y derivación. Sin Windows | `devyat-session` |
+| `devyat-scene` | `scene.ndjson`, `midi.ndjson`, geometría del recuadro de la cámara, `scenes.json` y su estado. Sin Windows | `devyat-session` |
+| `devyat-voice` | Procesador, limitador, analizador, medidor, actividad, WAV (con RF64) y recorte de notas. Sin Windows | `devyat-session` |
+| `devyat-capture` | Sólo Windows: reloj QPC, pantallas y ventanas, vista previa, video, audio, entrada, y el grabador que los junta | los cuatro anteriores |
+| `devyat-suite` | Rutas, señal de grabación, catálogo de acciones, notas, etiquetas, samples, luces, controlador, nüün, `installed` | core, `devyat-session`, `devyat-scene`, `devyat-voice` |
+| `devyat-stage` | Sólo Windows: la escena en vivo, con la cámara y el compositor en Direct3D 11 | `devyat-scene` |
+| `devyat-engine` | El binario: la máquina de estados de la app, los métodos, el pipe y la CLI | todos |
 
 Tiempos: el reloj de sesión es QPC en unidades de 100 ns (`MediaTime { timescale: 10_000_000 }`, `clock: "qpc"`). El `t` de `events`, `scene` y `midi` son µs desde el epoch.
 
-### 3.1 El grabador (`stalker_capture::recorder`)
+### 3.1 El grabador (`devyat_capture::recorder`)
 
-Es lo único que el motor usa para grabar. Todo lo de `CaptureEngine.swift` y `SessionFinalizer.swift` vive detrás; la máquina de estados (cuenta atrás, espacio, fases, señal, sonidos) es de `stalker-engine`.
+Es lo único que el motor usa para grabar. Todo lo de `CaptureEngine.swift` y `SessionFinalizer.swift` vive detrás; la máquina de estados (cuenta atrás, espacio, fases, señal, sonidos) es de `devyat-engine`.
 
 ```rust
 pub struct RecorderOptions {
@@ -52,7 +52,7 @@ pub struct RecorderOptions {
     pub session_id: Uuid,                  // el que ya dijo la señal al preparar
     pub project: Option<SessionProject>,
     pub app_version: String,
-    pub own_hotkeys: Vec<stalker_events::HotKey>,
+    pub own_hotkeys: Vec<devyat_events::HotKey>,
 }
 pub enum RecorderEvent {
     MicrophoneReceived,
@@ -65,7 +65,7 @@ pub type OnEvent = Arc<dyn Fn(RecorderEvent) + Send + Sync>;  // nunca bloquea
 impl Recorder {                            // Send + Sync; el motor lo guarda en un Arc
     pub fn start(options: RecorderOptions, on_event: OnEvent) -> Result<Self>;   // vuelve ya grabando
     pub fn session_id(&self) -> Uuid;
-    pub fn folder(&self) -> &Path;         // `….recording.stalker`, o como lo nombre `stalker-session`
+    pub fn folder(&self) -> &Path;         // `….recording.devyat`, o como lo nombre `devyat-session`
     pub fn epoch(&self) -> Epoch;
     pub fn created_at(&self) -> Timestamp;
     pub fn screen(&self) -> RecordedScreen;            // display_id, bounds en píxeles y escala de la primera pista
@@ -81,9 +81,9 @@ impl Recorder {                            // Send + Sync; el motor lo guarda en
 pub struct FinishedSession { pub folder: PathBuf, pub manifest: SessionManifest, pub problem: Option<String> }
 ```
 
-`stop` siempre guarda lo que haya: `Err` sólo si no quedó ni la carpeta. `stalker_capture::decode` tiene `probe(path)` y `decode(path, start_s, duration_s)` por Media Foundation, para los samples.
+`stop` siempre guarda lo que haya: `Err` sólo si no quedó ni la carpeta. `devyat_capture::decode` tiene `probe(path)` y `decode(path, start_s, duration_s)` por Media Foundation, para los samples.
 
-## 4. Archivos de una sesión en Windows (`stalker-clipper` 1.8)
+## 4. Archivos de una sesión en Windows (`devyat-clipper` 1.8)
 
 | Archivo | Formato |
 | --- | --- |
@@ -114,10 +114,10 @@ Los parámetros y las respuestas van en `snake_case`. Un preset viaja con las cl
     "phase": "idle|countdown|preparing|recording|stopping", "countdown": 0, "elapsed_s": 0.0, "epoch_us": null,
     "session_id": null, "session_path": null, "markers": 0, "issues": [], "confirming_low_space": false,
     "screen": {"display_id": "…", "x": 0, "y": 0, "width": 1920, "height": 1080, "scale": 1.0},
-    "microphone_received": false, "system_audio_received": false, "wants_quiet": false, "hears_stalker": false
+    "microphone_received": false, "system_audio_received": false, "wants_quiet": false, "hears_devyat": false
   },
   "library": {
-    "presets": [], "selected_preset_id": "…", "output_directory": "…", "output_display": "~\\Videos\\Stalker",
+    "presets": [], "selected_preset_id": "…", "output_directory": "…", "output_display": "~\\Videos\\devyat",
     "reveal_after_recording": false, "available": true, "problem": null,
     "space": {"available_bytes": 0, "estimated_minutes": 0, "is_low": false}
   },
@@ -143,7 +143,7 @@ Los parámetros y las respuestas van en `snake_case`. Un preset viaja con las cl
 
 `events` son los últimos 32 sucesos de un solo uso, con `seq` creciente: la interfaz hace los que no ha visto y, al conectarse, salta los anteriores.
 
-- `sound`: `cue` = `recording_starts`, `countdown_cancelled`, `recording_saved`, `recording_failed`, `marker`. Los demás son de la interfaz, que mira `recording.wants_quiet` (la suite graba, desde la cuenta atrás: manda `sounds_while_recording`) y `recording.hears_stalker` (sonaría dentro del video).
+- `sound`: `cue` = `recording_starts`, `countdown_cancelled`, `recording_saved`, `recording_failed`, `marker`. Los demás son de la interfaz, que mira `recording.wants_quiet` (la suite graba, desde la cuenta atrás: manda `sounds_while_recording`) y `recording.hears_devyat` (sonaría dentro del video).
 - `saved`: `path`, `failed`, `detail`, `reveal`.
 - `open`: `page` (de Configuración).
 

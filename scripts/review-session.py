@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Resume una sesión de Stalker para revisar una grabación de prueba.
+"""Resume una sesión de Devyat para revisar una grabación de prueba.
 
-    python3 scripts/review-session.py                      la última sesión de ~/Movies/Stalker
-    python3 scripts/review-session.py RUTA.stalker         esa sesión
+    python3 scripts/review-session.py                      la última sesión de ~/Movies/devyat
+    python3 scripts/review-session.py RUTA.devyat         esa sesión
     python3 scripts/review-session.py --library CARPETA    la última sesión de otra biblioteca
 
 Sólo lee: nunca escribe en la sesión. Usa ffprobe si está instalado para medir los archivos.
@@ -34,7 +34,7 @@ def probe(path):
 
 
 def latest(library):
-    sessions = sorted((p for p in library.glob('*.stalker') if p.is_dir()), key=lambda p: p.stat().st_mtime)
+    sessions = sorted((p for p in library.glob('*.devyat') if p.is_dir()), key=lambda p: p.stat().st_mtime)
     return sessions[-1] if sessions else None
 
 
@@ -45,7 +45,7 @@ def main():
     elif len(args) == 1:
         session = Path(args[0]).expanduser()
     elif not args:
-        session = latest(Path('~/Movies/Stalker').expanduser())
+        session = latest(Path('~/Movies/devyat').expanduser())
     else:
         print(__doc__)
         return 2

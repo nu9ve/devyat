@@ -1,7 +1,7 @@
-﻿# Arma el MSIX de Stalker y devyatSetup.exe, el instalador de un solo archivo que lo lleva dentro.
+﻿# Arma el MSIX de devyat y devyatSetup.exe, el instalador de un solo archivo que lo lleva dentro.
 #   1. build.ps1 -SkipApp: íconos, motor y agente.
 #   2. package-msix.ps1 del core: publica la app, llena el manifiesto, registra los logos, empaqueta y firma en
-#      dist\windows\stalker-<versión>.<revisión>-x64.msix. La versión sale de Stalker.csproj; la revisión sólo sube.
+#      dist\windows\devyat-<versión>.<revisión>-x64.msix. La versión sale de Devyat.csproj; la revisión sólo sube.
 #   3. El mismo script publica el Setup en dist\windows\setup: un solo .exe con el paquete, su SHA-256 y, con un
 #      certificado de desarrollo, su parte pública, que la persona puede confiar desde el Setup.
 # Firma con el certificado de desarrollo de la suite, CN=nu9ve dev (local), o con el de -Subject, que ya debe estar en
@@ -21,9 +21,9 @@ if (-not $NoSign -and $Subject -ne $DevSubject -and -not (Get-SigningCertificate
 
 & (Join-Path $PSScriptRoot 'build.ps1') -SkipApp -SkipEngine:$SkipEngine
 $package = @{
-    Name = 'stalker'; Executable = 'Stalker'; Project = $AppProject; Identity = $Identity
+    Name = 'devyat'; Executable = 'devyat'; Project = $AppProject; Identity = $Identity
     Manifest = Join-Path $Repo 'apps\windows\Package\AppxManifest.template.xml'
-    Version = Get-StalkerVersion; Revision = $Revision; Subject = $Subject; Dist = $Dist
+    Version = Get-DevyatVersion; Revision = $Revision; Subject = $Subject; Dist = $Dist
     Assets = Join-Path $Repo 'build\icons\stalker\bender\msix'
 }
 if ($NoSign) { $package.NoSign = $true } else { $package.Sign = $true }

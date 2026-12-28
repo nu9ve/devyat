@@ -1,16 +1,16 @@
-﻿# Compila Stalker para Windows: íconos, motor, agente de la suite y app autocontenida, en Release.
-# La versión sale de <Version> en apps\windows\Stalker\Stalker.csproj, y sólo de ahí.
+﻿# Compila devyat para Windows: íconos, motor, agente de la suite y app autocontenida, en Release.
+# La versión sale de <Version> en apps\windows\Devyat\Devyat.csproj, y sólo de ahí.
 #   build\icons\stalker\            íconos por variante y logos del MSIX (nu9ve-icon-v1 §4), si faltan o el core cambió
-#   engine\target\release\          stalker-engine.exe, con el Rust de engine\rust-toolchain.toml
-#   agent\target\release\           nu9ve.exe, el agente que Stalker ofrece instalar, de la copia fijada del core
+#   engine\target\release\          devyat-engine.exe, con el Rust de engine\rust-toolchain.toml
+#   agent\target\release\           nu9ve.exe, el agente que devyat ofrece instalar, de la copia fijada del core
 #   dist\windows\app\               la app publicada, con el motor y el agente a un lado: se abre sin instalar
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\build.ps1 [-SkipEngine] [-SkipApp]
 #   -SkipEngine usa el motor y el agente ya compilados. -SkipApp deja la app a package-msix.ps1.
 param([switch]$SkipEngine, [switch]$SkipApp)
 . (Join-Path $PSScriptRoot 'lib.ps1')
-$version = Get-StalkerVersion
-Write-Output "Stalker $version"
+$version = Get-DevyatVersion
+Write-Output "devyat $version"
 if (-not $SkipApp) { Assert-Dotnet }
 
 # 1. Íconos. SOURCE cambia cada vez que se vuelve a fijar el core, y con él puede cambiar el dibujo.
@@ -24,11 +24,11 @@ if (-not (Test-Path $logo) -or -not (Test-Path $original) -or (Get-Item $logo).L
 }
 
 # 2. Motor y agente.
-$engine = Join-Path $Repo 'engine\target\release\stalker-engine.exe'
+$engine = Join-Path $Repo 'engine\target\release\devyat-engine.exe'
 $agent = Join-Path $Repo 'agent\target\release\nu9ve.exe'
 if (-not $SkipEngine) {
     foreach ($part in @(
-            @{ Name = 'El motor'; Folder = 'engine'; Arguments = @('-p', 'stalker-engine', '--bin', 'stalker-engine') },
+            @{ Name = 'El motor'; Folder = 'engine'; Arguments = @('-p', 'devyat-engine', '--bin', 'devyat-engine') },
             @{ Name = 'El agente'; Folder = 'agent'; Arguments = @('-p', 'nu9ve-mcp', '--bin', 'nu9ve') })) {
         $folder = Join-Path $Repo $part.Folder
         Assert-Rust $folder
@@ -46,15 +46,15 @@ foreach ($file in $engine, $agent) {
 
 # 3. App. Su .csproj copia los íconos, los sonidos, el motor y el agente que encuentra.
 if (-not (Test-Path (Join-Path $Repo 'build\sounds'))) {
-    Write-Warning 'Sin build\sounds: Stalker no suena. El paquete de sonidos lo exporta el core (nu9ve-sound-v1 §4 y §9).'
+    Write-Warning 'Sin build\sounds: devyat no suena. El paquete de sonidos lo exporta el core (nu9ve-sound-v1 §4 y §9).'
 }
 if (-not $SkipApp) {
     $app = Join-Path $Dist 'app'
     if (Test-Path $app) { Remove-Item -Recurse -Force $app }
     & dotnet publish $AppProject -c Release -r win-x64 -o $app
     Assert-Native 'dotnet publish'
-    foreach ($file in 'Stalker.exe', 'Stalker.pri', 'stalker-engine.exe', 'nu9ve.exe') {
+    foreach ($file in 'devyat.exe', 'devyat.pri', 'devyat-engine.exe', 'nu9ve.exe') {
         if (-not (Test-Path (Join-Path $app $file))) { throw "El publish no dejó $file en $app." }
     }
-    Write-Output "App: $app\Stalker.exe"
+    Write-Output "App: $app\devyat.exe"
 }

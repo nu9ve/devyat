@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the notices of the third-party code Stalker ships: every crate linked into the suite's agent (and into the
+"""Writes the notices of the third-party code Devyat ships: every crate linked into the suite's agent (and into the
 engine, on Windows), with its license text, for one platform.
 
     python3 -I scripts/third-party.py <out.txt> [--target aarch64-apple-darwin] [--workspace <Cargo.toml>]…
@@ -71,8 +71,8 @@ def main():
         groups.setdefault('\n\n'.join(body), []).append(package)
     if missing:
         sys.exit('Sin licencia declarada: ' + ', '.join(missing))
-    lines = ['Código de terceros en Stalker', '',
-             'Stalker incluye estas bibliotecas, con la licencia de cada una. El resto es de nu9ve.', '']
+    lines = ['Código de terceros en Devyat', '',
+             'Devyat incluye estas bibliotecas, con la licencia de cada una. El resto es de nu9ve.', '']
     for body, packages in groups.items():
         lines += ['=' * 80] + ['%s %s · %s · %s' % (p['name'], p['version'], p['license'] or 'ver abajo', p['repository'] or
                                                    'https://crates.io/crates/' + p['name']) for p in packages] + ['', body, '']

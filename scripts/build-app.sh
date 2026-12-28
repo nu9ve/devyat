@@ -9,16 +9,14 @@ if [[ "$configuration" != "debug" && "$configuration" != "release" ]]; then
 fi
 swift build -c "$configuration"
 binary_directory="$(swift build -c "$configuration" --show-bin-path)"
-# devyat is the public name. The bundle ID, the executable and the folders stay «stalker»: permissions, settings and
-# recordings hang from them.
 app_directory="$PWD/dist/devyat.app"
-mkdir -p "$app_directory/Contents/MacOS"
-cp "$binary_directory/Stalker" "$app_directory/Contents/MacOS/Stalker"
+rm -rf "$app_directory"; mkdir -p "$app_directory/Contents/MacOS"
+cp "$binary_directory/devyat" "$app_directory/Contents/MacOS/devyat"
 # Stable producer endpoint for nüün; never configure a transient .build binary.
-cp "$binary_directory/stalker-session" "$app_directory/Contents/MacOS/stalker-session"
-# The suite agent (nu9ve-agent-v1), from the pinned core with agent/Cargo.lock and the core's compiler. Stalker
-# runs `nu9ve agent install --by stalker --auto` and `agent state` at launch and, when the person says «Activar» or
-# «Actualizar», `agent install --by stalker`; never `serve` (AgentOffering.swift, SuiteAgent.swift).
+cp "$binary_directory/devyat-session" "$app_directory/Contents/MacOS/devyat-session"
+# The suite agent (nu9ve-agent-v1), from the pinned core with agent/Cargo.lock and the core's compiler. devyat
+# runs `nu9ve agent install --by devyat --auto` and `agent state` at launch and, when the person says «Activar» or
+# «Actualizar», `agent install --by devyat`; never `serve` (AgentOffering.swift, SuiteAgent.swift).
 agent_toolchain="$HOME/.rustup/toolchains/$(awk -F'"' '/^channel/ {print $2}' agent/rust-toolchain.toml)-$(uname -m | sed 's/arm64/aarch64/')-apple-darwin/bin"
 if [[ ! -x "$agent_toolchain/cargo" ]]; then
     print -u2 "Falta el compilador de Rust del core ($agent_toolchain): rustup toolchain install $(awk -F'"' '/^channel/ {print $2}' agent/rust-toolchain.toml)"
@@ -30,7 +28,7 @@ chmod 755 "$app_directory/Contents/MacOS/nu9ve"
 "$app_directory/Contents/MacOS/nu9ve" --version >/dev/null
 cp packaging/Info.plist "$app_directory/Contents/Info.plist"
 # nu9ve-icon-v1: the icons are generated from the pinned core into build/icons (outside git), never kept.
-# The bundle carries ScreenBender; the original («devyat») is a resource for Apariencia → Ícono, and the
+# The bundle carries ScreenBender; the original (the core calls the set `stalker`) is a resource for Apariencia → Ícono, and the
 # menu bar uses the Bender template (AppIconSwitcher and StatusItemController).
 python3 -I vendor/nu9ve-core/brand/scripts/make-icons.py stalker --out build/icons
 icons="build/icons/stalker"
@@ -53,11 +51,11 @@ plutil -insert Nu9veBuildDate -string "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$app_dir
 plutil -lint "$app_directory/Contents/Info.plist"
 # A stable identity keeps macOS privacy permissions across rebuilds. Ad hoc ("-")
 # changes the signature every build, so macOS treats each build as a new app.
-# Order, as nüün (`install_media_app.py`): STALKER_SIGNING_IDENTITY, NU9VE_SIGN_IDENTITY, the only
+# Order, as nüün (`install_media_app.py`): DEVYAT_SIGNING_IDENTITY, NU9VE_SIGN_IDENTITY, the only
 # valid «Apple Development» identity in the keychain (by SHA-1, so no name reaches the log), the
-# old self-signed «Stalker Local Development», then ad hoc. STALKER_AD_HOC=1 forces ad hoc.
-identity="${STALKER_SIGNING_IDENTITY:-${NU9VE_SIGN_IDENTITY:-}}"
-if [[ "${STALKER_AD_HOC:-}" == "1" ]]; then
+# self-signed of create-dev-certificate.sh (its name was «Stalker Local Development»), then ad hoc. DEVYAT_AD_HOC=1 forces ad hoc.
+identity="${DEVYAT_SIGNING_IDENTITY:-${NU9VE_SIGN_IDENTITY:-}}"
+if [[ "${DEVYAT_AD_HOC:-}" == "1" ]]; then
     identity="-"
 fi
 if [[ -z "$identity" ]]; then
@@ -70,19 +68,19 @@ if [[ -z "$identity" ]]; then
         print -u2 "Aviso: hay ${#development} identidades «Apple Development»; elige una con NU9VE_SIGN_IDENTITY."
     fi
 fi
-if [[ -z "$identity" ]] && security find-certificate -c "Stalker Local Development" >/dev/null 2>&1; then
-    identity="Stalker Local Development"
-fi
+for name in "devyat Local Development" "Stalker Local Development"; do
+    if [[ -z "$identity" ]] && security find-certificate -c "$name" >/dev/null 2>&1; then identity="$name"; fi
+done
 if [[ -z "$identity" ]]; then
     identity="-"
     print -u2 "Aviso: firma ad hoc. macOS volverá a pedir permisos tras cada build."
 fi
 # Inside out with the core's helper: the engine, the agent, then the app. The agent (xyz.nu9ve.agent) keeps the
 # device key in the keychain, which trusts code by its designated requirement: by team, so the agent nüün installed
-# and the one Stalker carries are the same code to it (practices §2.1). Ad hoc has no team and keeps the default.
+# and the one devyat carries are the same code to it (practices §2.1). Ad hoc has no team and keeps the default.
 sign_identity=(--identity "$identity")
 [[ "$identity" == "-" ]] && sign_identity=(--ad-hoc)
 python3 -I vendor/nu9ve-core/scripts/nu9ve_sign.py sign "$app_directory" "${sign_identity[@]}" \
-    --inner Contents/MacOS/stalker-session --inner Contents/MacOS/nu9ve \
-    --team-requirement Contents/MacOS/nu9ve --entitlements packaging/Stalker.entitlements >/dev/null
+    --inner Contents/MacOS/devyat-session --inner Contents/MacOS/nu9ve \
+    --team-requirement Contents/MacOS/nu9ve --entitlements packaging/Devyat.entitlements >/dev/null
 print "Built: $app_directory"

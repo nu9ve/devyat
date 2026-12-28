@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""nüün's real engine (as coordinator) + Stalker's real binary (as producer); synthetic Clipper dependency CLI,
+"""nüün's real engine (as coordinator) + Devyat's real binary (as producer); synthetic Clipper dependency CLI,
 isolated state. Run after `swift build`. Never reads personal media, catalog or Clipper state.
 
 Since nüün F5 (g) (2026-11-29) there is no Python `media/`: the coordinator is `nuun-engine` built with its
@@ -22,25 +22,29 @@ import uuid
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
-# nüün's checkout: STALKER_TEST_NUUN, or next to this repo.
-NUUN = Path(os.environ.get('STALKER_TEST_NUUN', str(REPO.parent / 'n-creator-utils')))
+# nüün's checkout: DEVYAT_TEST_NUUN, or next to this repo.
+NUUN = Path(os.environ.get('DEVYAT_TEST_NUUN', str(REPO.parent / 'n-creator-utils')))
 if not (NUUN / 'tests').is_dir():
-    sys.exit(f'needs a nüün checkout: set STALKER_TEST_NUUN (looked in {NUUN})')
+    sys.exit(f'needs a nüün checkout: set DEVYAT_TEST_NUUN (looked in {NUUN})')
 sys.path.insert(0, str(NUUN / 'tests'))
 from nuun_fixture import EngineFixture, EngineError, available  # noqa: E402
 
-BINARY = Path(os.environ.get('STALKER_TEST_BINARY', str(REPO / '.build/debug/stalker-session')))
+BINARY = Path(os.environ.get('DEVYAT_TEST_BINARY', str(REPO / '.build/debug/devyat-session')))
 
 
 @unittest.skipUnless(available(), 'needs the fixture engine of nüün (NUUN_FIXTURE_ENGINE or cargo)')
 class Bridge(unittest.TestCase):
+    # A session of before 2026-12-28; `Devyat` below runs the same cases on a new one.
+    maker = 'stalker'
+
     def setUp(self):
         self.fixture = EngineFixture(register=False)
         self.root = self.fixture.root
         self.home = self.fixture.home
-        self.source = self.fixture.source / 'original.stalker'
+        self.source = self.fixture.source / f'original.{self.maker}'
         self.source.mkdir()
         self.manifest = json.loads((REPO / 'Tests/Fixtures/retitle/stalker-v3.json').read_bytes())
+        self.manifest['producer'] = self.maker
         self.manifest['sessionID'] = str(uuid.uuid4()).upper()
         self.manifest['project'] = {'version': 1, 'name': 'old', 'country': 'mx'}
         (self.source / 'manifest.json').write_text(json.dumps(self.manifest))
@@ -86,7 +90,7 @@ class Bridge(unittest.TestCase):
     def set_metadata(self, key, value):
         self.sql('INSERT OR REPLACE INTO metadata(key, value) VALUES(?, ?)', (key, json.dumps(value)))
 
-    # Stalker: its own producer, `stalker-session nuun-retitle <action> --json`.
+    # devyat: its own producer, `devyat-session nuun-retitle <action> --json`.
     def producer(self, action, request=None):
         result = subprocess.run([str(BINARY), 'nuun-retitle', action, '--json'], input=json.dumps(request or {}).encode(),
                                 capture_output=True, env=dict(os.environ, HOME=str(self.root)))
@@ -110,18 +114,18 @@ class Bridge(unittest.TestCase):
         self.assertEqual(self.snapshot(self.source), self.before)
 
     def engine_wrapper(self):
-        """The engine as Stalker finds it (`STALKER_ARCHIVER`), on this catalog and this HOME."""
+        """The engine as devyat finds it (`DEVYAT_ARCHIVER`), on this catalog and this HOME."""
         wrapper = self.root / 'nuun-fixture'
         wrapper.write_text('#!/bin/sh\nHOME=%s exec %s --state-dir %s "$@"\n' % (self.root, self.fixture.engine, self.home))
         wrapper.chmod(0o700)
         return wrapper
 
     def test_allowed_idempotent_schema_and_collision(self):
-        taken = self.source.parent / '26OCT28-100000_STALKER_03-48_MX-NUEVO[].stalker'
+        taken = self.source.parent / f'26OCT28-100000_{self.maker.upper()}_03-48_MX-NUEVO[].{self.maker}'
         taken.mkdir()
         result = self.retitle()
         self.assertEqual(result['state'], 'applied')
-        self.assertTrue(result['result']['path'].endswith('NUEVO-2[].stalker'))
+        self.assertTrue(result['result']['path'].endswith(f'_{self.maker.upper()}_03-48_MX-NUEVO-2[].{self.maker}'))
         self.assertEqual(self.retitle(), result)
         self.assert_intact(Path(result['result']['path']))
         self.assertEqual(list(taken.iterdir()), [])
@@ -195,7 +199,7 @@ class Bridge(unittest.TestCase):
         self.assertEqual(self.retitle(), result)
 
     def test_incompatible_producer_capability_blocks(self):
-        old = self.root / 'old-stalker'
+        old = self.root / 'old-devyat'
         old.write_text("#!/usr/bin/env python3\nprint(" + repr(json.dumps({"schema": "stalker-capabilities/1", "capabilities": []})) + ")\n")
         old.chmod(0o700)
         self.settings(stalker_executable=str(old))
@@ -205,7 +209,7 @@ class Bridge(unittest.TestCase):
         # A `.py` archiver is the legacy CLI: its answer is read as is, and «partial» is not a success.
         wrapper = self.root / 'unknown.py'
         wrapper.write_text("print(" + repr(json.dumps({"ok": True, "data": {"state": "partial"}})) + ")\n")
-        env = dict(os.environ, STALKER_ARCHIVER=str(wrapper), NU9VE_MEDIA_HOME=str(self.home))
+        env = dict(os.environ, DEVYAT_ARCHIVER=str(wrapper), NU9VE_MEDIA_HOME=str(self.home))
         result = subprocess.run([str(BINARY), 'retitle', str(self.source), 'nuevo', 'mx', '--confirm-no-external-consumers'], env=env, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b'coordinator_unknown', result.stderr)
@@ -213,10 +217,10 @@ class Bridge(unittest.TestCase):
         self.assertTrue((self.root / 'client/client-intent.json').exists())
 
     def test_common_cli_client_coordinator_down_then_retry(self):
-        # Stalker's own CLI client goes to the engine through `serve`, as the app does (no `rpc`, build 15).
+        # devyat's own CLI client goes to the engine through `serve`, as the app does (no `rpc`, build 15).
         # The intent keeps the engine's path: the retry comes back to the same one, now there.
         missing = self.root / 'nuun-fixture'
-        env = dict(os.environ, STALKER_ARCHIVER=str(missing))
+        env = dict(os.environ, DEVYAT_ARCHIVER=str(missing))
         command = [str(BINARY), 'retitle', str(self.source), 'nuevo', 'mx', '--confirm-no-external-consumers']
         down = subprocess.run(command, capture_output=True, env=env)
         self.assertNotEqual(down.returncode, 0)
@@ -272,6 +276,11 @@ for stage in ('before_intent', 'intent', 'before_rename', 'rename', 'before_mani
     def test(self, stage=stage):
         self.crash_recovery(stage)
     setattr(Bridge, 'test_crash_' + stage, test)
+
+@unittest.skipUnless(available(), 'needs the fixture engine of nüün (NUUN_FIXTURE_ENGINE or cargo)')
+class Devyat(Bridge):
+    maker = 'devyat'
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

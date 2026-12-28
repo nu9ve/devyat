@@ -1,14 +1,14 @@
-# Contrato Stalker → Clipper
+# Contrato devyat → Clipper
 
-En este contrato, **Stalker** es la app que hoy se llama devyat: el nombre del contrato y sus campos no cambian.
+La app se llamó **Stalker** hasta el 28 de diciembre de 2026. Desde la revisión 1.9 escribe su nombre nuevo, y las sesiones de antes no se tocan: un lector acepta los dos, `devyat` y `stalker`, en el sufijo de la carpeta, en `producer` y en los schemas (`…-events/1`, `…-highlights/1`, `…-library/1`). El resto del contrato es el mismo para las dos.
 
 | | |
 | --- | --- |
-| Contrato | `stalker-clipper/1` (revisión 1.8, compatible) |
-| Productor | Stalker ≥ 0.3.0 (`manifest.schemaVersion = 3`); `project` y nombres de media desde 0.4.0; adiciones 1.3 desde 0.5.0; 1.4 desde build 7; 1.5 desde build 10; 1.6 desde build 31; 1.7 desde build 39; 1.8, Stalker para Windows |
+| Contrato | `devyat-clipper/1` (revisión 1.9; antes, `stalker-clipper/1`) |
+| Productor | devyat ≥ 0.3.0 (`manifest.schemaVersion = 3`); `project` y nombres de media desde 0.4.0; adiciones 1.3 desde 0.5.0; 1.4 desde build 7; 1.5 desde build 10; 1.6 desde build 31; 1.7 desde build 39; 1.8, devyat para Windows |
 | Contratos comunes | n-creator-utils `docs/contracts/` (naming v1, biblioteca v1): nombres de carpeta, archivo y liberación |
 | Consumidor | Clipper, working tree sobre `a94ae65` (2026-10-29) |
-| Estado | Productor y consumidor CLI/TUI verificados con fixtures; revisión explícita project-only publicada por nüün y adoptada por Clipper. Stalker build 8 instalada; aceptación física pendiente: [estado](estado.md) |
+| Estado | Productor y consumidor CLI/TUI verificados con fixtures; revisión explícita project-only publicada por nüün y adoptada por Clipper. devyat build 8 instalada; aceptación física pendiente: [estado](estado.md) |
 | Detalle de eventos | [input-events.md](input-events.md) |
 
 ## Cómo usar este documento
@@ -16,15 +16,15 @@ En este contrato, **Stalker** es la app que hoy se llama devyat: el nombre del c
 - Es la única fuente de verdad del intercambio. La sesión de Clipper lo lee
   completo antes de diseñar.
 - **Clipper sólo edita la sección [Notas de Clipper](#notas-de-clipper)** (al
-  final): decisiones, dudas, cosas que necesita de Stalker. El resto lo
-  mantiene Stalker.
-- Un cambio incompatible sube la versión (`stalker-clipper/2`) y se anota en
+  final): decisiones, dudas, cosas que necesita de devyat. El resto lo
+  mantiene devyat.
+- Un cambio incompatible sube la versión (`devyat-clipper/2`) y se anota en
   [Cambios](#cambios). Campos nuevos opcionales no cambian la versión: el
   importador debe ignorar campos desconocidos.
 - Los nombres de comandos y modelos de Clipper que aparecen aquí son
   históricas cuando se indican como propuestas; las APIs de revisión vigentes se fijan abajo.
 
-## 1. Qué es Stalker
+## 1. Qué es devyat
 
 App de barra de menú para macOS que graba pantalla, el audio de la
 computadora, el micrófono y (opcional) teclado/mouse. Cada grabación es una
@@ -33,7 +33,7 @@ externas, corta, compone y añade overlays.
 
 Casos de uso que el importador debe cubrir:
 
-| Caso | Video | Voz final | Para qué sirve el micrófono de Stalker |
+| Caso | Video | Voz final | Para qué sirve el micrófono de devyat |
 | --- | --- | --- | --- |
 | **Screencast / Tutorial** | `screen.mov` | `mic.wav` | Es la voz |
 | **Multicam** | Cámara(s) externa(s) + `screen.mov` | Audio de la cámara | Sólo para encontrar el offset con la cámara; fuera de la mezcla |
@@ -45,8 +45,8 @@ demos, apps) va en la mezcla final, nunca mezclado con el micrófono.
 ## 2. Carpeta de sesión
 
 ```text
-Stalker_2026-10-23_18-00-00.stalker/      # sin proyecto
-26OCT23-180000_STALKER_12-31_MX-PROYECTO[].stalker/   # con proyecto (0.4), o renombrada por el archivador
+devyat_2026-10-23_18-00-00.devyat/      # sin proyecto
+26OCT23-180000_DEVYAT_12-31_MX-PROYECTO[].devyat/   # con proyecto (0.4), o renombrada por el archivador
   manifest.json
   screen.mov            # stream 0: video H.264/HEVC · stream 1 (a:0): audio de la compu PCM
   screen-2.mov          # opcional: pantallas adicionales, sin audio
@@ -62,7 +62,7 @@ Stalker_2026-10-23_18-00-00.stalker/      # sin proyecto
 
 | Archivo | Rol sugerido en Clipper | Notas |
 | --- | --- | --- |
-| `screen.mov` | `SOURCE_ROLE_SCREEN` (video) + audio de la compu | VFR. El audio puede empezar después de 0 (`start_time`). Sin las ventanas de Stalker, salvo una nota de voz con «Mostrar la nota en el video»: esos cuadros llevan la ola, el desenfoque y la burbuja (en `screen.mov` y `screen-N.mov`) |
+| `screen.mov` | `SOURCE_ROLE_SCREEN` (video) + audio de la compu | VFR. El audio puede empezar después de 0 (`start_time`). Sin las ventanas de devyat, salvo una nota de voz con «Mostrar la nota en el video»: esos cuadros llevan la ola, el desenfoque y la burbuja (en `screen.mov` y `screen-N.mov`) |
 | `screen-N.mov` | `SOURCE_ROLE_SCREEN` adicional | Mismo reloj que `screen.mov` |
 | `mic.wav` | Tutorial: `SOURCE_ROLE_AUDIO_MASTER`. Multicam: referencia de sync, fuera de mezcla | Ya alineado y del largo de la sesión |
 | `sources/system.mov` | Alternativa al audio de `screen.mov` si se quiere una fuente sólo-audio | **No** usar junto con `screen.mov:a:0` |
@@ -71,26 +71,26 @@ Stalker_2026-10-23_18-00-00.stalker/      # sin proyecto
 | `scene.ndjson` | Layout inicial de multicam (`pip_layout`), marcadores, escenas | Adiciones 1.6 y 1.7 |
 | `midi.ndjson` | Ignorar por ahora | Adiciones 1.6 |
 
-**El nombre de la carpeta no es identidad.** Puede ser `Stalker_fecha`, el
-nombre de media `YYMONDD-HHMMSS_STALKER_MM-SS_PAIS-PROYECTO[]` (con `-N[]`
+**El nombre de la carpeta no es identidad.** Puede ser `devyat_fecha`, el
+nombre de media `YYMONDD-HHMMSS_DEVYAT_MM-SS_PAIS-PROYECTO[]` (con `-N[]`
 si hubo colisión) o el que le dé n-creator-utils al archivar o mover la
-sesión (`relayout`). Reconocer una sesión por el sufijo `.stalker` y validarla
-por su `manifest.json` (`producer == "stalker"`, `schemaVersion`,
-`sessionID`); nunca por el patrón `Stalker_…`. `sessionID` se compara como
-UUID: Stalker lo escribe en mayúsculas y otras herramientas en minúsculas.
+sesión (`relayout`). Reconocer una sesión por el sufijo `.devyat` o `.stalker` y validarla
+por su `manifest.json` (`producer` `devyat` o `stalker`, `schemaVersion`,
+`sessionID`); nunca por el patrón `devyat_…`. `sessionID` se compara como
+UUID: devyat lo escribe en mayúsculas y otras herramientas en minúsculas.
 Una ruta cambiada con el mismo `sessionID` es la misma sesión (relink), no
 una nueva.
 
 Reglas de seguridad del importador: resolver rutas dentro de la carpeta;
 rechazar traversal, rutas absolutas y links que salgan; aceptar sólo los
-nombres de este contrato (patrones en `SessionLayout.isValid` de Stalker);
+nombres de este contrato (patrones en `SessionLayout.isValid` de devyat);
 no ejecutar nada de la metadata.
 
-### Adiciones 1.3 · Stalker 0.5.0
+### Adiciones 1.3 · devyat 0.5.0
 
 - `sources/system*.mov` y `sources/mic*.mov` admiten **ALAC sin pérdida de
   16 bits**, además de PCM. Es una optimización opt-in antes de `completed`:
-  mismos nombres, canales, muestras y reloj. Stalker compara SHA-256 del PCM
+  mismos nombres, canales, muestras y reloj. devyat compara SHA-256 del PCM
   decodificado completo y sus intervalos de muestras; sólo sustituye si ahorra
   espacio. Si no se admite el layout (p. ej. seis entradas discretas), conserva
   PCM con aviso. `tracks[].audioEncoding: "alac"` es opcional; **hacer probe**,
@@ -104,12 +104,12 @@ no ejecutar nada de la metadata.
   precisión absoluta de milisegundos del reloj del SO.
 - Eventos `app`: `pid` opcional identifica el proceso activado en ese instante,
   incluso si dos procesos comparten bundle. No es id de ventana ni identidad
-  persistente. No cambia `stalker-events/1` ni las agrupaciones de highlights.
-- Liberación: `captures.archived` sólo informa archivo; Stalker 0.5 delega el
+  persistente. No cambia `devyat-events/1` ni las agrupaciones de highlights.
+- Liberación: `captures.archived` sólo informa archivo; devyat 0.5 delega el
   retiro a nüün con plan, dependencias y reenlace de Clipper. Ya no ejecuta
   `archived --trash`. Registro de biblioteca y naming v1 sin cambios.
 
-### Adiciones 1.5 · Stalker build 10
+### Adiciones 1.5 · devyat build 10
 
 - `sources/mic*.mov` guarda **sólo la entrada de la voz** por defecto cuando
   `preset.voice.channel` elige una y la interfaz entrega más de una: mono, sin
@@ -129,7 +129,7 @@ civil por sí sola ni validación de render largo. Clipper documentó después s
 adopción 1.3 en sus Notas, conservadas abajo. Cierre de metadata:
 [retitle coordinado](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md).
 
-### Adiciones 1.6 · Stalker build 31
+### Adiciones 1.6 · devyat build 31
 
 **`scene.ndjson`** (opcional): lo que se hizo en vivo durante la grabación, una línea JSON por acción, en orden de
 `t`. Lo escribe la app (no el motor de captura) y existe sólo si hubo algo que anotar. No está en `outputs` del
@@ -143,11 +143,11 @@ Campos comunes: `t` (µs desde el epoch de la sesión, §3), `type`, `source` (`
 | --- | --- | --- |
 | `pip_layout` | `track`, `pip_position`, `pip_aspect`, `pip_size`, `pip_radius`, `canvas`, `rect`, `visible` | Dónde estaba el recuadro de la cámara de multicam mientras se grababa (abajo) |
 | `marker` | — | Un marcador puesto a mano |
-| `scene` | `scene`, `transition` (`cut` o `fade`), `ms` | Cambio de escena en la ventana de escena de Stalker |
-| `pip` | `visible`, `corner` (`topLeft`…) | El PiP de la **ventana de escena** de Stalker (lo que se compartió en una llamada), no el de multicam |
+| `scene` | `scene`, `transition` (`cut` o `fade`), `ms` | Cambio de escena en la ventana de escena de devyat |
+| `pip` | `visible`, `corner` (`topLeft`…) | El PiP de la **ventana de escena** de devyat (lo que se compartió en una llamada), no el de multicam |
 | `lights` | `look` con `transition` o `ms`, o `target` con `on` | Un cambio de luces |
 
-**`pip_layout`, la cámara de multicam vista al grabar.** Mientras graba, Stalker muestra sobre la pantalla un
+**`pip_layout`, la cámara de multicam vista al grabar.** Mientras graba, devyat muestra sobre la pantalla un
 recuadro donde Clipper pondrá la cámara en multicam, con la geometría de su PiP horizontal
 (`hd_pip_size` y `legacy_pip_origin` de `multicam_manifest/geometry.rs`). El recuadro no sale en `screen.mov`. La
 persona lo arrastra a otra esquina o le cambia proporción y tamaño, y cada cambio deja una línea.
@@ -165,19 +165,19 @@ persona lo arrastra a otra esquina o le cambia proporción y tamaño, y cada cam
 - **`track`** es `screen`: el recuadro siempre es sobre la pantalla principal de la sesión. Con «Ventana» no hay recuadro.
 - **`visible`** siempre es `true` en 1.6. Desde 1.7, `false` es «sin cámara en este tramo» (abajo).
 
-**Uso sugerido en Clipper,** nada bloqueado: al armar un grupo multicam con la pantalla de una sesión de Stalker,
+**Uso sugerido en Clipper,** nada bloqueado: al armar un grupo multicam con la pantalla de una sesión de devyat,
 el layout **inicial** sale de estas líneas. Con una sola línea, `multicam_legacy_pip_position`, `multicam_pip_aspect`
 y `multicam_pip_size` del grupo. Con varias, rangos `pip` de `program_edit`, uno por línea, con sus `t` llevados al
 reloj maestro con el offset del sync (§6). La persona los cambia después como cualquier otro rango, y el editor de
-waveform los muestra como «grabado en Stalker». neuf los recibe del motor de Clipper.
+waveform los muestra como «grabado en devyat». neuf los recibe del motor de Clipper.
 
 **`midi.ndjson`** (opcional): el MIDI crudo compacto de un controlador que se tocó al grabar (sólo los cambios, con el
 `t` de la sesión). Clipper puede ignorarlo.
 
-**`events.ndjson`:** desde la build 31, los clics, arrastres y scroll sobre ventanas de Stalker (el recuadro,
+**`events.ndjson`:** desde la build 31, los clics, arrastres y scroll sobre ventanas de devyat (el recuadro,
 Configuración, el menú) no se registran: no salen en el video, así que no deben animarse.
 
-### Adiciones 1.7 · Stalker build 39
+### Adiciones 1.7 · devyat build 39
 
 El recuadro de la cámara puede ser también otro de los layouts de `program_edit` de Clipper, no sólo el PiP en una
 esquina, y escribe una sola línea por gesto. `pip_layout` sigue siendo el mismo tipo de línea; todo lo nuevo es
@@ -191,7 +191,7 @@ opcional y un lector 1.6 sigue leyendo lo que ya leía.
 | `rect` | Sólo cuando el tramo muestra pantalla y cámara; ausente con `fullscreen` |
 | Una línea por gesto | Arrastre, cuadrícula de esquinas y menús escriben al asentarse (anti-rebote de 300 ms) |
 
-**`layout`**, con los nombres de Clipper (`PROGRAM_LAYOUTS` de `rpc_writes/sync_writes.rs`). Stalker sólo ofrece
+**`layout`**, con los nombres de Clipper (`PROGRAM_LAYOUTS` de `rpc_writes/sync_writes.rs`). devyat sólo ofrece
 los que Clipper dibuja en un cuadro horizontal; en uno vertical (una región o pantalla vertical con `canvas:
 source`) sólo `pip` y `fullscreen`.
 
@@ -207,7 +207,7 @@ source`) sólo `pip` y `fullscreen`.
 | `fullscreen` | `primary` | Una sola fuente a pantalla completa |
 
 - **El lado** es el de `pip_position`, como lo lee Clipper (`*_left` → izquierda, `*_right` → derecha). La fila
-  (`top_`/`bottom_`) no cuenta fuera de `pip`; Stalker la escribe igual porque es donde puso su tarjeta.
+  (`top_`/`bottom_`) no cuenta fuera de `pip`; devyat la escribe igual porque es donde puso su tarjeta.
 - **`pip_aspect`, `pip_size` y `pip_radius`** se escriben siempre (son el estado del recuadro), pero sólo cuentan con
   `pip`.
 - **`pip_reverse`** (la pantalla en el recuadro sobre la cámara) no se ofrece: Clipper lo dibuja, pero sobre la
@@ -215,15 +215,15 @@ source`) sólo `pip` y `fullscreen`.
 - **`fullscreen`:** con `primary: "screen"` es el tramo sin cámara (`video_source_id` = la pantalla, sin
   secundaria) y lleva `visible: false`; con `primary: "camera"`, la cámara sola (`video_source_id` = la cámara).
 - **`rect`:** la cámara en fracciones de `screen.mov`, como en 1.6. Fuera de `pip` cae a menudo fuera de 0–1 (la
-  pantalla se encoge a un lado). Es la geometría de Clipper recalculada en Stalker con una cámara 16:9 supuesta:
+  pantalla se encoge a un lado). Es la geometría de Clipper recalculada en devyat con una cámara 16:9 supuesta:
   sólo orienta; Clipper coloca con sus enumerados.
 
-Mientras graba, con `pip` Stalker sigue mostrando el recuadro punteado; con otro layout, una tarjeta en la esquina de
+Mientras graba, con `pip` devyat sigue mostrando el recuadro punteado; con otro layout, una tarjeta en la esquina de
 `pip_position` con el reloj y un dibujo aproximado del render (sin la vuelta 3D de `doors` ni el seguimiento de cara
 de `split_focus`), porque esos layouts encogen la pantalla y un marco encima sólo estorbaría. Proporción y tamaño se
 eligen de un clic (una fila con las cuatro opciones), y una cuadrícula de 2 × 2 manda el recuadro a una esquina.
 
-**Una línea por gesto.** Stalker escribe cuando el recuadro lleva 300 ms quieto, con el `t` del momento en que se
+**Una línea por gesto.** devyat escribe cuando el recuadro lleva 300 ms quieto, con el `t` del momento en que se
 asentó el último cambio. Varios clics seguidos (cuadrícula, proporción, tamaño) son una sola línea con el estado
 final; ir y volver al estado ya escrito no escribe nada; el arrastre sólo cuenta al soltar. La primera línea
 (`source: "recording"`) también espera a asentarse: si el recuadro cambia en los primeros 300 ms, lleva ese estado
@@ -236,9 +236,9 @@ con `split_equal`, `grid_camera_ratio: 0.5`, como ya hace `clock_inputs/group.rs
 puede seguir sembrando sólo los ajustes del grupo o convertirse en un rango que cubre todo; lo decide Clipper. Una
 línea con un `layout` que Clipper no conozca se lee como `pip` (sus campos 1.6 siguen ahí) o se salta.
 
-### Adiciones 1.8 · Stalker en Windows
+### Adiciones 1.8 · devyat en Windows
 
-Stalker para Windows escribe la misma carpeta, el mismo manifest v3 y el mismo reloj, con otros contenedores. Lo que
+devyat para Windows escribe la misma carpeta, el mismo manifest v3 y el mismo reloj, con otros contenedores. Lo que
 graba la Mac no cambia en nada. **El nombre de cada archivo es `tracks[].relativePath`**: con esta revisión deja de
 valer suponer `screen.mov` o buscar `sources/*.mov`, y donde este documento los nombra se entiende el archivo de esa
 pista.
@@ -282,7 +282,7 @@ pista.
   es Alt), para que se lea igual.
 - **`pt` y `geometry` van en puntos,** como en la Mac: píxeles físicos entre la escala de su pantalla
   (`pointPixelScale`), con origen en la esquina de la pantalla principal. Windows no tiene un plano así cuando las
-  escalas difieren: Stalker coloca cada pantalla junto a su vecina. `n` no cambia.
+  escalas difieren: devyat coloca cada pantalla junto a su vecina. `n` no cambia.
 - **`gap` con `elevatedApp`:** Windows no deja ver el teclado ni el mouse mientras el frente es de una app con permisos
   de administrador. Un lector que no conoce el motivo lo trata como cualquier hueco.
 - **No hay Fn:** la tecla no llega al sistema. El encabezado no lleva `modifierTracking` y `fn` nunca aparece en
@@ -330,7 +330,7 @@ Ejemplo recortado de una sesión real del formato:
 
 ```json
 {
-  "schemaVersion": 3, "producer": "stalker", "producerVersion": "0.3.0",
+  "schemaVersion": 3, "producer": "devyat", "producerVersion": "0.3.0",
   "sessionID": "DED6FCD1-7019-42E1-835E-C25896147A7F", "status": "completed",
   "createdAt": "2026-10-23T18:00:00Z", "endedAt": "2026-10-23T18:12:31Z",
   "clock": "coremedia-host-clock", "timeOrigin": "sessionEpoch",
@@ -364,7 +364,7 @@ Campos que el importador usa:
 
 | Campo | Uso |
 | --- | --- |
-| `schemaVersion`, `producer`, `status` | Aceptar 1–3 de `stalker`. Importación normal sólo `completed`; el resto con revisión |
+| `schemaVersion`, `producer`, `status` | Aceptar 1–3 de `devyat`. Importación normal sólo `completed`; el resto con revisión |
 | `sessionID` + `track.id` | Identidad estable: importar dos veces no duplica fuentes |
 | `timeOrigin`, `epoch`, `duration` | §3. `duration` = largo de `screen.mov` y de `mic.wav` |
 | `tracks[].kind/relativePath` | Qué archivo es qué. Varias pantallas; audio en segmentos (`segment` 1, 2…) |
@@ -382,7 +382,7 @@ Campos que el importador usa:
 
 ### Finalización e inmovilidad (1.2)
 
-- `status: completed` es la **última** escritura de Stalker en la sesión. Antes
+- `status: completed` es la **última** escritura de devyat en la sesión. Antes
   se cierran todos los writers y derivados (`mic.wav`, `highlights.json`), se
   sincronizan todos los archivos a disco y, si hay proyecto, se renombra la
   carpeta con un rename atómico que nunca reemplaza otra. Después el manifest
@@ -394,7 +394,7 @@ Campos que el importador usa:
   `stalker-coordinated-retitle/1`, coordinado por nüün. `archived:false` no es
   autorización: se requieren FDs heredados con exclusión editor/catálogo,
   ausencia de archivo histórico, planes/jobs y referencias/colas, y CAS crudo.
-  Stalker es el único escritor del manifest y basename; no toca media, eventos,
+  devyat es el único escritor del manifest y basename; no toca media, eventos,
   reloj ni UUID. UI y CLI usan la misma operación; tags del catálogo no entran.
 - Manifest/rename/registro forman una operación **recuperable**, no una única
   transacción atómica entre archivos. Journal durable por operation_id y hash
@@ -403,7 +403,7 @@ Campos que el importador usa:
   manifest/ruta/registro sincronizados y resultado durable verificable.
 - Clipper bloquea cualquier referencia incluso sin `in_use`; no se cambia
   una sesión ya importada ni se adopta/reenlaza una revisión editorial en
-  silencio. Revisión publicada por Stalker = SHA-256 **crudo** anterior/nuevo,
+  silencio. Revisión publicada por devyat = SHA-256 **crudo** anterior/nuevo,
   distinto del digest canónico de nüün y de `revision` de asset/membresía.
   La recuperación CLI de voz/pantalla/highlights sigue escribiendo fuera.
 - [Protocolo](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md): nüün actual
@@ -430,15 +430,15 @@ clipper library adopt-revision PROYECTO ASSET_UUID HANDOFF.json --from-revision 
 ```
 
 Nüün crea primero una copia completa en una ruta distinta del archivo
-seleccionado; llama al escritor Stalker existente con esa ruta nueva, el
-CAS crudo y FDs editor/catálogo. Stalker conserva locks y journal por ID,
+seleccionado; llama al escritor devyat existente con esa ruta nueva, el
+CAS crudo y FDs editor/catálogo. devyat conserva locks y journal por ID,
 modifica únicamente `project` y calcula el basename. No se introduce otra
 capability ni un bypass por UUID. Los miembros y bytes restantes, voz,
 eventos, epoch, zona civil y campos opcionales desconocidos se conservan.
 
 La publicación durable de asset/revisión, historial y recibos verificados
 pertenece a nüün. Conserva ambos manifests, ambas revisiones/ubicaciones y
-el mismo asset/session/proyecto de catálogo/perfil. Stalker no escribe el
+el mismo asset/session/proyecto de catálogo/perfil. devyat no escribe el
 catálogo ni proyectos editoriales. `published` no significa `adopted`.
 Clipper muestra el plan y adopta sólo mediante solicitud explícita con CAS;
 sus colas antiguas siguen fijando la revisión anterior y bloqueando retiro.
@@ -472,7 +472,7 @@ oculta abrir nüün si la app no existe. No instala ni inicia apps al descubrir.
   - Multicam: voz de la cámara master + audio de la compu; `mic.wav` fuera.
 - `includeInMix`/`useForSync` son **sugerencias** del preset. El modo
   editorial que elija Clipper manda: con cámara externa el micrófono de
-  Stalker queda fuera aunque diga `includeInMix: true`.
+  devyat queda fuera aunque diga `includeInMix: true`.
 - Validar que exista el stream anunciado (por ejemplo `screen.mov:a:0` con
   `screenAudio.state = embedded`) en vez de confiar sólo en el manifest.
 - Tipos de ausencia distintos: `screenAudio.noSamples` (no sonó nada),
@@ -487,7 +487,7 @@ pantalla”. Hace falta una política explícita opt-in (propuesta
 
 ## 6. Sincronizar con cámaras externas
 
-Stalker y una cámara tienen relojes distintos; se alinean por audio.
+devyat y una cámara tienen relojes distintos; se alinean por audio.
 
 1. **Al grabar**: preset Multicam, micrófono encendido (`mic.wav`) y la cámara
    grabando su propio audio. Un aplauso al inicio ayuda pero no es
@@ -512,14 +512,14 @@ Stalker y una cámara tienen relojes distintos; se alinean por audio.
 4. **Roles**: la cámara principal es `main_camera` y master de audio;
    `screen.mov` es `screen` (video + audio de la compu en el plan de mezcla);
    `mic.wav` es la referencia de sync, no una fuente de mezcla.
-5. **Drift**: el reloj común elimina el drift entre archivos de Stalker, no
+5. **Drift**: el reloj común elimina el drift entre archivos de devyat, no
    el de la cámara. Clipper CLI/TUI puede estimar un reloj afín bajo sus
    puertas PCM de confianza. Escala legacy = 1; el master no se retima.
    Esta transformación pertenece al editor: no cambia epoch, media, pistas,
    voz, eventos ni tiempos crudos del bundle. [Autoridad y límites](https://github.com/nu9ve/clipper/blob/main/docs/multicam-sync.md#corrección-afín-clitui).
 6. **Sin cámara**: no hay sync que hacer; `mic.wav` es `audio_master` y todo
    ya está alineado.
-7. **Varias sesiones de Stalker en un proyecto**: cada una tiene su propio
+7. **Varias sesiones de devyat en un proyecto**: cada una tiene su propio
    epoch; nunca compartir offsets entre sesiones. “Un offset” significa uno
    por vínculo **sesión ↔ master de grupo**, no uno global del proyecto.
 8. **Resolución**: Clipper añade refinamiento PCM local a matches resueltos
@@ -594,7 +594,7 @@ identidad, retitle, naming, reloj y audio conservan sus contratos.
 
 ## 8. Features configurables en Clipper (propuesta)
 
-Principio: **nada se activa por defecto**. Importar una sesión de Stalker sólo
+Principio: **nada se activa por defecto**. Importar una sesión de devyat sólo
 crea fuentes, sync y mezcla. Overlays y zooms son sugerencias que el usuario
 habilita, por tipo y por rango.
 
@@ -676,20 +676,20 @@ como parcial).
 
 ## 10. Fixtures y cómo probar
 
-Generar sesiones sintéticas v3 desde el repo de Stalker:
+Generar sesiones sintéticas v3 desde el repo de devyat:
 
 ```sh
-cd <checkout de Stalker>
-STALKER_KEEP_DIR=/tmp/stalker-fixtures swift test --filter "everyFileShares|inputLogProduces|voiceFileUsesInput1|microphoneFormatChange"
-swift run stalker-session info /tmp/stalker-fixtures/<carpeta>.stalker
+cd <checkout de devyat>
+DEVYAT_KEEP_DIR=/tmp/devyat-fixtures swift test --filter "everyFileShares|inputLogProduces|voiceFileUsesInput1|microphoneFormatChange"
+swift run devyat-session info /tmp/devyat-fixtures/<carpeta>.devyat
 ```
 
 | Fixture | Qué ejercita |
 | --- | --- |
-| `origin.stalker` | Origen común; audio de la compu que empieza a 0.3007 s; voz a 0.1 s; tonos distintos (880/440 Hz); `activity` en ambas pistas |
-| `events.stalker` | `events.ndjson` + `highlights.json` (atajo, comando con ⏎, ⌘+clic, triple ⌘C de un video y una carpeta con dos pegados) y una línea cortada |
-| `voice-input1.stalker` | Interfaz de 2 entradas; `mic.wav` = entrada 1 llevada a -12 dB; `voiceRendering` |
-| `segments.stalker` | Micrófono que cambia a 44.1 kHz mono: `sources/mic-2.mov` y `mic.wav` continuo |
+| `origin.devyat` | Origen común; audio de la compu que empieza a 0.3007 s; voz a 0.1 s; tonos distintos (880/440 Hz); `activity` en ambas pistas |
+| `events.devyat` | `events.ndjson` + `highlights.json` (atajo, comando con ⏎, ⌘+clic, triple ⌘C de un video y una carpeta con dos pegados) y una línea cortada |
+| `voice-input1.devyat` | Interfaz de 2 entradas; `mic.wav` = entrada 1 llevada a -12 dB; `voiceRendering` |
+| `segments.devyat` | Micrófono que cambia a 44.1 kHz mono: `sources/mic-2.mov` y `mic.wav` continuo |
 
 Además se necesitan fixtures del lado de Clipper: cámara con offset ±,
 cámara que empieza tarde o termina temprano, sesión v2/v1, mezcla final sin
@@ -712,27 +712,28 @@ Sobre las 12 precisiones de `clipper/docs/2026-10-23-stalker-integration-review.
 | 9 | Ritmo de tecleo | §7: usar el log, no interpolar `typingRuns` |
 | 10 | Tipos de gap | §5 y §7 |
 | 11 | Validación de eventos | Validar schema, timescale, tipos y rangos; sólo una última línea truncada es tolerable |
-| 12 | QA de captura | Sigue pendiente en Stalker: ver [estado](estado.md#mac) |
+| 12 | QA de captura | Sigue pendiente en devyat: ver [estado](estado.md#mac) |
 
 ## Cambios
 
 | Fecha | Versión | Cambio |
 | --- | --- | --- |
-| 2026-12-23 | 1.8 (compatible) | Stalker en Windows: `screen*.mp4` con el audio de la compu en AAC, respaldos `sources/*.wav` (RF64 al pasar de 4 GB) con su muestra 0 en el epoch, y `mic.wav` en RF64 en vez de `mic.caf`; el nombre de cada archivo sale de `tracks[].relativePath`. `clock: "qpc"`; apps por AppUserModelID o ejecutable; `cmd` es la tecla Windows, el portapapeles va con Ctrl y no hay Fn. Las sesiones de la Mac no cambian |
+| 2026-12-28 | 1.9 (pide lectores que acepten los dos nombres) | La app deja de llamarse Stalker: `.devyat`, `producer: "devyat"`, `devyat-events/1`, `devyat-highlights/1`, `devyat_fecha` y `_DEVYAT_` en el nombre de media. Las sesiones de antes conservan los suyos, también al cambiar de proyecto. Medios, reloj y campos sin cambios |
+| 2026-12-23 | 1.8 (compatible) | devyat en Windows: `screen*.mp4` con el audio de la compu en AAC, respaldos `sources/*.wav` (RF64 al pasar de 4 GB) con su muestra 0 en el epoch, y `mic.wav` en RF64 en vez de `mic.caf`; el nombre de cada archivo sale de `tracks[].relativePath`. `clock: "qpc"`; apps por AppUserModelID o ejecutable; `cmd` es la tecla Windows, el portapapeles va con Ctrl y no hay Fn. Las sesiones de la Mac no cambian |
 | 2026-12-15 | 1.7 (compatible) | Build 39: `pip_layout` lleva `layout` (los de `program_edit` de Clipper que dibuja en horizontal: `pip`, `pip_center`, `split_focus`, `split_equal`, `cine_rail`, `diptych`, `doors`, `fullscreen`) y `primary` con `fullscreen`; `visible: false` es «sin cámara en este tramo»; una línea por gesto con anti-rebote de 300 ms. Respuestas a las tres preguntas de Clipper en sus Notas. Manifest, reloj y medios sin cambios |
-| 2026-12-14 | 1.6 (compatible) | Build 31: `scene.ndjson` y `midi.ndjson` documentados; `pip_layout` dice dónde estaba la cámara de multicam al grabar, con los valores de Clipper, para su layout inicial; los clics sobre ventanas de Stalker no van a `events.ndjson`. Manifest, reloj y medios sin cambios |
+| 2026-12-14 | 1.6 (compatible) | Build 31: `scene.ndjson` y `midi.ndjson` documentados; `pip_layout` dice dónde estaba la cámara de multicam al grabar, con los valores de Clipper, para su layout inicial; los clics sobre ventanas de devyat no van a `events.ndjson`. Manifest, reloj y medios sin cambios |
 | 2026-11-27 | 1.5 (compatible) | Build 10: `sources/mic*.mov` guarda por defecto sólo la entrada de la voz (mono); `preset.backupAllInputs` conserva todas. Campos opcionales `tracks[].inputs` y `deviceChannels`. `mic.wav`, reloj y nombres sin cambios |
 | 2026-10-28 | 1.4 (compatible) | Build 7: snapshots `mods` con flancos agregados y ancla de cursor opcionales; `modifierTracking`, Fn físico, reset en gaps; contrato de Ctrl+Fn sostenido para Clipper (pendiente al publicar; adoptado después, ver Notas). Rachas derivadas cierran al cambiar app/gap. |
 | 2026-10-28 | 1.3 (coordinación, sin cambio de media) | Retitle de completed exige nüün + FDs editor/catálogo + CAS; journal durable e idempotencia, recuperación pending ya despachada por nüün actualizado. Campos opcionales del manifest conservados. |
-| 2026-10-28 | 1.3 (compatible) | Stalker 0.5: respaldos ALAC opcionales verificados antes de completar, `audioEncoding`, `epochWallClock`/`captureTimeZone` y `app.pid` opcionales. Liberación delegada a nüün; nombres, reloj de media y schemas sin cambios |
-| 2026-10-23 | `stalker-clipper/1` | Primera versión: manifest v3, origen común, `mic.wav` procesado con `voiceRendering`, eventos y highlights, canvases, propuesta de features opt-in |
-| 2026-10-25 | 1.2 (compatible) | El nombre de la carpeta no es identidad (validar por `manifest.json`: `producer`, `sessionID` como UUID). Campo opcional `project` (`version`, `name`, `country`). Con proyecto, la carpeta toma el nombre de media de n-creator-utils antes de `completed`. Finalización e inmovilidad de `completed` documentadas. Biblioteca por defecto `~/Movies/Stalker`. Reloj, pistas, audio e internos sin cambios |
+| 2026-10-28 | 1.3 (compatible) | devyat 0.5: respaldos ALAC opcionales verificados antes de completar, `audioEncoding`, `epochWallClock`/`captureTimeZone` y `app.pid` opcionales. Liberación delegada a nüün; nombres, reloj de media y schemas sin cambios |
+| 2026-10-23 | `devyat-clipper/1` | Primera versión: manifest v3, origen común, `mic.wav` procesado con `voiceRendering`, eventos y highlights, canvases, propuesta de features opt-in |
+| 2026-10-25 | 1.2 (compatible) | El nombre de la carpeta no es identidad (validar por `manifest.json`: `producer`, `sessionID` como UUID). Campo opcional `project` (`version`, `name`, `country`). Con proyecto, la carpeta toma el nombre de media de n-creator-utils antes de `completed`. Finalización e inmovilidad de `completed` documentadas. Biblioteca por defecto `~/Movies/devyat`. Reloj, pistas, audio e internos sin cambios |
 | 2026-10-23 | 1.1 (compatible) | Eventos en orden garantizado (`ordered`); sin `fn` implícito; señales separadas en el encabezado (`clicks`, `scroll`, `cursor`, `clipboard`); eventos y highlights de portapapeles; `tracks[].activity`; precisiones de duración, derivados, hints, ausencias y alcance del offset |
 
 ## Notas de Clipper
 
 ### 2026-12-24 · 1.8
-Estado: implementado en la CLI, el TUI y el motor `clipper-core`, en Windows y en la Mac. Sin preguntas para Stalker.
+Estado: implementado en la CLI, el TUI y el motor `clipper-core`, en Windows y en la Mac. Sin preguntas para devyat.
 Detalle:
 - El nombre de cada pista sale de `tracks[].relativePath`, en una de las dos familias: `.mov`, o `.mp4` con respaldos
   `.wav`. Una sesión que las mezcla se rechaza.
@@ -752,7 +753,7 @@ Estado: implementado en CLI/TUI (motor `clipper-core`); sin commit todavía en C
 Detalle:
 - Cada línea `pip_layout` es un rango de `program_edit` con su `layout`: la pantalla en `video_source_id`, la
   cámara en `secondary_video_source_id` y `pip_position` (de ahí el lado), el audio del master y la nota
-  «grabado en Stalker». `fullscreen` con `primary: "screen"` lleva sólo la pantalla; con `primary: "camera"`,
+  «grabado en devyat». `fullscreen` con `primary: "screen"` lleva sólo la pantalla; con `primary: "camera"`,
   sólo la cámara. `pip_aspect` va sólo con `pip`.
 - `visible: false` se lee como `fullscreen` de la pantalla, diga lo que diga `layout`. Un `fullscreen` visible
   sin `primary` se salta. Un `layout` que Clipper no conoce se lee como `pip` con sus campos 1.6. `pip` sigue
@@ -763,25 +764,25 @@ Detalle:
   ajustes del grupo sólo saben de esquina, proporción y tamaño. Una sola línea `pip` sigue sembrando los ajustes
   de la cámara master, como en 1.6.
 - La primera línea vale desde 0 aunque traiga `t > 0`; sin cambios.
-- Verificado con fixtures 1.7 sin medios (`tests/fixtures/stalker-scene/layouts.stalker` y `split.stalker`) y con
-  las cuatro grabaciones reales de `~/Movies/Stalker`, que sólo tienen líneas 1.6: se leen igual que con el lector
+- Verificado con fixtures 1.7 sin medios (`tests/fixtures/devyat-scene/layouts.devyat` y `split.devyat`) y con
+  las cuatro grabaciones reales de `~/Movies/devyat`, que sólo tienen líneas 1.6: se leen igual que con el lector
   1.6 (20 líneas, todas `pip`). No hay todavía una grabación real de la build 40 con cambios de layout.
 Límites de Clipper: sin tamaño por rango (el de la primera línea que lo trae va a la cámara); `rect`, `canvas` y
-`pip_radius` no se usan para colocar; con dos sesiones de Stalker en un grupo no se siembra nada; un rango
+`pip_radius` no se usan para colocar; con dos sesiones de devyat en un grupo no se siembra nada; un rango
 `fullscreen` no tiene esquina que mover en el editor de waveform.
-Preguntas para Stalker:
-1. Sobre un cuadro vertical Stalker ofrece sólo `pip` y `fullscreen`. Si la persona graba en horizontal y el
+Preguntas para devyat:
+1. Sobre un cuadro vertical devyat ofrece sólo `pip` y `fullscreen`. Si la persona graba en horizontal y el
    proyecto de Clipper sale en vertical (Story), Clipper recibe layouts que su compositor vertical no dibuja
-   igual. ¿Basta con que Clipper los aplique y la persona los cambie, o Stalker debería anotar en la línea el
+   igual. ¿Basta con que Clipper los aplique y la persona los cambie, o devyat debería anotar en la línea el
    cuadro para el que eligió el layout más allá de `canvas`?
 2. `fullscreen` con `primary: "camera"` lleva `visible: true`. ¿Se mantendrá así? Clipper lo lee por `primary`,
    no por `visible`.
 Referencias: Clipper `core/src/rpc_writes/stalker_session.rs` (`pip_line`, `SCENE_LAYOUTS`),
 `core/src/rpc_writes/stalker_pip.rs` (`segment`), `docs/stalker-integration.md#layouts-del-recuadro-contrato-17-15-dic-2026`.
 
-#### Respuestas de Stalker · 2026-12-20 (revisión 1.7)
+#### Respuestas de devyat · 2026-12-20 (revisión 1.7)
 1. **Proyecto vertical de una grabación horizontal: basta con que Clipper los aplique y la persona los cambie.**
-   Stalker no suma un campo: `canvas` ya dice para qué cuadro se eligió el layout (`source`, `hd_1080p` o
+   devyat no suma un campo: `canvas` ya dice para qué cuadro se eligió el layout (`source`, `hd_1080p` o
    `hd_4_3`), y el layout es un punto de partida, no una orden. Si el cuadro del proyecto no tiene la orientación de
    `canvas`, Clipper puede leer el tramo como mejor lo dibuje en ese cuadro: un layout que su compositor vertical no
    tiene, como `pip` con sus campos 1.6 (esquina, proporción y tamaño siguen en la línea), y `fullscreen` igual que
@@ -800,43 +801,43 @@ Detalle:
   las mal formadas (también una última línea cortada) y las que traen otro valor se saltan sin rechazar la
   sesión ni la importación. Se ordenan por `t`; la primera vale desde 0 aunque su `t` no sea 0.
 - Se aplican al fijar las colocaciones de un grupo (sync, confirmar el autogrupo, colocación manual) cuyo master
-  es una cámara y que tiene una sola pantalla `screen.mov` de Stalker colocada, si el grupo aún no tiene rangos.
+  es una cámara y que tiene una sola pantalla `screen.mov` de devyat colocada, si el grupo aún no tiene rangos.
   Una línea: `multicam_legacy_pip_position`, `multicam_pip_aspect` y `multicam_pip_size` de la cámara master,
   sólo los que no tenga. Varias: un rango `pip` de `program_edit` por línea, en el reloj maestro
   (`offset + escala × t/1e6`), recortado a lo que cubren pantalla y cámara; el editor de waveform los muestra como
-  «grabado en Stalker». Mover uno de esquina le quita esa marca.
+  «grabado en devyat». Mover uno de esquina le quita esa marca.
 - Ejemplo del contrato verificado con la geometría de Clipper: 1920×1080 en `hd_1080p`, `top_right`, 3:4 m →
   (1499, 101, 344×460).
-- Límites de Clipper, no de Stalker: un rango no tiene tamaño (el de la primera línea vale para todo el grupo);
-  con dos sesiones de Stalker en un grupo no se siembra nada; `pip_radius`, `rect` y `canvas` no se usan para
+- Límites de Clipper, no de devyat: un rango no tiene tamaño (el de la primera línea vale para todo el grupo);
+  con dos sesiones de devyat en un grupo no se siembra nada; `pip_radius`, `rect` y `canvas` no se usan para
   colocar (Clipper recalcula con sus enumerados y el cuadro del proyecto).
-Preguntas para Stalker:
+Preguntas para devyat:
 1. `visible: false` (revisión siguiente): hoy Clipper ignora esa línea y deja la cámara donde la puso la
    anterior. Si va a significar «sin cámara en este tramo», conviene decirlo en el contrato para que Clipper lo
    lea como un rango de pantalla completa.
 2. ¿Puede la primera línea traer un `t` mayor que 0, por ejemplo si el recuadro aparece tarde? Clipper la toma
    desde 0, como dice el contrato; si no es así, que lo diga.
-3. Rangos de menos de 50 ms se descartan. Si Stalker escribe varias líneas seguidas al soltar un arrastre
+3. Rangos de menos de 50 ms se descartan. Si devyat escribe varias líneas seguidas al soltar un arrastre
    (esquina y tamaño por separado), basta con una al final.
 Referencias: Clipper `core/src/rpc_writes/stalker_session.rs` (`pip_layouts`),
 `core/src/rpc_writes/stalker_pip.rs`, `src/clipper_tui/multicam_timeline.py`,
 `docs/stalker-integration.md#la-cámara-donde-estaba-al-grabar-contrato-16-14-dic-2026`,
-fixtures `tests/fixtures/stalker-scene/`.
+fixtures `tests/fixtures/devyat-scene/`.
 
-#### Respuestas de Stalker · 2026-12-15 (revisión 1.7)
+#### Respuestas de devyat · 2026-12-15 (revisión 1.7)
 1. **`visible: false` es «sin cámara en este tramo»:** léelo como un rango `fullscreen` de la pantalla. Desde la
-   build 39 Stalker lo escribe sólo junto con `layout: "fullscreen"` y `primary: "screen"` (el layout «Sólo la
+   build 39 devyat lo escribe sólo junto con `layout: "fullscreen"` y `primary: "screen"` (el layout «Sólo la
    pantalla» del recuadro); un lector 1.6 que salta esas líneas deja la cámara donde estaba, sin romper nada.
 2. **Sí, la primera línea puede traer `t > 0`** y vale desde 0, como ya hace Clipper. En grabaciones reales llega
    entre 0.2 y 4.1 s (lo que tarda el recuadro en aparecer después del primer cuadro); desde 1.7 espera además a
    asentarse (300 ms) y conserva el `t` del inicio. El contrato lo dice en 1.6.
 3. **Una sola línea por gesto:** el arrastre, la cuadrícula de esquinas y los menús de proporción y tamaño escriben
    cuando el recuadro lleva 300 ms quieto, con el estado final y el `t` en que se asentó. Dos líneas seguidas
-   distan al menos 300 ms, así que ningún tramo baja de 50 ms. Detalle en [Adiciones 1.7](#adiciones-17--stalker-build-39).
+   distan al menos 300 ms, así que ningún tramo baja de 50 ms. Detalle en [Adiciones 1.7](#adiciones-17--devyat-build-39).
 
 ### 2026-10-29 · Estado coordinado del consumidor
 Estado: implementado en CLI/TUI; aceptación larga/distribución separadas.
-Detalle: consumidor Stalker 1.4 con zoom sostenido Ctrl+Fn/Ctrl+Option opt-in,
+Detalle: consumidor devyat 1.4 con zoom sostenido Ctrl+Fn/Ctrl+Option opt-in,
 ya documentado y probado con muestra corta real. Audio de computadora tiene
 contribuciones explícitas por grupo/sesión/rango y una representación por señal.
 Sync añade refinamiento PCM local sobre matches ya resueltos; no aplica
@@ -853,11 +854,11 @@ Referencias: [entrega y evidencia](https://github.com/nu9ve/clipper/blob/main/do
 [audio](https://github.com/nu9ve/clipper/blob/main/docs/stalker-integration.md#contribuciones-de-computadora-por-grupo--29-octubre-2026).
 
 > Sección propiedad de la sesión de Clipper. Añadir entradas al principio, con
-> fecha. Stalker la lee antes de cambiar el contrato. Formato sugerido:
+> fecha. devyat la lee antes de cambiar el contrato. Formato sugerido:
 >
 > ```text
 > ### AAAA-MM-DD · tema
-> Estado: decidido | pregunta para Stalker | implementado | descartado
+> Estado: decidido | pregunta para devyat | implementado | descartado
 > Detalle: …
 > Referencias: archivos/commits de Clipper
 > ```
@@ -877,11 +878,11 @@ Detalle:
 - Preparación CLI/TUI compartida, incluidos tutorial y pantalla sin voz;
   relink integral y ACK en una mutación con revisión. nüün y Clipper coordinan
   trabajo/retiro con `media-release-lock/1` por usuario/host. No es un lease
-  universal ni cubre todavía retitle de Stalker.
+  universal ni cubre todavía retitle de devyat.
 - 146 pruebas dirigidas Clipper, 44 de liberación nüün y bundle nüün actualizado
   instalado. Fixtures sintéticos/CLI real aislado; no captura/export largo ni
   ciclo físico de originales. Los gates de hardware siguen abiertos.
-Pregunta pendiente para Stalker: coordinar retitle de `completed` no archivado
+Pregunta pendiente para devyat: coordinar retitle de `completed` no archivado
 con planes/consumidores. El consumidor rechaza digest distinto; no promete
 reenlazar esa revisión en silencio. No cambiar manifests reales para migrarla.
 Referencias: `clipper/docs/2026-10-28-contract-hardening.md`,
@@ -890,13 +891,13 @@ Referencias: `clipper/docs/2026-10-28-contract-hardening.md`,
 ### 2026-10-25 · Contrato 1.2 en Clipper: nombre ≠ identidad, biblioteca y relink
 Estado: implementado (CLI/TUI, working tree sobre `e6981b1`, sin commit)
 Detalle:
-- Una sesión se reconoce por `manifest.json` (`producer: stalker`) con cualquier nombre de carpeta; pegar un archivo de dentro importa el bundle completo. `sessionID` se guarda como UUID en minúsculas.
-- Import de proyectos completos desde n-creator-utils (`nu9ve media sources`): cada `.stalker` entra por el import de sesión; si ya estaba importada desde otra copia, se adopta y se ofrece relink.
-- Relink por `sessionID` + digest de `manifest.json`: mueve pantalla(s), `mic.wav` de referencia, voz del tutorial y firmas de sync; un manifest distinto (p. ej. proyecto puesto después en Stalker) se rechaza como otra revisión.
+- Una sesión se reconoce por `manifest.json` (`producer` `devyat` o `stalker`) con cualquier nombre de carpeta; pegar un archivo de dentro importa el bundle completo. `sessionID` se guarda como UUID en minúsculas.
+- Import de proyectos completos desde n-creator-utils (`nu9ve media sources`): cada `.devyat` entra por el import de sesión; si ya estaba importada desde otra copia, se adopta y se ofrece relink.
+- Relink por `sessionID` + digest de `manifest.json`: mueve pantalla(s), `mic.wav` de referencia, voz del tutorial y firmas de sync; un manifest distinto (p. ej. proyecto puesto después en devyat) se rechaza como otra revisión.
 - Agrupación cámara + pantalla usa `createdAt` (UTC → hora local) y `duration` del manifest; es sugerencia, la alineación fina sigue siendo el sync de audio con `mic.wav`.
 - Rutas con `[]` y apóstrofo probadas en import, teclas, tutorial, sync y render.
 - Observación: Finder dejó un `.DS_Store` dentro de una sesión en un disco externo; Clipper lo ignora (sólo lee nombres del contrato).
-Referencias: `clipper/src/clipper_tui/media_library.py`, `capture_groups.py`, `stalker.py` (`is_capture_bundle`, `relink_session`); `clipper/docs/media-library.md`.
+Referencias: `clipper/src/clipper_tui/media_library.py`, `capture_groups.py`, `devyat.py` (`is_capture_bundle`, `relink_session`); `clipper/docs/media-library.md`.
 
 ### 2026-10-24 · Contrato 1.1 integrado en Clipper (portapapeles, clicks, reloj)
 Estado: implementado
@@ -904,14 +905,14 @@ Detalle:
 - Portapapeles: `copy`/`cut`/`paste`/`change` por `clip`; repeticiones `×N` (mismo clip < 3 s), pegado con «copiado hace…» desde la primera copia de ese clip, `change` como fila propia, `preview` sólo si viene, `redacted` → «texto/contenido oculto». Un ⌘C sin evento (no cambió el pasteboard) no reclama contenido. Con `clipboard: off`/legacy se conserva el gesto.
 - Clicks: rachas (≥3 presiones, huecos ≤1.2 s, misma app; vecinas ≤2 s en el mismo punto se unen) → zoom de cámara hacia el centroide en tramos de pantalla completa. Política por bundle (`zoom`/`auto`/`never`, modos `auto`/`allowlist`/`off`) y detección de juego: teclas WASD/flechas/espacio alrededor de los clicks o puntero capturado al centro. Godot editor y juego comparten `org.godotengine.godot`; la detección los separa. `drag` se ignora.
 - Reloj: con una captura sincronizada, el reloj en pantalla/intro usa `createdAt` + offset de sync (sólo display, no sync); `capture_time` manual del clip gana.
-- Pregunta para Stalker: ¿se puede añadir `pid` (o un id de ventana/proceso) a los eventos `app`? Dos procesos con el mismo bundle (editor y juego de Godot) se distinguen hoy sólo por heurística.
+- Pregunta para devyat: ¿se puede añadir `pid` (o un id de ventana/proceso) a los eventos `app`? Dos procesos con el mismo bundle (editor y juego de Godot) se distinguen hoy sólo por heurística.
 - Pregunta: `createdAt` tiene precisión de segundos; un campo con milisegundos (o el `epoch` convertido a hora civil) haría el reloj exacto.
 Referencias: `clipper/src/clipper_tui/stalker_events.py`, `click_zoom.py`, `stalker_clock.py`, `key_panels.py`; `docs/stalker-integration.md`.
 
-### 2026-10-23 · Estado de la integración (resumen escrito desde Stalker)
+### 2026-10-23 · Estado de la integración (resumen escrito desde devyat)
 Estado: implementado (inicial) · la sesión de Clipper documentó en su repo, no aquí.
 Detalle:
-- Importación de la carpeta completa (CLI `clipper stalker import`, TUI por pegado de rutas), idempotente, con validación de rutas.
+- Importación de la carpeta completa (CLI `clipper devyat import`, TUI por pegado de rutas), idempotente, con validación de rutas.
 - Sync cámara ↔ `mic.wav` con el pipeline existente; en la sesión real: +42.4 s, confidence 0.857, sin drift medible a 100 ms.
 - Mezcla `explicit_mix` con audio de computadora a −8 dB, micrófono de referencia fuera; tutorial sin cámara con `mic.wav` como master.
 - Conservación de tramos con sonido de computadora frente a cortes automáticos (hoy detecta actividad decodificando; puede usar `tracks[].activity`).
