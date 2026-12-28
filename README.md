@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="docs/assets/icon.svg" width="96" height="96" alt="devyat">
+</p>
 <h1 align="center">devyat</h1>
 <p align="center">Record your screen. Get files ready to edit.<br>A quiet recorder that lives in your menu bar.</p>
 <p align="center"><a href="README.es.md">Español</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Status</a> · <a href="docs/desarrollo.md">Build it</a> · Made by <a href="https://nu9ve.xyz">nu9ve</a></p>

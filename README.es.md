@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="docs/assets/icon.svg" width="96" height="96" alt="devyat">
+</p>
 <h1 align="center">devyat</h1>
 <p align="center">Graba tu pantalla. Quédate con archivos listos para editar.<br>Un grabador discreto que vive en la barra de menús.</p>
 <p align="center"><a href="README.md">English</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Estado</a> · <a href="docs/desarrollo.md">Compilarla</a> · Hecho por <a href="https://nu9ve.xyz">nu9ve</a></p>
