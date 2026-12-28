@@ -8,7 +8,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 | --- | --- | --- |
 | Versión | 0.5.0 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | Todavía no. Se compila | Todavía no. Se compila |
+| Descarga | Todavía no. El `.dmg` de la 0.5.0 (Apple Silicon) está firmado y notarizado, sin publicar | Todavía no. Se compila |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
@@ -21,7 +21,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Falta comprobar:**
 
-- el instalador con música, con VoiceOver, con devyat grabando y desde una descarga notarizada en otra Mac;
+- el instalador con música, con VoiceOver, con devyat grabando y el `.dmg` notarizado descargado en otra Mac;
 - grabaciones de una y dos horas, y su exportación completa;
 - diez minutos en silencio, y un micrófono que cambia a mitad de la grabación;
 - un corte a propósito (`kill -9`, disco lleno, pantalla que se desconecta) y recuperar esa sesión;
@@ -29,7 +29,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 - cuánto se separa un clic del cuadro en que se ve;
 - la onda de la voz en el recuadro de la cámara, en una grabación real;
 - VoiceOver en Controles;
-- una Mac con Intel, y la app firmada y notarizada para descargar.
+- una Mac con Intel: el `.dmg` es sólo para Apple Silicon.
 
 ## Windows
 

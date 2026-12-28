@@ -52,7 +52,7 @@ teclado) dejan de valer. Al cambiar de identidad, o al renovar el certificado co
 nombre, macOS los pide una vez más. Para distribuir,
 `zsh scripts/release.sh` compila desde un commit limpio, firma con Developer ID,
 notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
-(`--check` dice qué falta). Nunca se ha corrido contra Apple. La app no está en sandbox.
+(`--check` dice qué falta). Apple ya notarizó así la 0.5.0. La app no está en sandbox.
 
 **El instalador de la Mac** va dentro de la app ([`Installer`](../apps/mac/Sources/Devyat/Installer/DevyatInstaller.swift)), sobre
 `Nu9veStage` del core: abierta desde su disco, devyat enseña la caja y se copia sola a Aplicaciones, o adonde ya esté. No
