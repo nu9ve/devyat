@@ -51,7 +51,7 @@ func validatedFaces(_ document: Data, reference: URL) throws -> [String: Any] {
         let document = DevyatAction.commandsDocument(presets: [(a, "Clean"), (b, "Multicam"), (c, "")],
                                                       scenes: [("pantalla", "Pantalla"), ("camara", "Cámara")])
         let reference = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("vendor/nu9ve-core/scripts/commands-examples.py")
+            .deletingLastPathComponent().appendingPathComponent("../../vendor/nu9ve-core/scripts/commands-examples.py")
         let faces = try validatedFaces(document, reference: reference)
         #expect((faces["mcp_tools"] as? [Any])?.isEmpty == true, "no command runs in an engine yet")
         let surface = try #require(faces["surface_catalog"] as? [[String: Any]])

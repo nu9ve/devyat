@@ -3,6 +3,20 @@
 Lo que lee una persona dice **devyat**, siempre en minúsculas, y así se llaman el ejecutable, las carpetas, `devyat://` y
 el identificador (`app.nu9ve.devyat`). En el código, los módulos y los tipos son `Devyat…`.
 
+## Dónde está cada cosa
+
+| Carpeta | Qué guarda |
+| --- | --- |
+| `apps/mac` | La app de Mac: `Package.swift`, `Sources`, `Tests` y `packaging` (Info.plist y permisos). Para Xcode, abre `apps/mac/Package.swift` |
+| `apps/windows` | La app de Windows, en C# y WinUI 3 |
+| `engine` | El motor en Rust de la versión de Windows |
+| `agent` | El agente de la suite que va dentro de la app |
+| `fixtures` | Las muestras que comparten las pruebas de Swift, de Rust y de los puentes |
+| `scripts` | Armar, probar e instalar; los de Windows, en `scripts/windows` |
+| `vendor` | La [copia del core](#la-copia-del-core); no se edita |
+
+Todo se corre desde la raíz del repo.
+
 ## macOS
 
 Requiere macOS 15 o posterior, Xcode con Swift 6 y:
@@ -13,7 +27,7 @@ Requiere macOS 15 o posterior, Xcode con Swift 6 y:
 - La primera vez, `cargo fetch --locked --manifest-path agent/Cargo.toml`: el armado no usa la red.
 
 ```sh
-zsh scripts/check.sh                    # gate: copia del core + swift test
+zsh scripts/check.sh                    # gate: copia del core + pruebas de Swift
 zsh scripts/install.sh                  # compila, instala en ~/Applications y abre
 ```
 

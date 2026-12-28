@@ -1,8 +1,8 @@
 //! The voice and every other sound of devyat, without devices: levels, the voice's processor, when a track has
 //! signal, the WAV files of a session and `mic.wav`, and what a voice note keeps.
 //!
-//! The rules are those of `Sources/DevyatCapture` (`VoiceProcessing.swift`, `MediaWriter.swift`,
-//! `AudioMonitor.swift`, `SessionFinalizer.swift`, `NoteRecorder.swift`) and `Sources/DevyatCore/VoiceNotes.swift`.
+//! The rules are those of `apps/mac/Sources/DevyatCapture` (`VoiceProcessing.swift`, `MediaWriter.swift`,
+//! `AudioMonitor.swift`, `SessionFinalizer.swift`, `NoteRecorder.swift`) and `apps/mac/Sources/DevyatCore/VoiceNotes.swift`.
 //!
 //! Samples are always `f32`, interleaved, with their channels and rate next to them. Times of a session are
 //! ticks of 100 ns from its epoch: see [`TICKS_PER_SECOND`].

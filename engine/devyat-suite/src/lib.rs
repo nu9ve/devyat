@@ -2,7 +2,7 @@
 //! assistants do with them, the samples, the controller and the suite's lights, the records other apps find it by,
 //! and its settings with their sounds and notices.
 //!
-//! The rules are those of `Sources/DevyatCore`; the formats, the suite's contracts
+//! The rules are those of `apps/mac/Sources/DevyatCore`; the formats, the suite's contracts
 //! (`vendor/nu9ve-core/contracts`). No window, microphone nor sound is opened here: what needs the system comes as
 //! a parameter ([`notes::Encode`], [`samples::AudioDecoder`]). Texts for the person are in Spanish.
 

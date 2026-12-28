@@ -176,7 +176,7 @@ ignora. No se registra PID de apps excluidas.
 ## Ctrl+Fn mantenidos para zoom y seguimiento
 
 Disponible como señal desde **0.5.0/build 7**, contrato 1.4 compatible.
-[Fixture compartido](../Tests/Fixtures/modifier-hold/README.md).
+[Fixture compartido](../fixtures/modifier-hold/README.md).
 Apple expone los modificadores mediante `flagsChanged`, en lugar de los
 `keyDown`/`keyUp` de teclas normales ([referencia oficial](https://developer.apple.com/documentation/coregraphics/cgeventtype/flagschanged)).
 El tap sigue siendo `listenOnly`: graba el gesto sin consumirlo ni hacer un

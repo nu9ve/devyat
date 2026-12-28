@@ -107,7 +107,7 @@ final class MemoryDefaults: UserDefaults {
     /// The real binary, built by scripts/build-app.sh (skipped when it is not there), in a throwaway QA root.
     @Test func theBundledAgentIsOfferedInContextAndInstallsInTheQARoot() async throws {
         let binary = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("agent/target/release/nu9ve")
+            .deletingLastPathComponent().appendingPathComponent("../../agent/target/release/nu9ve")
         guard FileManager.default.isExecutableFile(atPath: binary.path) else { return }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("devyat-offer-\(UUID().uuidString.prefix(8))")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

@@ -7,7 +7,7 @@ use devyat_session::*;
 use serde_json::{Value, json};
 
 /// Written by Swift (devyat 0.5) with synthetic values: not a real session.
-const FIXTURE: &[u8] = include_bytes!("../../../Tests/Fixtures/retitle/stalker-v3.json");
+const FIXTURE: &[u8] = include_bytes!("../../../fixtures/retitle/stalker-v3.json");
 
 fn rejected(manifest: &SessionManifest) {
     assert_eq!(

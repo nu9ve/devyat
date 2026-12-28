@@ -7,7 +7,7 @@ use tempfile::TempDir;
 
 const MANIFEST: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../Tests/Fixtures/retitle/stalker-v3.json"
+    "/../../fixtures/retitle/stalker-v3.json"
 ));
 /// The fixture is a session of when the app was called Stalker: it keeps the name of its producer.
 const NAME: &str = "26OCT28-100000_STALKER_03-48_MX-NUEVO[].stalker";

@@ -1,7 +1,7 @@
 //! `events.ndjson` and `highlights.json` of a session: the event types, what each privacy level lets through,
 //! modifier snapshots, ordering, trimming and the derivation of highlights. Nothing here talks to the system.
 //!
-//! The rules are those of `Sources/DevyatCore/InputEvents.swift`, `ModifierEventState.swift` and
+//! The rules are those of `apps/mac/Sources/DevyatCore/InputEvents.swift`, `ModifierEventState.swift` and
 //! `InputEventRecorder.swift`, and the format is `docs/input-events.md`. What differs between systems is chosen
 //! by [`Platform`], never assumed.
 //!

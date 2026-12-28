@@ -20,7 +20,7 @@ Si devyat está cerrada, sus herramientas no aparecen y `suite_engines` lo dice.
 - Al abrirse, la app sirve su motor (`devyat-engine/1`, sobre `EngineServer` del core) en un socket Unix, `~/Library/Application Support/devyat/engine/ipc` (`0600` en una carpeta `0700`), y escribe `~/Library/Application Support/nu9ve/engines/devyat.json` ([registro §2–§5](../vendor/nu9ve-core/contracts/nu9ve-registry-v1.md)) con su pid y su hora de inicio. Al salir lo borra si sigue siendo suyo. En QA sólo se registra con `NU9VE_ENGINES_DIR`.
 - `devyat-session serve` habla lo mismo por líneas, para quien lance el motor como hijo ([registro §10](../vendor/nu9ve-core/contracts/nu9ve-registry-v1.md#10-apps-instaladas-versión-menor-del-2026-11-28)).
 - El motor declara `mcp_tools_v1`: `mcp_tools` da el catálogo y `mcp_call` lo ejecuta. Además responde `note_list`, `note_get`, `note_create`, `agent_changes` y `agent_undo` directamente, para otra app de esta Mac (sin la reducción de privacidad de MCP: esa app ya puede leer la carpeta de elementos).
-- Código: `Sources/DevyatCore/DevyatNotesEngine.swift` (métodos, catálogo, privacidad, cambios de agente) y `EngineRegistration.swift` (registro y anfitrión del socket).
+- Código: `apps/mac/Sources/DevyatCore/DevyatNotesEngine.swift` (métodos, catálogo, privacidad, cambios de agente) y `EngineRegistration.swift` (registro y anfitrión del socket).
 
 ## Herramientas
 
@@ -57,5 +57,5 @@ Grabar, parar una grabación, borrar sesiones o notas de voz, tocar luces ni otr
 
 ## Probado y sin probar
 
-- Pruebas: `DevyatNotesEngineTests` y `DevyatEngineHostTests` (`swift test --filter "DevyatNotesEngine|DevyatEngineHost"`): catálogo, niveles, permiso, privacidad con y sin el interruptor (también del filtro `tag`), trozos, idempotencia, deshacer, el registro con su vida y un marco por el socket real. El clasificador y el resumen: `NoteRouterTests` y `NoteRoutingWriteTests`.
+- Pruebas: `DevyatNotesEngineTests` y `DevyatEngineHostTests` (`swift test --package-path apps/mac --filter "DevyatNotesEngine|DevyatEngineHost"`): catálogo, niveles, permiso, privacidad con y sin el interruptor (también del filtro `tag`), trozos, idempotencia, deshacer, el registro con su vida y un marco por el socket real. El clasificador y el resumen: `NoteRouterTests` y `NoteRoutingWriteTests`.
 - Sin probar: el diálogo de permiso mostrado a una persona y el borrado de una nota escrita desde Claude, que esperan a quien esté frente a la Mac.

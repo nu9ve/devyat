@@ -11,6 +11,8 @@ presets pero nunca inicia una grabación.
 
 ## Módulos
 
+En `apps/mac`: el código en `Sources`, sus pruebas en `Tests`. Las demás carpetas del repo: [desarrollo](desarrollo.md#dónde-está-cada-cosa).
+
 | Módulo | Responsabilidad |
 | --- | --- |
 | `DevyatCore` | Presets y biblioteca (v2, con migración), manifest v3, layout de sesión, contrato de eventos (`InputEvent`, `InputEventLog`) y derivación de highlights. Código puro y testeable. |
@@ -173,7 +175,7 @@ incompletas.
 - [ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos) · [WWDC24: salidas de pantalla, sistema y micrófono](https://developer.apple.com/videos/play/wwdc2024/10088/).
 - [Core Audio taps](https://developer.apple.com/documentation/CoreAudio/capturing-system-audio-with-core-audio-taps).
 - [AVAssetWriter: fragmentación](https://developer.apple.com/documentation/avfoundation/avassetwriter/moviefragmentinterval).
-- [CGEvent taps y `CGRequestListenEventAccess`](https://developer.apple.com/documentation/coregraphics/1454426-cgrequestlisteneventaccess).
+- [CGEvent taps y `CGRequestListenEventAccess`](https://developer.apple.com/documentation/coregraphics/cgrequestlisteneventaccess%28%29).
 
 APIs comprobadas contra los headers del SDK macOS 26.5 local con deployment
 target macOS 15.

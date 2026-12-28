@@ -3,8 +3,8 @@
 use devyat_events::*;
 use devyat_session::Real;
 
-/// Written by hand for the consumer of the held-key gesture: Tests/Fixtures/modifier-hold/README.md.
-const FIXTURE: &[u8] = include_bytes!("../../../Tests/Fixtures/modifier-hold/events.ndjson");
+/// Written by hand for the consumer of the held-key gesture: fixtures/modifier-hold/README.md.
+const FIXTURE: &[u8] = include_bytes!("../../../fixtures/modifier-hold/events.ndjson");
 
 const CTRL: i64 = 59;
 const SHIFT: i64 = 56;

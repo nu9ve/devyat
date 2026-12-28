@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """nüün's real engine (as coordinator) + Devyat's real binary (as producer); synthetic Clipper dependency CLI,
-isolated state. Run after `swift build`. Never reads personal media, catalog or Clipper state.
+isolated state. Run after `swift build --package-path apps/mac`. Never reads personal media, catalog or Clipper state.
 
 Since nüün F5 (g) (2026-11-29) there is no Python `media/`: the coordinator is `nuun-engine` built with its
 `fixture` feature, through `EngineFixture` of n-creator-utils/tests/nuun_fixture.py, on fake disks. What the
@@ -29,7 +29,7 @@ if not (NUUN / 'tests').is_dir():
 sys.path.insert(0, str(NUUN / 'tests'))
 from nuun_fixture import EngineFixture, EngineError, available  # noqa: E402
 
-BINARY = Path(os.environ.get('DEVYAT_TEST_BINARY', str(REPO / '.build/debug/devyat-session')))
+BINARY = Path(os.environ.get('DEVYAT_TEST_BINARY', str(REPO / 'apps/mac/.build/debug/devyat-session')))
 
 
 @unittest.skipUnless(available(), 'needs the fixture engine of nüün (NUUN_FIXTURE_ENGINE or cargo)')
@@ -43,7 +43,7 @@ class Bridge(unittest.TestCase):
         self.home = self.fixture.home
         self.source = self.fixture.source / f'original.{self.maker}'
         self.source.mkdir()
-        self.manifest = json.loads((REPO / 'Tests/Fixtures/retitle/stalker-v3.json').read_bytes())
+        self.manifest = json.loads((REPO / 'fixtures/retitle/stalker-v3.json').read_bytes())
         self.manifest['producer'] = self.maker
         self.manifest['sessionID'] = str(uuid.uuid4()).upper()
         self.manifest['project'] = {'version': 1, 'name': 'old', 'country': 'mx'}
@@ -133,7 +133,7 @@ class Bridge(unittest.TestCase):
             import jsonschema
         except ImportError:
             self.skipTest('jsonschema is not installed')
-        validator = jsonschema.Draft202012Validator(json.loads((REPO / 'Tests/Fixtures/retitle/stalker-retitle.schema.json').read_text()), format_checker=jsonschema.FormatChecker())
+        validator = jsonschema.Draft202012Validator(json.loads((REPO / 'fixtures/retitle/stalker-retitle.schema.json').read_text()), format_checker=jsonschema.FormatChecker())
         validator.validate(result['request'])
         validator.validate(result['result'])
         validator.validate(self.producer('capabilities'))

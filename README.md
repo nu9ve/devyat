@@ -29,7 +29,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 - *Devyat* is Russian for nine.
 - The app and its documentation are in Spanish.
 - There is no download yet: you build it.
-- There is a Windows 11 version too, with [a few differences](docs/windows-parity.md).
+- There is a Windows 11 version too, with [a few differences](docs/windows-parity.md). It has not been built or tried since the app was renamed on December 28, 2026.
 
 ## Build it
 
@@ -53,7 +53,7 @@ For Windows, see [its build steps](docs/desarrollo.md#windows).
 
 ## More
 
-[Manual](docs/manual.md) · [Architecture](docs/architecture.md) · [Session format](docs/clipper-contract.md) · [Keyboard and mouse events](docs/input-events.md) · [Contributing](CONTRIBUTING.md)
+[Manual](docs/manual.md) · [Architecture](docs/architecture.md) · [Session format](docs/clipper-contract.md) · [Keyboard and mouse events](docs/input-events.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## License
 

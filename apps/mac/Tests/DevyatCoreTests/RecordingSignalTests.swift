@@ -5,7 +5,7 @@ import Testing
 /// nu9ve-recording-v1, against the core's examples (`vendor/nu9ve-core/data/recording-examples-v1.json`).
 nonisolated(unsafe) private let examples: [String: Any] = {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("vendor/nu9ve-core/data/recording-examples-v1.json")
+        .appendingPathComponent("../../vendor/nu9ve-core/data/recording-examples-v1.json")
     let data = try! Data(contentsOf: url)
     return try! JSONSerialization.jsonObject(with: data) as! [String: Any]
 }()

@@ -516,7 +516,7 @@ devyat y una cámara tienen relojes distintos; se alinean por audio.
    el de la cámara. Clipper CLI/TUI puede estimar un reloj afín bajo sus
    puertas PCM de confianza. Escala legacy = 1; el master no se retima.
    Esta transformación pertenece al editor: no cambia epoch, media, pistas,
-   voz, eventos ni tiempos crudos del bundle. [Autoridad y límites](https://github.com/nu9ve/clipper/blob/main/docs/multicam-sync.md#corrección-afín-clitui).
+   voz, eventos ni tiempos crudos del bundle.
 6. **Sin cámara**: no hay sync que hacer; `mic.wav` es `audio_master` y todo
    ya está alineado.
 7. **Varias sesiones de devyat en un proyecto**: cada una tiene su propio
@@ -582,8 +582,6 @@ track y aplicar la proyección de fuente/grupo/cortes/layout. No inferir el
 gesto de `key.mods` ni de `modifiedClicks`. Documentación y fixture para
 implementarlo: [gesto sostenido](input-events.md#ctrlfn-mantenidos-para-zoom-y-seguimiento).
 **Clipper CLI/TUI ya genera este efecto, opt-in, para Ctrl+Fn y Ctrl+Option.**
-[Reglas actuales](https://github.com/nu9ve/clipper/blob/main/docs/dynamic-framing.md#zoom-sostenido-del-cursor)
-y [evidencia corta real](https://github.com/nu9ve/clipper/blob/main/docs/2026-10-29-held-cursor-zoom.md).
 Studio no incorpora controles de este efecto.
 Capturas reales del 29 de octubre
 confirman ambos aliases y dos gestos separados entre rachas. El efecto manual
@@ -680,8 +678,8 @@ Generar sesiones sintéticas v3 desde el repo de devyat:
 
 ```sh
 cd <checkout de devyat>
-DEVYAT_KEEP_DIR=/tmp/devyat-fixtures swift test --filter "everyFileShares|inputLogProduces|voiceFileUsesInput1|microphoneFormatChange"
-swift run devyat-session info /tmp/devyat-fixtures/<carpeta>.devyat
+DEVYAT_KEEP_DIR=/tmp/devyat-fixtures swift test --package-path apps/mac --filter "everyFileShares|inputLogProduces|voiceFileUsesInput1|microphoneFormatChange"
+swift run --package-path apps/mac devyat-session info /tmp/devyat-fixtures/<carpeta>.devyat
 ```
 
 | Fixture | Qué ejercita |
@@ -849,9 +847,6 @@ del consumidor con CAS, historial y colas preservadas. No autoriza retitle con
 referencias ni modifica captura, coordinador o manifests. La publicación de la
 revisión bajo el mismo asset lógico sigue siendo un paso del catálogo separado
 de este consumidor. Studio permanece fuera de estas incorporaciones.
-Referencias: [entrega y evidencia](https://github.com/nu9ve/clipper/blob/main/docs/2026-10-29-contract-coordination.md),
-[adopción](https://github.com/nu9ve/clipper/blob/main/docs/media-library.md#delivery-y-adopción-explícita-de-metadata--29-octubre-2026),
-[audio](https://github.com/nu9ve/clipper/blob/main/docs/stalker-integration.md#contribuciones-de-computadora-por-grupo--29-octubre-2026).
 
 > Sección propiedad de la sesión de Clipper. Añadir entradas al principio, con
 > fecha. devyat la lee antes de cambiar el contrato. Formato sugerido:

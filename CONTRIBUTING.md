@@ -18,9 +18,10 @@ Un commit sin esa línea no se integra. Para firmar commits que ya hiciste: `git
 
 ## Cómo
 
-1. Abre un issue antes de un cambio grande, para acordar el enfoque.
-2. Corre el gate antes de mandar el cambio: `zsh scripts/check.sh` (copia fijada de `nu9ve/core` y `swift test`). No hay CI automático.
-3. La copia `vendor/nu9ve-core/` no se edita: un arreglo ahí va a `nu9ve/core`, y aquí se vuelve a fijar en un cambio propio.
-4. Un pull request por cambio, con un mensaje que diga qué cambia y si rompe algo.
+1. Una falla de seguridad no va en un issue: [cómo avisar](SECURITY.md).
+2. Abre un issue antes de un cambio grande, para acordar el enfoque.
+3. Corre el gate antes de mandar el cambio: `zsh scripts/check.sh` (copia fijada de `nu9ve/core` y las pruebas de Swift de `apps/mac`). No hay CI automático.
+4. La copia `vendor/nu9ve-core/` no se edita: un arreglo ahí va a `nu9ve/core`, y aquí se vuelve a fijar en un cambio propio.
+5. Un pull request por cambio, con un mensaje que diga qué cambia y si rompe algo.
 
 Los documentos están en español; el README está también en inglés, y los dos se cambian juntos.

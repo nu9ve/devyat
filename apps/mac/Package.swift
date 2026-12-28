@@ -10,7 +10,7 @@ let package = Package(
     ],
     dependencies: [
         // Copia fijada de nu9ve/core (vendor/nu9ve-core.paths); no se edita.
-        .package(path: "vendor/nu9ve-core/swift")
+        .package(path: "../../vendor/nu9ve-core/swift")
     ],
     targets: [
         // Scenes as data, their state and layout, the Metal compositor and the live sources. Knows no

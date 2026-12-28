@@ -268,7 +268,7 @@ nonisolated(unsafe) private let result: [String: Any] = ["transition_ms": 300, "
     @Test func theCatalogWithLightsPassesTheCoreReference() throws {
         let document = DevyatAction.commandsDocument(presets: [(UUID(), "Clean")], scenes: [("pantalla", "Pantalla")], lights: try snapshot())
         let reference = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("vendor/nu9ve-core/scripts/commands-examples.py")
+            .deletingLastPathComponent().appendingPathComponent("../../vendor/nu9ve-core/scripts/commands-examples.py")
         guard FileManager.default.isExecutableFile(atPath: "/usr/bin/python3") else { return }
         let faces = try validatedFaces(document, reference: reference)
         let surface = try #require(faces["surface_catalog"] as? [[String: Any]])

@@ -2,8 +2,8 @@
 //! ([`CameraGuide`]), and the person's scenes (`scenes.json`) with their live state and layout. No picture is
 //! drawn and no camera is opened here.
 //!
-//! The rules are those of `Sources/DevyatCore` (`SceneEventLog.swift`, `MIDISessionLog.swift`,
-//! `CameraGuide.swift`, `SceneStore.swift`) and `Sources/Nu9veScene` (`SceneDocument.swift`,
+//! The rules are those of `apps/mac/Sources/DevyatCore` (`SceneEventLog.swift`, `MIDISessionLog.swift`,
+//! `CameraGuide.swift`, `SceneStore.swift`) and `apps/mac/Sources/Nu9veScene` (`SceneDocument.swift`,
 //! `SceneState.swift`). Times are parameters: `t` in µs since the session epoch, or seconds of the caller's
 //! clock where a type says so.
 

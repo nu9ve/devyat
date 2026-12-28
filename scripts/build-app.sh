@@ -7,8 +7,8 @@ if [[ "$configuration" != "debug" && "$configuration" != "release" ]]; then
     print -u2 "CONFIGURATION must be debug or release"
     exit 2
 fi
-swift build -c "$configuration"
-binary_directory="$(swift build -c "$configuration" --show-bin-path)"
+swift build --package-path apps/mac -c "$configuration"
+binary_directory="$(swift build --package-path apps/mac -c "$configuration" --show-bin-path)"
 app_directory="$PWD/dist/devyat.app"
 rm -rf "$app_directory"; mkdir -p "$app_directory/Contents/MacOS"
 cp "$binary_directory/devyat" "$app_directory/Contents/MacOS/devyat"
@@ -26,7 +26,7 @@ PATH="$agent_toolchain:$PATH" cargo build --release --offline --locked --manifes
 cp agent/target/release/nu9ve "$app_directory/Contents/MacOS/nu9ve"
 chmod 755 "$app_directory/Contents/MacOS/nu9ve"
 "$app_directory/Contents/MacOS/nu9ve" --version >/dev/null
-cp packaging/Info.plist "$app_directory/Contents/Info.plist"
+cp apps/mac/packaging/Info.plist "$app_directory/Contents/Info.plist"
 # nu9ve-icon-v1: the icons are generated from the pinned core into build/icons (outside git), never kept.
 # The bundle carries ScreenBender; the original (the core calls the set `stalker`) is a resource for Apariencia → Ícono, and the
 # menu bar uses the Bender template (AppIconSwitcher and StatusItemController).
@@ -82,5 +82,5 @@ sign_identity=(--identity "$identity")
 [[ "$identity" == "-" ]] && sign_identity=(--ad-hoc)
 python3 -I vendor/nu9ve-core/scripts/nu9ve_sign.py sign "$app_directory" "${sign_identity[@]}" \
     --inner Contents/MacOS/devyat-session --inner Contents/MacOS/nu9ve \
-    --team-requirement Contents/MacOS/nu9ve --entitlements packaging/Devyat.entitlements >/dev/null
+    --team-requirement Contents/MacOS/nu9ve --entitlements apps/mac/packaging/Devyat.entitlements >/dev/null
 print "Built: $app_directory"

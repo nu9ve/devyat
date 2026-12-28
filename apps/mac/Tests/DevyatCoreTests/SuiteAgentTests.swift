@@ -51,7 +51,7 @@ import Testing
     /// installed by devyat in a QA folder, without a startup in the system.
     @Test func theBundledAgentInstallsInAQAFolder() async throws {
         let built = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("agent/target/release/nu9ve")
+            .appendingPathComponent("../../agent/target/release/nu9ve")
         guard FileManager.default.isExecutableFile(atPath: built.path) else { return }
         defer { try? FileManager.default.removeItem(at: root) }
         let qa = DevyatPaths(environment: [DevyatPaths.qaVariable: root.path])

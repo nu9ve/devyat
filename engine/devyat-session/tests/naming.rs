@@ -3,7 +3,7 @@
 use devyat_session::{MediaTime, SessionProject, Timestamp, naming};
 use serde_json::Value;
 
-const VECTORS: &str = include_str!("../../../Tests/Fixtures/naming/media-naming-vectors-v1.json");
+const VECTORS: &str = include_str!("../../../fixtures/naming/media-naming-vectors-v1.json");
 /// America/Phoenix, the zone of the vectors, all year.
 const PHOENIX: i32 = -7 * 3600;
 

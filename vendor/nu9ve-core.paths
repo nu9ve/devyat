@@ -20,7 +20,7 @@ scripts/commands-examples.py
 # Luces: `Nu9veLights` viene de `swift`; el contrato y sus ejemplos, para leerlos y probar contra ellos.
 contracts/nu9ve-lights-v1.md
 data/lights-examples-v1.json
-# Íconos: se generan al empaquetar desde la copia fijada (packaging/build-app.sh), nunca se guardan.
+# Íconos: se generan al empaquetar desde la copia fijada (scripts/build-app.sh), nunca se guardan.
 contracts/nu9ve-icon-v1.md
 brand/scripts
 brand/sources

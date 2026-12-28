@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "${0:A:h:h}"
 [[ -z "${1:-}" || "$1" == --check ]] || { print -u2 "Uso: zsh scripts/release.sh [--check]"; exit 64 }
-version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' packaging/Info.plist)"
+version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' apps/mac/packaging/Info.plist)"
 identity="${DEVYAT_SIGNING_IDENTITY:-}"
 missing=0
 need() { print -u2 "Falta: $1"; missing=1 }
@@ -25,4 +25,4 @@ args=()
 python3 -I vendor/nu9ve-core/scripts/nu9ve_sign.py release dist/devyat.app --product devyat \
     --profile "${DEVYAT_NOTARY_PROFILE:-nu9ve-notary}" --out releases \
     --inner Contents/MacOS/devyat-session --inner Contents/MacOS/nu9ve \
-    --team-requirement Contents/MacOS/nu9ve --entitlements packaging/Devyat.entitlements $args
+    --team-requirement Contents/MacOS/nu9ve --entitlements apps/mac/packaging/Devyat.entitlements $args

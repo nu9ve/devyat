@@ -2,7 +2,7 @@
 //! `completed` transition and what recovery needs; and the library the sessions go to: `presets.json`,
 //! `library.json`, the rules of a preset and the space left. No media is opened here, and nothing is captured.
 //!
-//! The rules are those of `Sources/DevyatCore` (`SessionManifest.swift`, `MediaNaming.swift`,
+//! The rules are those of `apps/mac/Sources/DevyatCore` (`SessionManifest.swift`, `MediaNaming.swift`,
 //! `Preset.swift`, `PresetStore.swift`) and of `docs/clipper-contract.md`. Until the Mac adopts this crate (W2)
 //! there are two implementations, tied by shared vectors.
 //!

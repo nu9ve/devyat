@@ -344,7 +344,7 @@ La UI y la CLI usan `RetitleClient` → `retitle_capture` del motor de nüün �
 que no hay consumidores externos usando la sesión. Equivalente CLI:
 
 ```sh
-.build/debug/devyat-session retitle /ruta/sesion.devyat "Proyecto" MX --confirm-no-external-consumers
+apps/mac/.build/debug/devyat-session retitle /ruta/sesion.devyat "Proyecto" MX --confirm-no-external-consumers
 ```
 
 Mismo intento conserva UUID/ruta/hash originales para reintentar. Coordinador
@@ -366,17 +366,17 @@ Los comandos de recuperación no modifican la sesión; cada uno escribe fuera.
 `retitle` es una operación de metadata separada, coordinada con nüün.
 
 ```sh
-swift run devyat-session info /ruta/sesion.devyat
-swift run devyat-session inspect /ruta/sesion.devyat  # bytes y formatos observados
-swift run devyat-session voice /ruta/sesion.devyat ~/Desktop/voz.wav
-swift run devyat-session backup /ruta/sesion.devyat ~/Desktop/pantalla+audio.mov
-swift run devyat-session highlights /ruta/sesion.devyat ~/Desktop/highlights.json
+swift run --package-path apps/mac devyat-session info /ruta/sesion.devyat
+swift run --package-path apps/mac devyat-session inspect /ruta/sesion.devyat  # bytes y formatos observados
+swift run --package-path apps/mac devyat-session voice /ruta/sesion.devyat ~/Desktop/voz.wav
+swift run --package-path apps/mac devyat-session backup /ruta/sesion.devyat ~/Desktop/pantalla+audio.mov
+swift run --package-path apps/mac devyat-session highlights /ruta/sesion.devyat ~/Desktop/highlights.json
 ```
 
 Lee manifests v1, v2 y v3. `info` muestra el proyecto si lo hay.
 
 ```sh
-swift run devyat-session archived ~/Downloads           # qué sesiones tienen copia de archivo verificada
+swift run --package-path apps/mac devyat-session archived ~/Downloads           # qué sesiones tienen copia de archivo verificada
 # Para liberar: abrir nüün y revisar su plan con dependencias/reenlace.
 # --trash ya no elimina originales.
 ```

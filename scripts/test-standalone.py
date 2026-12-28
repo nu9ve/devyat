@@ -13,7 +13,7 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURES = Path(os.environ.get('DEVYAT_KEEP_DIR', '/private/tmp/devyat-closure-fixtures'))
-BINARY = Path(os.environ.get('DEVYAT_TEST_BINARY', str(REPO / '.build/debug/devyat-session')))
+BINARY = Path(os.environ.get('DEVYAT_TEST_BINARY', str(REPO / 'apps/mac/.build/debug/devyat-session')))
 
 
 def hashes(root):
