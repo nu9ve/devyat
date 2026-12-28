@@ -928,16 +928,16 @@ final class NoteBubbleState: ObservableObject {
 /// In: a picture of the screen covers it, leans in towards the bubble, and a wave of colour leaves the bubble and
 /// crosses the screen, which is blurred and dimmed behind it (`SweepView`); the bubble rises out of the wave on the
 /// glass spring. Out: what the bubble says blurs away as its glass grows and fades, a ring leaves it, and the wave
-/// crosses the screen again from a new picture of it, leaving it sharp. While the screen is recorded, only the bubble,
-/// out of the video; with «Mostrar la nota en el video», all of it, and its windows go into the video.
+/// crosses the screen again from a new picture of it, leaving it sharp. It is the same while the screen is recorded: the
+/// bubble and the wave go into the video or stay out of it, each with its own switch (`NoteInVideo`).
 @MainActor
 final class NoteBubble {
     private let notes: NotesModel
     private let recording: () -> Bool
     /// Lets these windows of devyat into the screen being recorded ([] none again); wired to the capture engine.
     var showInVideo: @MainActor ([Int]) async -> Void = { _ in }
-    /// The note's windows are in the video now: they leave it when it ends.
-    private var inVideo = false
+    /// What of this note goes into the video being recorded; its windows leave it when it ends.
+    private var inVideo = NoteInVideo()
     private var state = NoteBubbleState()
     private var panel: OverlayPanel?
     private var backdrop: OverlayPanel?
@@ -1031,14 +1031,9 @@ final class NoteBubble {
         RunLoop.main.add(meter, forMode: .common)
         self.meter = meter
 
-        // While recording the screen, no backdrop: what is recorded stays in view (the bubble is out of the video).
-        // Unless the note is meant to be seen in the video: then all of it, and its windows go in.
-        let recording = recording()
-        if recording, OverlayPreferences.noteInVideo {
-            inVideo = true
-            reveal([panel])
-        }
-        guard OverlayPreferences.noteBlur, !recording || inVideo else { state.arrived = true; return }
+        inVideo = recording() ? OverlayPreferences.noteInVideo : NoteInVideo()
+        reveal(bubble: panel)
+        guard OverlayPreferences.noteBlur else { state.arrived = true; return }
         let center = CGPoint(x: frame.midX - screen.frame.minX, y: frame.midY - screen.frame.minY)
         opening = Task { [weak self] in
             let picture = await ScreenSnapshot.capture(screen)
@@ -1052,7 +1047,7 @@ final class NoteBubble {
                 backdrop.contentView = sweep
                 backdrop.orderFrontRegardless()
                 panel.orderFrontRegardless()
-                if self.inVideo { self.reveal([backdrop, panel]) }
+                self.reveal(bubble: panel, sweep: backdrop)
                 sweep.play(.reveal, from: center)
                 self.sweep = sweep
                 self.backdrop = backdrop
@@ -1069,7 +1064,7 @@ final class NoteBubble {
                 backdrop.alphaValue = 0
                 backdrop.orderFrontRegardless()
                 panel.orderFrontRegardless()
-                if self.inVideo { self.reveal([backdrop, panel]) }
+                self.reveal(bubble: panel, sweep: backdrop)
                 NSAnimationContext.runAnimationGroup({ context in
                     context.duration = 0.35
                     context.timingFunction = CAMediaTimingFunction(name: .easeOut)
@@ -1144,16 +1139,17 @@ final class NoteBubble {
         }
     }
 
-    /// The note's windows into the video being recorded.
-    private func reveal(_ windows: [NSWindow]) {
-        let numbers = windows.map(\.windowNumber)
+    /// The note's windows into the video being recorded, those it should have.
+    private func reveal(bubble: NSWindow, sweep: NSWindow? = nil) {
+        let numbers = [inVideo.sweep ? sweep : nil, inVideo.bubble ? bubble : nil].compactMap { $0?.windowNumber }
+        guard !numbers.isEmpty else { return }
         let show = showInVideo
         Task { await show(numbers) }
     }
 
     private func tearDown() {
-        if inVideo {
-            inVideo = false
+        if inVideo != NoteInVideo() {
+            inVideo = NoteInVideo()
             let show = showInVideo
             Task { await show([]) }
         }

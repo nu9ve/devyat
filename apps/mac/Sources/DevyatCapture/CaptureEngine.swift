@@ -83,8 +83,8 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
     private var ownApplications: [SCRunningApplication] = []
     private var shownGeneration = 0
 
-    /// devyat's own windows that go into the video while it records the screen (a voice note, with «Mostrar la
-    /// nota en el video»); [] leaves all of devyat out again. A window recording is left as it is.
+    /// devyat's own windows that go into the video while it records the screen (a voice note's bubble and
+    /// wave, each if its switch is on); [] leaves all of devyat out again. A window recording is left as it is.
     public func showInVideo(windows numbers: [Int]) async {
         shownGeneration += 1
         let generation = shownGeneration

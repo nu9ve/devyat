@@ -13,11 +13,27 @@ import ScreenCaptureKit
 // the spring the pane rises on (from 80 %, up to 1.094 and back). There the page is a picture in WebGL; here it is
 // a picture of the screen (ScreenCaptureKit) drawn by Core Image, outside every recording like any devyat window.
 
+/// What of a voice note goes into the video while the screen is recorded. On screen it always shows whole.
+struct NoteInVideo: Equatable {
+    /// The bubble: what is heard and the voice's level.
+    var bubble = false
+    /// The wave that comes in and goes out, and the blur between them.
+    var sweep = false
+}
+
 extension OverlayPreferences {
+    static let noteBubbleInVideoKey = "overlay.noteBubbleInVideo"
+    static let noteSweepInVideoKey = "overlay.noteSweepInVideo"
+    /// Before 0.5.2 one switch was both: what was chosen there stays until each is changed.
     static let noteInVideoKey = "overlay.noteInVideo"
-    /// While the screen is recorded, a note shows all of itself (the wave, the blur, the bubble) and goes into the
-    /// video; off, only the bubble, out of the video.
-    static var noteInVideo: Bool { ThemeStore.defaults.object(forKey: noteInVideoKey) as? Bool ?? false }
+
+    static var noteInVideo: NoteInVideo { noteInVideo(in: ThemeStore.defaults) }
+
+    static func noteInVideo(in defaults: UserDefaults) -> NoteInVideo {
+        let before = defaults.object(forKey: noteInVideoKey) as? Bool ?? true
+        return NoteInVideo(bubble: defaults.object(forKey: noteBubbleInVideoKey) as? Bool ?? before,
+                           sweep: defaults.object(forKey: noteSweepInVideoKey) as? Bool ?? before)
+    }
 }
 
 /// The curves of the motion; pure, for the tests.

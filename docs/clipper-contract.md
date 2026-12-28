@@ -62,7 +62,7 @@ devyat_2026-10-23_18-00-00.devyat/      # sin proyecto
 
 | Archivo | Rol sugerido en Clipper | Notas |
 | --- | --- | --- |
-| `screen.mov` | `SOURCE_ROLE_SCREEN` (video) + audio de la compu | VFR. El audio puede empezar después de 0 (`start_time`). Sin las ventanas de devyat, salvo una nota de voz con «Mostrar la nota en el video»: esos cuadros llevan la ola, el desenfoque y la burbuja (en `screen.mov` y `screen-N.mov`) |
+| `screen.mov` | `SOURCE_ROLE_SCREEN` (video) + audio de la compu | VFR. El audio puede empezar después de 0 (`start_time`). Sin las ventanas de devyat, salvo las de una nota de voz: esos cuadros llevan la burbuja, y la ola con el desenfoque, según «Grabar la burbuja en el video» y «Grabar la transición en el video» (las dos encendidas por omisión desde la 0.5.2) (en `screen.mov` y `screen-N.mov`) |
 | `screen-N.mov` | `SOURCE_ROLE_SCREEN` adicional | Mismo reloj que `screen.mov` |
 | `mic.wav` | Tutorial: `SOURCE_ROLE_AUDIO_MASTER`. Multicam: referencia de sync, fuera de mezcla | Ya alineado y del largo de la sesión |
 | `sources/system.mov` | Alternativa al audio de `screen.mov` si se quiere una fuente sólo-audio | **No** usar junto con `screen.mov:a:0` |

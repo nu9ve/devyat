@@ -92,7 +92,8 @@ struct NotesSettings: View {
     @AppStorage(OverlayPreferences.noteBubbleKey, store: ThemeStore.defaults) private var bubble = true
     @AppStorage(OverlayPreferences.noteBlurKey, store: ThemeStore.defaults) private var blur = true
     @AppStorage(OverlayPreferences.noteLiveKey, store: ThemeStore.defaults) private var live = true
-    @AppStorage(OverlayPreferences.noteInVideoKey, store: ThemeStore.defaults) private var inVideo = false
+    @AppStorage(OverlayPreferences.noteBubbleInVideoKey, store: ThemeStore.defaults) private var bubbleInVideo = OverlayPreferences.noteInVideo.bubble
+    @AppStorage(OverlayPreferences.noteSweepInVideoKey, store: ThemeStore.defaults) private var sweepInVideo = OverlayPreferences.noteInVideo.sweep
     @AppStorage(NotesModel.trimKey, store: ThemeStore.defaults) private var trim = true
     @AppStorage(AgentAccess.notesTextKey, store: ThemeStore.defaults) private var agentsReadText = false
     @AppStorage(NoteVocabulary.customKey, store: ThemeStore.defaults) private var vocabulary = ""
@@ -139,12 +140,18 @@ struct NotesSettings: View {
                         Nu9veInfoButton(verbatim: "Encendido, la pantalla sigue viva bajo el desenfoque mientras hablas. Apagado, se queda quieta desde que empieza la nota: menos cosas que se mueven mientras piensas qué decir. La ola de entrada y de salida, y cómo se ve lo de atrás, cambian con el tema de Apariencia.")
                     }
                 }.disabled(!bubble || !blur)
-                Toggle(isOn: $inVideo) {
+                Toggle(isOn: $bubbleInVideo) {
                     HStack(spacing: 6) {
-                        Text("Mostrar la nota en el video")
-                        Nu9veInfoButton(verbatim: "Al grabar la pantalla, una nota enseña sólo su burbuja y queda fuera del video. Encendido, la nota se ve entera (la ola, el desenfoque y la burbuja) y entra en screen.mov, para enseñar cómo se toma una nota.")
+                        Text("Grabar la burbuja en el video")
+                        Nu9veInfoButton(verbatim: "Al grabar la pantalla, la nota se ve igual que siempre en tu pantalla. Encendido, su burbuja también queda en screen.mov, con lo que se oye escrito. Apagado, queda sólo en tu pantalla.")
                     }
                 }.disabled(!bubble)
+                Toggle(isOn: $sweepInVideo) {
+                    HStack(spacing: 6) {
+                        Text("Grabar la transición en el video")
+                        Nu9veInfoButton(verbatim: "Encendido, la ola de entrada y de salida y el desenfoque quedan en screen.mov. Apagado, el video sigue nítido mientras tú los ves en tu pantalla. Va aparte de la burbuja.")
+                    }
+                }.disabled(!bubble || !blur)
                 Toggle(isOn: $trim) {
                     HStack(spacing: 6) {
                         Text("Quitar el silencio del principio y del final")
@@ -155,7 +162,7 @@ struct NotesSettings: View {
                     Nu9veBanner(.warning, message: problem)
                 }
             } header: {
-                SectionHeader("Tomar una nota", info: "Graba el micrófono del preset con su entrada, ganancia y limitador, como mic.wav, y la guarda en AAC. Si devyat está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Si la app se cierra a mitad de una nota, se termina al volver a abrirla. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada o Configuración › Audio; una voz muy baja sólo se avisa. Una nota de menos de 0,7 s, sin señal, o sin voz ni texto no se guarda: así un toque sin querer del pad no deja notas vacías. La burbuja aparece en la pantalla del mouse con lo que se oye y el nivel de la voz; un clic en ella o en el fondo termina la nota. Mientras devyat graba la pantalla no desenfoca, y ni la burbuja ni el fondo salen en el video.")
+                SectionHeader("Tomar una nota", info: "Graba el micrófono del preset con su entrada, ganancia y limitador, como mic.wav, y la guarda en AAC. Si devyat está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Si la app se cierra a mitad de una nota, se termina al volver a abrirla. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada o Configuración › Audio; una voz muy baja sólo se avisa. Una nota de menos de 0,7 s, sin señal, o sin voz ni texto no se guarda: así un toque sin querer del pad no deja notas vacías. La burbuja aparece en la pantalla del mouse con lo que se oye y el nivel de la voz; un clic en ella o en el fondo termina la nota. Mientras devyat graba la pantalla se ve igual, y la burbuja y la transición quedan en el video si sus interruptores están encendidos.")
             }
             Section {
                 if notes.recent.isEmpty {

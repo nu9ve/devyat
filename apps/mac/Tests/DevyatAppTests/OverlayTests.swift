@@ -84,3 +84,17 @@ import Testing
     #expect(changes == 1 && note.elapsed == 2)
     withExtendedLifetime((watch, voice)) {}
 }
+
+/// The bubble and the wave go into the video by default, each with its own switch; the single switch of before still
+/// counts for the one that has not been touched.
+@Test func theBubbleAndTheWaveGoIntoTheVideoApart() throws {
+    let suite = "app.nu9ve.devyat.test.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    #expect(OverlayPreferences.noteInVideo(in: defaults) == NoteInVideo(bubble: true, sweep: true))
+    defaults.set(false, forKey: OverlayPreferences.noteSweepInVideoKey)
+    #expect(OverlayPreferences.noteInVideo(in: defaults) == NoteInVideo(bubble: true, sweep: false))
+    defaults.set(false, forKey: OverlayPreferences.noteInVideoKey)
+    defaults.set(true, forKey: OverlayPreferences.noteSweepInVideoKey)
+    #expect(OverlayPreferences.noteInVideo(in: defaults) == NoteInVideo(bubble: false, sweep: true))
+}
