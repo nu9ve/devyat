@@ -44,7 +44,8 @@ notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
 
 **Modo QA:** `STALKER_QA_ROOT=/ruta/absoluta` hace de carpeta de inicio para
 presets, `library.json`, journals de retitle y la biblioteca por defecto
-(`<raíz>/Movies/Stalker`). QA conserva el ajuste de apertura al iniciar sesión.
+(`<raíz>/Movies/Stalker`). QA conserva el ajuste de apertura al iniciar sesión, pero macOS lo apunta a la última copia
+que se abrió, aunque sea la de `dist/`: después de probar una, vuelve a abrir la instalada.
 Con la app instalada:
 `STALKER_QA_ROOT=/tmp/stalker-qa ~/Applications/devyat.app/Contents/MacOS/Stalker`.
 En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.stalker.qa`, y
