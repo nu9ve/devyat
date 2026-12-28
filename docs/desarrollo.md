@@ -52,7 +52,9 @@ certificado propio «devyat Local Development» (`zsh scripts/create-dev-certifi
 y, al final, ad hoc (`DEVYAT_AD_HOC=1` lo fuerza). Con ad hoc la firma cambia en cada
 build y macOS trata cada build como una app nueva: los permisos (pantalla, micrófono,
 teclado) dejan de valer. Al cambiar de identidad, o al renovar el certificado con otro
-nombre, macOS los pide una vez más. Para distribuir,
+nombre, macOS los pide una vez más. El de pantalla puede quedarse atado a la firma anterior: sale encendido en Ajustes y
+devyat no lo ve. Se borra con `tccutil reset ScreenCapture app.nu9ve.devyat` y se concede otra vez
+([permisos](manual.md#permisos)). Para distribuir,
 `zsh scripts/release.sh` compila desde un commit limpio, firma con Developer ID,
 notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
 (`--check` dice qué falta). Apple ya notarizó así la 0.5.0. La app no está en sandbox.

@@ -176,7 +176,7 @@ pide ni se graba al abrir la app. Los permisos aparecen al necesitarlos:
 
 Si un permiso aparece concedido en Ajustes pero la app no lo ve: salir de
 devyat, quitar sus entradas viejas (o `tccutil reset ScreenCapture
-app.nu9ve.devyat`), abrir la app, conceder y volver a abrirla.
+app.nu9ve.devyat`; el del teclado es `ListenEvent`), abrir la app, conceder y volver a abrirla.
 
 ### Si usabas Stalker
 
