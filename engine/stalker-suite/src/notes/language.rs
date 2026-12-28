@@ -97,7 +97,7 @@ impl SpeechLanguage {
 /// Where a value comes from, as Settings says it.
 pub fn origin(layer: Layer) -> &'static str {
     match layer {
-        Layer::App | Layer::ProfileApp => "de Stalker",
+        Layer::App | Layer::ProfileApp => "de devyat",
         Layer::Profile => "del perfil",
         Layer::Machine => "de esta computadora",
         Layer::Default => "de la suite",

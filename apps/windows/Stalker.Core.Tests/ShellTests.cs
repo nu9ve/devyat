@@ -190,7 +190,7 @@ public class HotKeyTests
         using var keys = new GlobalHotKeys(action => action(), target, _ => false);
         var problem = Assert.Single(keys.Apply());
         Assert.True(problem.IsTaken);
-        Assert.Equal("No se pudo registrar Ctrl+Mayús+9; puedes grabar desde el ícono de Stalker. Lo usa otra app.", problem.Text);
+        Assert.Equal("No se pudo registrar Ctrl+Mayús+9; puedes grabar desde el ícono de devyat. Lo usa otra app.", problem.Text);
         Assert.Single(target.Registered);
         // Another one the person chose, and none for the note.
         Assert.Empty(keys.Apply(new Dictionary<string, KeyChord?>

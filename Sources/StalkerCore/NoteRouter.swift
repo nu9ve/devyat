@@ -69,7 +69,7 @@ public struct NoteVocabulary: Equatable, Sendable {
         "nuun": (["nuun", "nuunn"], ["non", "nun", "noon", "nunn", "nu un"]),
         "fractos": (["fractos", "fractus"], ["fracto", "fractal", "fractals", "fractales"]),
         "curado": ([], ["curado", "curada"]),
-        "stalker": (["stalker", "estalker"], ["stocker", "stalke", "stoker"]),
+        "stalker": (["stalker", "estalker", "devyat", "deviat", "debiat"], ["stocker", "stalke", "stoker"]),
         "soundbender": (["soundbender", "sound bender"], ["son bender", "sombender", "sound vendor"]),
         "neuf": (["neuf"], ["nef", "nuf"]),
         "clipper": (["clipper", "cliper", "klipper", "kliper"], []),
@@ -367,7 +367,7 @@ public enum NoteDigest {
     public static func markdown(_ groups: [Group], since: Date?, total: Int, timeZone: TimeZone = .current) -> String {
         let when = DateFormatter()
         when.locale = Locale(identifier: "es"); when.timeZone = timeZone; when.dateFormat = "d MMM HH:mm"
-        var lines = ["# Notas de Stalker" + (since.map { " desde \(when.string(from: $0))" } ?? "") + " · \(total) " + (total == 1 ? "nota" : "notas"), ""]
+        var lines = ["# Notas de devyat" + (since.map { " desde \(when.string(from: $0))" } ?? "") + " · \(total) " + (total == 1 ? "nota" : "notas"), ""]
         for group in groups {
             lines.append("## \(group.tag ?? "Sin etiqueta") (\(group.notes.count))")
             lines.append("")

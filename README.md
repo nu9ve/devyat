@@ -23,7 +23,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 > **Early development · 0.5.0.** Short recordings work on Apple Silicon. Recordings of an hour or more have not been checked yet, so do not make it the only copy of something you cannot repeat. [What is tested and what is not](docs/estado.md).
 
-- The app is still called **Stalker** on your computer: in the menu bar, in Settings and in its folders. *Devyat* is Russian for nine.
+- The app used to be called **Stalker**, and its folders still are. *Devyat* is Russian for nine.
 - The app and its documentation are in Spanish.
 - There is no download yet: you build it.
 - There is a Windows 11 version too, with [a few differences](docs/windows-parity.md).

@@ -225,7 +225,7 @@ impl SignalPublisher {
                 }
                 return Err(Error::new(
                     code::SESSION_BUSY,
-                    "Otro Stalker abierto publica la señal de grabación; éste no la publica.",
+                    "Otro devyat abierto publica la señal de grabación; éste no la publica.",
                 ));
             }
             self.blocked = false;

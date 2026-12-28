@@ -551,7 +551,7 @@ fn what_an_assistant_wrote_can_be_undone_once() {
     rig.ask("agent_change_undo", json!({"id": change["id"]}));
     assert!(listed(&rig).is_empty());
     let after = changes(&rig);
-    assert_eq!(after[0]["client"], "Tú, desde Stalker");
+    assert_eq!(after[0]["client"], "Tú, desde devyat");
     assert_eq!(
         (&after[1]["undone"], &after[1]["can_undo"]),
         (&json!(true), &json!(false))

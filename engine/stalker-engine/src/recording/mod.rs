@@ -128,7 +128,7 @@ impl State {
     /// Why a recording cannot start now, or what it starts with.
     fn check_start(&self) -> Answer<RecordingPreset> {
         if self.is_closing {
-            return Err(Failure::new(code::CLOSING, "Stalker se está cerrando."));
+            return Err(Failure::new(code::CLOSING, "devyat se está cerrando."));
         }
         if !self.is_available {
             return Err(Failure::new(

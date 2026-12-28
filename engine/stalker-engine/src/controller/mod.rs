@@ -228,7 +228,7 @@ impl Drop for Controller {
 
 /// Uses the MIDI of Windows from now on. `is_hidden` as in [`start`].
 pub fn start_with_windows(engine: &Arc<Engine>, is_hidden: bool) {
-    let open = Box::new(|sink: Sink| stalker_suite::midi::system("Stalker", sink));
+    let open = Box::new(|sink: Sink| stalker_suite::midi::system("devyat", sink));
     start(engine, open, Pace::default(), is_hidden);
 }
 

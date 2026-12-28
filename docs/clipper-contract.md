@@ -1,5 +1,7 @@
 # Contrato Stalker → Clipper
 
+En este contrato, **Stalker** es la app que hoy se llama devyat: el nombre del contrato y sus campos no cambian.
+
 | | |
 | --- | --- |
 | Contrato | `stalker-clipper/1` (revisión 1.8, compatible) |

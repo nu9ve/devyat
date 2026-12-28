@@ -1,6 +1,6 @@
 # Estado de devyat
 
-**devyat** es el nombre público de la app; en tu computadora todavía dice Stalker, y así la llama este documento.
+Hasta el 28 de diciembre de 2026 la app se llamaba Stalker, y sus carpetas lo conservan: tus permisos, tus ajustes y tus grabaciones siguen donde estaban.
 
 Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía como única copia de una grabación que no puedas repetir.**
 

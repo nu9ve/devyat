@@ -51,7 +51,7 @@ public static partial class ProtocolRegistration
                 if (current == command || (current is { Length: > 0 } && !OpensStalker(current))) return;
             }
             using var key = Registry.CurrentUser.CreateSubKey(Key);
-            key.SetValue("", "URL:Stalker");
+            key.SetValue("", "URL:devyat");
             key.SetValue("URL Protocol", "");
             using (var icon = key.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{executable}\",0");
             using var open = key.CreateSubKey(@"shell\open\command");

@@ -61,7 +61,7 @@ pub fn methods() -> &'static [&'static str] {
 pub fn unknown(method: &str) -> Failure {
     Failure::new(
         code::UNKNOWN_METHOD,
-        format!("El motor de Stalker no conoce {method}."),
+        format!("El motor de devyat no conoce {method}."),
     )
 }
 

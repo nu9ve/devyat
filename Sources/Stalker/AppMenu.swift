@@ -11,8 +11,8 @@ enum AppMenu {
     static func install(about: Selector, settings: Selector, scene: Selector, target: AnyObject) {
         let main = NSMenu()
 
-        let app = NSMenu(title: "Stalker")
-        app.addItem(item("Acerca de Stalker", about, target: target))
+        let app = NSMenu(title: "devyat")
+        app.addItem(item("Acerca de devyat", about, target: target))
         app.addItem(.separator())
         app.addItem(item("Configuración…", settings, ",", target: target))
         app.addItem(.separator())
@@ -21,12 +21,12 @@ enum AppMenu {
         NSApp.servicesMenu = services.submenu
         app.addItem(services)
         app.addItem(.separator())
-        app.addItem(item("Ocultar Stalker", #selector(NSApplication.hide(_:)), "h"))
+        app.addItem(item("Ocultar devyat", #selector(NSApplication.hide(_:)), "h"))
         app.addItem(item("Ocultar otras", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]))
         app.addItem(item("Mostrar todo", #selector(NSApplication.unhideAllApplications(_:))))
         app.addItem(.separator())
         // terminate(_:) goes through applicationShouldTerminate, which saves a recording first.
-        app.addItem(item("Salir de Stalker", #selector(NSApplication.terminate(_:)), "q"))
+        app.addItem(item("Salir de devyat", #selector(NSApplication.terminate(_:)), "q"))
         main.addItem(submenu(app))
 
         let edit = NSMenu(title: "Edición")
@@ -73,14 +73,14 @@ enum AppMenu {
 @MainActor
 final class AboutWindowController {
     static let identity = AppIdentity(
-        name: "Stalker",
+        name: "devyat",
         tagline: "Grabador local de pantalla, audio y eventos para editar en Clipper."
     )
     private var window: ShellWindow?
 
     func show() {
         if window == nil {
-            let title = "Acerca de Stalker"
+            let title = "Acerca de devyat"
             let window = ShellWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 420),
                                      styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
             window.title = title

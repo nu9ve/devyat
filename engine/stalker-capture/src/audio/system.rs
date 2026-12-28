@@ -201,7 +201,7 @@ impl Session<'_> {
         self.uses_output = true;
         self.refresh()?;
         self.sink.event(AudioEvent::Notice(
-            "Este Windows no permite dejar fuera los sonidos de Stalker: se graban con el resto."
+            "Este Windows no permite dejar fuera los sonidos de devyat: se graban con el resto."
                 .into(),
         ));
         Ok(())

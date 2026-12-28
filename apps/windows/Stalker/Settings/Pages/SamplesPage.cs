@@ -53,7 +53,7 @@ public sealed class SamplesPage : PageBase
             if (library.Folder is null || !Explorer.OpenInside(State.Library.OutputDirectory, library.Folder)) State.ShowError("La carpeta de los samples no está: revisa que el disco de la biblioteca esté conectado.");
         });
         card = new SectionCard("Mis samples",
-            "Stalker copia cada sample a la carpeta Samples de su biblioteca y nunca depende del original. Hasta 30 s se copia entero; de un archivo más largo eliges un corte. Aquí suenan como mucho a su volumen original: una ganancia positiva no se oye en esta prueba.",
+            "devyat copia cada sample a la carpeta Samples de su biblioteca y nunca depende del original. Hasta 30 s se copia entero; de un archivo más largo eliges un corte. Aquí suenan como mucho a su volumen original: una ganancia positiva no se oye en esta prueba.",
             open, add).Add(told).Add(none).Add(rows);
         pause = services.Dispatcher.CreateTimer();
         pause.Interval = SavePause;
@@ -206,7 +206,7 @@ public sealed class SamplesPage : PageBase
         var length = new SliderRow("Duración", Sample.MinimumSeconds, Math.Min(Sample.MaximumSeconds, total), 0.1, Time, value => { duration = value; Tell(); });
         length.Set(duration);
         Tell();
-        var words = UI.Text($"«{name}» dura {Time(total)}. Stalker guarda sólo un corte de hasta {Sample.MaximumSeconds:0} s.");
+        var words = UI.Text($"«{name}» dura {Time(total)}. devyat guarda sólo un corte de hasta {Sample.MaximumSeconds:0} s.");
         var content = UI.Column(12, words, from.Root, length.Root, summary);
         content.Width = 440;
         var dialog = new NuDialog(root) { Title = "Elegir un corte", Content = content, PrimaryButtonText = "Añadir" };
@@ -293,7 +293,7 @@ public sealed class SamplesPage : PageBase
         readonly Grid lead = new() { Width = 14 };
         readonly TextField name;
         readonly TextBlock detail = Notes.Muted("");
-        readonly TextBlock missing = UI.Colored("No se encuentra su archivo: lo movieron o lo borraron fuera de Stalker.", "danger", 12);
+        readonly TextBlock missing = UI.Colored("No se encuentra su archivo: lo movieron o lo borraron fuera de devyat.", "danger", 12);
         readonly NuButton play;
         readonly NuButton reveal;
         readonly NuButton remove;

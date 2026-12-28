@@ -86,7 +86,7 @@ public sealed unsafe class TrayIcon : IDisposable
     /// <summary>The Mac writes the time beside its icon; Windows has no room there, so it goes first in the tooltip.</summary>
     static string Words(string title, string tooltip)
     {
-        var words = title.Length == 0 ? tooltip : $"Stalker · {title}\n{tooltip}";
+        var words = title.Length == 0 ? tooltip : $"devyat · {title}\n{tooltip}";
         if (words.Length <= Win32.TipLimit) return words;
         var end = Win32.TipLimit - 1;
         return words[..(char.IsHighSurrogate(words[end - 1]) ? end - 1 : end)] + "…";

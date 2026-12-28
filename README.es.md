@@ -23,7 +23,7 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 
 > **En desarrollo temprano · 0.5.0.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
 
-- En tu computadora la app todavía se llama **Stalker**: en la barra de menús, en Configuración y en sus carpetas. *Devyat* es nueve en ruso.
+- La app se llamaba **Stalker**, y sus carpetas todavía se llaman así. *Devyat* es nueve en ruso.
 - Todavía no hay descarga: se compila.
 - También hay una versión para Windows 11, con [algunas diferencias](docs/windows-parity.md).
 

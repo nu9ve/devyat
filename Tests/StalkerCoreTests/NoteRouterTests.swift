@@ -17,6 +17,7 @@ private func tags(_ text: String) -> [String] { NoteRouter.route(text, vocabular
     @Test func theStartOfANoteGivesItsTags() {
         #expect(tags("En curado, una función o playlist de orden y caos.") == ["app:curado", "tema:orden-y-caos"])
         #expect(tags("Para Stalker, hay que revisar la ola.") == ["tipo:tarea", "app:stalker"])
+        #expect(tags("Para devyat, hay que revisar la ola.") == ["tipo:tarea", "app:stalker"], "its public name")
         #expect(tags("Tarea: mandar el build a Fractos") == ["tipo:tarea", "app:fractos"])
         #expect(tags("Fractos… que las notas se vuelvan tareas") == ["app:fractos"])
         #expect(tags("Hay que hacer en nüün la bandeja") == ["tipo:tarea", "app:nuun"])

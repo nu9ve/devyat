@@ -40,11 +40,11 @@ public sealed record StalkerShortcut(string Action, string Title, KeyChord Chord
 public static class StalkerShortcuts
 {
     public static StalkerShortcut Record { get; } = new(StalkerActions.ToggleRecording, "Grabar o detener",
-        new KeyChord(Modifiers.Ctrl | Modifiers.Shift, "9"), true, "puedes grabar desde el ícono de Stalker");
+        new KeyChord(Modifiers.Ctrl | Modifiers.Shift, "9"), true, "puedes grabar desde el ícono de devyat");
     public static StalkerShortcut Note { get; } = new(StalkerActions.CaptureNote, "Nota de voz",
-        new KeyChord(Modifiers.Ctrl | Modifiers.Shift, "8"), true, "toma notas desde el ícono de Stalker");
+        new KeyChord(Modifiers.Ctrl | Modifiers.Shift, "8"), true, "toma notas desde el ícono de devyat");
     public static StalkerShortcut Scene { get; } = new(StalkerActions.SceneWindow, "Ventana de escena",
-        new KeyChord(Modifiers.Ctrl | Modifiers.Shift, "0"), false, "ábrela desde el ícono de Stalker");
+        new KeyChord(Modifiers.Ctrl | Modifiers.Shift, "0"), false, "ábrela desde el ícono de devyat");
 
     public static IReadOnlyList<StalkerShortcut> All { get; } = [Record, Note, Scene];
 

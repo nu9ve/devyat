@@ -257,7 +257,7 @@ unsafe extern "system" fn window_event(
     match message {
         // Without a reason Windows ends the process a few seconds later; with it, it shows it and asks the person.
         WM_QUERYENDSESSION => {
-            let reason = wide("Stalker está guardando la grabación.");
+            let reason = wide("devyat está guardando la grabación.");
             // SAFETY: the window is the one that got the message, and the text is copied.
             unsafe { ShutdownBlockReasonCreate(window, reason.as_ptr()) };
             1

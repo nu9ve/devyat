@@ -27,7 +27,7 @@ public sealed class ControlsPage : PageBase
     readonly ValueRow agentState = new("Estado");
     // Controlador
     readonly SwitchRow uses;
-    readonly TextBlock suitePage = Notes.Muted("La página de la suite del controlador ya puede grabar y tomar notas con Stalker. Enciende esto para tener además la página de Stalker en el controlador.");
+    readonly TextBlock suitePage = Notes.Muted("La página de la suite del controlador ya puede grabar y tomar notas con devyat. Enciende esto para tener además la página de devyat en el controlador.");
     readonly ValueRow who = new("Quién lo maneja");
     readonly ValueRow connected = new("Conectado");
     readonly ChoiceRow<string> port;
@@ -67,7 +67,7 @@ public sealed class ControlsPage : PageBase
         portsReader = new(ReadPortsAsync, CatalogPause);
 
         var agent = new SectionCard("Agente de la suite",
-            "Stalker funciona sin él. Con el agente, el controlador sirve a varias apps de la suite y Stalker puede poner las luces. Nunca se instala solo.")
+            "devyat funciona sin él. Con el agente, el controlador sirve a varias apps de la suite y devyat puede poner las luces. Nunca se instala solo.")
             .Add(agentState);
         if (offer is not null) agent.Add(new AgentOfferInline(offer));
 
@@ -77,7 +77,7 @@ public sealed class ControlsPage : PageBase
         factory = UI.Button("Volver a fábrica…", RestoreFactory);
         tools = UI.Row(8, test, factory);
         var device = new SectionCard("Controlador MIDI",
-            "Apagado, Stalker no abre ningún puerto MIDI. Encendido, sólo escucha lo que mandas. Con el agente de la suite, el aparato sirve a varias apps: la página sigue a la app que está al frente y, mientras Stalker graba, «Record» y «Click» siguen siendo suyos. Las luces las pinta el agente. Windows da el aparato a un solo programa a la vez: para «Aprender», el agente se lo presta a Stalker un momento, y vuelve solo.")
+            "Apagado, devyat no abre ningún puerto MIDI. Encendido, sólo escucha lo que mandas. Con el agente de la suite, el aparato sirve a varias apps: la página sigue a la app que está al frente y, mientras devyat graba, «Record» y «Click» siguen siendo suyos. Las luces las pinta el agente. Windows da el aparato a un solo programa a la vez: para «Aprender», el agente se lo presta a devyat un momento, y vuelve solo.")
             .Add(uses).Add(suitePage).Add(who, connected, port, profile, lastMessage).Add(tools).Add(problem);
 
         mapCard = new SectionCard(MapTitle, "Lo que muestra el controlador ahora. El borde punteado es un control que parpadea o late. Los controles se asignan abajo, con «Aprender».").Add(map);
@@ -135,8 +135,8 @@ public sealed class ControlsPage : PageBase
             ControllerMode.Waiting => "Esperando al agente de la suite…",
             // Without a device there is no page to have.
             ControllerMode.Agent when now.Port is null => "El agente de la suite",
-            ControllerMode.Agent => now.HasPage ? "El agente de la suite · Stalker tiene la página" : "El agente de la suite · otra app tiene la página",
-            _ => "Stalker, directo (sin agente)",
+            ControllerMode.Agent => now.HasPage ? "El agente de la suite · devyat tiene la página" : "El agente de la suite · otra app tiene la página",
+            _ => "devyat, directo (sin agente)",
         });
         // The agent decides which one it uses.
         connected.IsVisible = now.Enabled && isAgent;
@@ -182,10 +182,10 @@ public sealed class ControlsPage : PageBase
     {
         AgentPresence.Running => versions.Installed is { } running ? $"Corriendo · {running}" : "Corriendo",
         AgentPresence.Installed => versions.Installed is { } there ? $"Instalado ({there}), pero no corre" : "Instalado, pero no corre",
-        AgentPresence.Outdated => versions is { Installed: { } old, Carried: { } carried } ? $"{old} · Stalker trae {carried}" : "Stalker trae una versión más nueva",
+        AgentPresence.Outdated => versions is { Installed: { } old, Carried: { } carried } ? $"{old} · devyat trae {carried}" : "devyat trae una versión más nueva",
         AgentPresence.Absent => "No está instalado",
         _ when State.Controller.Mode == ControllerMode.Agent => "Corriendo",
-        _ when offer is null => "Esta versión de Stalker no lo trae",
+        _ when offer is null => "Esta versión de devyat no lo trae",
         _ => offer!.Phase == AgentOfferPhase.Unknown ? "Buscándolo…" : "No está instalado",
     });
 

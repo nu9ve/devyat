@@ -1,6 +1,6 @@
 # Trabajar en devyat
 
-Grabador de la suite nu9ve para macOS y Windows. **devyat** es su nombre público; en el código, los contratos, el identificador y las carpetas se llama Stalker (`stalker`), y eso no se cambia sin que el usuario lo pida. Empieza por el [README](README.es.md) y el [estado](docs/estado.md); cómo se compila y se prueba, en [desarrollo](docs/desarrollo.md).
+Grabador de la suite nu9ve para macOS y Windows. **devyat**, en minúsculas, es su nombre y lo que dice todo lo que lee una persona; en el código, los contratos, el identificador y las carpetas se llama Stalker (`stalker`), y eso no se cambia sin que el usuario lo pida. Empieza por el [README](README.es.md) y el [estado](docs/estado.md); cómo se compila y se prueba, en [desarrollo](docs/desarrollo.md).
 
 - **Este repo se prepara para ser público.** Aquí va lo que sirve a cualquiera: código, contratos, manual y el estado de hoy. Lo fechado y lo personal (corridas físicas, builds instaladas, máquinas, discos, planes y encargos) va en la [bitácora](https://github.com/nu9ve/bitacora/tree/main/apps/stalker), que es privada. Quien no tenga acceso no la necesita para contribuir.
 - **Al cambiar lo que hace la app,** pon al día el [manual](docs/manual.md) y el [estado](docs/estado.md) en el mismo commit, y los dos README si cambia lo que cuentan.

@@ -40,7 +40,7 @@ struct ControllerSettings: View {
                 switch agent.state {
                 case "running": Text("Corriendo · \(agent.installedVersion)")
                 case "installed": Text("Instalado (\(agent.installedVersion)) pero no corre")
-                case "outdated": Text("\(agent.installedVersion) · Stalker trae \(agent.bundledVersion)")
+                case "outdated": Text("\(agent.installedVersion) · devyat trae \(agent.bundledVersion)")
                 case "absent": Text("No está instalado")
                 default: Text(agent.problem.isEmpty ? "Esta build no trae el agente" : agent.problem).foregroundStyle(.secondary)
                 }
@@ -51,7 +51,7 @@ struct ControllerSettings: View {
             }
             if agent.offersUpdate {
                 HStack {
-                    Text("Stalker trae una versión más nueva del agente.").font(.callout).foregroundStyle(.secondary)
+                    Text("devyat trae una versión más nueva del agente.").font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button("Actualizar") { model.updateAgent() }.disabled(model.agentBusy)
                 }
@@ -77,15 +77,15 @@ struct ControllerSettings: View {
             Toggle("Usar un controlador MIDI", isOn: Binding(get: { controller.enabled }, set: { controller.setEnabled($0) }))
             // Surface §12.3: the suite page reaches Stalker with this off too; on, Stalker also has its own page.
             if !controller.enabled, controller.suiteLinked {
-                Text("La página de la suite del controlador ya puede grabar y tomar notas con Stalker. Enciende esto para tener además la página de Stalker en el controlador.")
+                Text("La página de la suite del controlador ya puede grabar y tomar notas con devyat. Enciende esto para tener además la página de devyat en el controlador.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             if controller.enabled {
                 LabeledContent("Quién lo maneja") {
                     switch controller.surfaceMode {
-                    case .agent?: Text(controller.pages.isEmpty ? "El agente de la suite · otra app tiene la página" : "El agente de la suite · Stalker tiene la página")
+                    case .agent?: Text(controller.pages.isEmpty ? "El agente de la suite · otra app tiene la página" : "El agente de la suite · devyat tiene la página")
                     case .waiting?: Text("Esperando al agente de la suite…")
-                    default: Text("Stalker, directo (sin agente)")
+                    default: Text("devyat, directo (sin agente)")
                     }
                 }
                 if let port = controller.portName {
@@ -117,7 +117,7 @@ struct ControllerSettings: View {
                 Nu9veBanner(.danger, message: problem)
             }
         } header: {
-            SectionHeader("Controlador MIDI", info: "Apagado, Stalker no abre CoreMIDI. Encendido, sólo escucha: no hay sondeo y los mensajes llegan por eventos. Con el agente de la suite, el aparato sirve a varias apps: la página sigue a la app que está al frente y, mientras Stalker graba, «Record» y «Click» siguen siendo suyos. «Aprender» sólo lee el aparato; las luces las pinta el agente.")
+            SectionHeader("Controlador MIDI", info: "Apagado, devyat no abre CoreMIDI. Encendido, sólo escucha: no hay sondeo y los mensajes llegan por eventos. Con el agente de la suite, el aparato sirve a varias apps: la página sigue a la app que está al frente y, mientras devyat graba, «Record» y «Click» siguen siendo suyos. «Aprender» sólo lee el aparato; las luces las pinta el agente.")
         }
     }
 

@@ -200,7 +200,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
         try project?.validate()
         guard Self.hasScreenPermission else {
             _ = Self.requestScreenPermission()
-            throw RecorderError.capture("Autoriza Stalker en Privacidad → Grabación de pantalla. Si macOS lo solicita, cierra y vuelve a abrir la app.")
+            throw RecorderError.capture("Autoriza devyat en Privacidad → Grabación de pantalla. Si macOS lo solicita, cierra y vuelve a abrir la app.")
         }
         if preset.microphoneEnabled {
             let authorized: Bool

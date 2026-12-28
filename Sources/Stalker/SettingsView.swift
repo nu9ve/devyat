@@ -265,7 +265,7 @@ struct SettingsView: View {
             } label: {
                 HStack(spacing: 6) {
                     Text("En la pantalla que grabas")
-                    Nu9veInfoButton(verbatim: "Nada de esto sale en el video: Stalker deja fuera sus propias ventanas al grabar, y los clics sobre ellas no van a events.ndjson. El recuadro es donde Clipper pondrá la cámara en multicam, con sus mismas medidas: arrástralo o mándalo a una esquina con la cuadrícula, y elige su proporción y tamaño de un clic mientras grabas. Con otro layout (la cámara a un lado, al centro, sólo pantalla…) se ve una tarjeta con el dibujo de cómo quedará. Cada cambio, ya asentado, queda en scene.ndjson (pip_layout) para que Clipper empiece así, y la próxima grabación empieza igual. Con «Ventana» sólo se muestra el tiempo.")
+                    Nu9veInfoButton(verbatim: "Nada de esto sale en el video: devyat deja fuera sus propias ventanas al grabar, y los clics sobre ellas no van a events.ndjson. El recuadro es donde Clipper pondrá la cámara en multicam, con sus mismas medidas: arrástralo o mándalo a una esquina con la cuadrícula, y elige su proporción y tamaño de un clic mientras grabas. Con otro layout (la cámara a un lado, al centro, sólo pantalla…) se ve una tarjeta con el dibujo de cómo quedará. Cada cambio, ya asentado, queda en scene.ndjson (pip_layout) para que Clipper empiece así, y la próxima grabación empieza igual. Con «Ventana» sólo se muestra el tiempo.")
                 }
             }
             if recordingOverlay == RecordingOverlayMode.guide.rawValue {
@@ -615,7 +615,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            SectionHeader("Archivo con nüün", info: "Opcional. Consulta qué sesiones tienen copia de archivo verificada. Para liberar espacio, nüün revisa las dependencias y el reenlace de Clipper antes de retirar los originales; Stalker nunca los borra.")
+            SectionHeader("Archivo con nüün", info: "Opcional. Consulta qué sesiones tienen copia de archivo verificada. Para liberar espacio, nüün revisa las dependencias y el reenlace de Clipper antes de retirar los originales; devyat nunca los borra.")
         }
     }
 
@@ -623,7 +623,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var startup: some View {
         Section {
-            Toggle("Abrir Stalker al iniciar sesión", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
+            Toggle("Abrir devyat al iniciar sesión", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
             if model.loginStatus == .requiresApproval {
                 Button("Autorizar en Ajustes del Sistema…") { model.openLoginSettings() }
             }

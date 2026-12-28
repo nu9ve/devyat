@@ -26,7 +26,7 @@ pub(super) fn not_opened(port: &str, problem: &str) -> String {
 
 pub(super) fn other_mode(profile: &str) -> String {
     format!(
-        "{profile} no está en el modo que Stalker conoce (el Launchpad, en Programmer). Sus controles esperan."
+        "{profile} no está en el modo que devyat conoce (el Launchpad, en Programmer). Sus controles esperan."
     )
 }
 

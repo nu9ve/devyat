@@ -99,7 +99,7 @@ impl Nuun for NuunEngine {
         checks.check(&info).map_err(|reason| {
             Problem::Unknown(Error::new(
                 code::INCOMPATIBLE,
-                format!("Ese motor no es de una nüün que Stalker entienda ({reason})."),
+                format!("Ese motor no es de una nüün que devyat entienda ({reason})."),
             ))
         })?;
         talk.info = info;
@@ -191,7 +191,7 @@ impl Conversation for Talk {
                     });
                 }
                 Ok(Line::TooLong) => {
-                    return Err(self.broke("nüün respondió más de lo que Stalker lee."));
+                    return Err(self.broke("nüün respondió más de lo que devyat lee."));
                 }
                 Err(RecvTimeoutError::Timeout) => {
                     return Err(self.broke("nüün no respondió a tiempo."));

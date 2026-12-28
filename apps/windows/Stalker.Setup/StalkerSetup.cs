@@ -44,21 +44,21 @@ static class StalkerSetup
         new(Asset(style, "calma.m4a"), Asset(style, "lleno.m4a"), Asset(style, "efectos.m4a"), beat * 4, beat * 64, beat, 3.2, effects);
 
     static readonly (string Label, string Text) credits =
-        ("Atribuciones", "Windows App SDK, .NET y Win2D (MIT, Microsoft) · las bibliotecas de Rust del motor, con sus licencias. Dibujos y música: Stalker.");
+        ("Atribuciones", "Windows App SDK, .NET y Win2D (MIT, Microsoft) · las bibliotecas de Rust del motor, con sus licencias. Dibujos y música: devyat.");
 
     /// <param name="isDemo">Sin paquete: no instala nada, y lo dice.</param>
     public static StageSpec Spec(bool isDemo) => new()
     {
-        Voice = new("Stalker", TrustScript: @"vendor\nu9ve-core\scripts\windows\trust-dev-cert.ps1", DataFolder: @"Videos\Stalker"),
+        Voice = new("devyat", TrustScript: @"vendor\nu9ve-core\scripts\windows\trust-dev-cert.ps1", DataFolder: @"Videos\Stalker"),
         Identity = Identity,
         Before = Blocker.Wait,
         Styles =
         [
             new()
             {
-                Id = Modern, Label = "Moderno", AppName = "Stalker", Icon = Icon(Modern), Picture = Asset("original", "icono.png"),
+                Id = Modern, Label = "Moderno", AppName = "devyat", Icon = Icon(Modern), Picture = Asset("original", "icono.png"),
                 Scene = () => new CaseScene("original", printed: false), Track = Track("original", 60 / 108.0),
-                Install = "Abrir la caja", Open = "Abrir Stalker",
+                Install = "Abrir la caja", Open = "Abrir devyat",
                 Look = new()
                 {
                     Ink = 0xF1EFEA, Paper = 0x202224, Accent = 0xFF4A4A, Line = 0x6B7074, Selected = 0x43201F, Go = (0xFF7A72, 0xE23030, 0x1C0303), Radius = 3,
@@ -69,7 +69,7 @@ static class StalkerSetup
             {
                 Id = Poster, Label = "Cartel", AppName = "devyat", Icon = Icon(Poster), Picture = Asset("devyat", "icono.png"),
                 Scene = () => new CaseScene("devyat", printed: true), Track = Track("devyat", 60 / 100.0),
-                Install = "Abrir la caja", Open = "Abrir Stalker",
+                Install = "Abrir la caja", Open = "Abrir devyat",
                 Look = new()
                 {
                     Ink = 0x1C1710, Paper = 0xE6D9B8, Accent = 0xA81C14, Line = 0x85784F, Selected = 0xD3C290, Go = (0xB4241A, 0xA01A12, 0xFFFFFF), Radius = 0,
@@ -88,13 +88,13 @@ static class StalkerSetup
         What = "Graba pantalla, cámara y voz para editar después.",
         Facts = [("Dónde", "Sólo para tu usuario, sin administrador"), ("Tus datos", "Tus sesiones quedan en Videos\\Stalker")],
         Details = isDemo
-            ? [("Demostración", "Esta ventana sólo enseña cómo se instala Stalker: no escribe nada en tu equipo."), credits]
+            ? [("Demostración", "Esta ventana sólo enseña cómo se instala devyat: no escribe nada en tu equipo."), credits]
             :
             [
                 ("Qué cambia", "Se instala como paquete de Windows, sólo para tu usuario. Se quita desde Configuración, Aplicaciones; tus sesiones y tus ajustes se quedan."),
-                ("Permisos", "Windows te avisa cuando Stalker usa el micrófono o la cámara, y los apagas en Configuración, Privacidad. Iniciar con Windows queda apagado hasta que tú lo enciendas."),
+                ("Permisos", "Windows te avisa cuando devyat usa el micrófono o la cámara, y los apagas en Configuración, Privacidad. Iniciar con Windows queda apagado hasta que tú lo enciendas."),
                 ("Internet", "Instalar no usa internet y no se instala nada más."),
-                ("Si Stalker está abierto", "Te lo digo antes de cerrarlo. Mientras graba, espero: nunca corto una grabación."),
+                ("Si devyat está abierto", "Te lo digo antes de cerrarlo. Mientras graba, espero: nunca corto una grabación."),
                 credits,
             ],
         Doing = "Los broches saltan al terminar.",

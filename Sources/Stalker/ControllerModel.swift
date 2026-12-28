@@ -109,7 +109,7 @@ final class ControllerModel: ObservableObject {
             log.info("página de la suite: conectado sólo para sus acciones")
             startSurface()
         } else if !wanted, let surface {
-            log.info("página de la suite: sin acciones para Stalker; desconectado")
+            log.info("página de la suite: sin acciones para devyat; desconectado")
             surface.stop()
             self.surface = nil; surfaceMode = nil; pages = []
         }
@@ -243,7 +243,7 @@ final class ControllerModel: ObservableObject {
 
     private func open() {
         guard connection == nil, opensMIDI, !leaving else { return }
-        let connection = MIDIConnection(name: "Stalker")
+        let connection = MIDIConnection(name: "devyat")
         connection.choose = { [weak self] names in self?.choose(names) }
         connection.onChange = { [weak self] port in self?.connected(port) }
         connection.onMessage = { [weak self] message, ms in self?.received(message, atMS: ms) }
@@ -407,7 +407,7 @@ final class ControllerModel: ObservableObject {
     func recordRaw(_ on: Bool) {
         recordingRaw = on && file.enabled && !leaving
         if recordingRaw, opensMIDI, agentMode, rawInput == nil, learnInput == nil, let port = portName {
-            let input = MIDIConnection(name: "Stalker · sesión")
+            let input = MIDIConnection(name: "devyat · sesión")
             input.choose = { names in names.first { $0 == port } }
             input.onMessage = { [weak self] message, ms in
                 guard let self, self.recordingRaw, let port = self.portName else { return }
@@ -526,7 +526,7 @@ final class ControllerModel: ObservableObject {
     func learn(_ action: String, argument: String? = nil) {
         guard canLearn else { return }
         if surfaceMode == .agent, opensMIDI, learnInput == nil, let port = portName {
-            let input = MIDIConnection(name: "Stalker · aprender")
+            let input = MIDIConnection(name: "devyat · aprender")
             input.choose = { names in names.first { $0 == port } }
             input.onMessage = { [weak self] message, ms in self?.received(message, atMS: ms) }
             input.open()   // never sends: the agent paints

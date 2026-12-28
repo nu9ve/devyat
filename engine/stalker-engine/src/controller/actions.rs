@@ -82,7 +82,7 @@ fn notes_state(notes: &Value) -> NotesState {
 pub(super) fn unknown(action: &str) -> Failure {
     Failure::new(
         code::NOT_FOUND,
-        format!("Stalker no tiene la acción «{action}»."),
+        format!("devyat no tiene la acción «{action}»."),
     )
 }
 

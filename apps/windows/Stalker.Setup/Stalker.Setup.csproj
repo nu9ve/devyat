@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- El Setup con identidad de Stalker (windows-app-v1 §9). La ventana, el sonido y las páginas son de la suite (Nu9ve.Stage);
        aquí van el dibujo, los textos, la música, y cerrar Stalker con calma antes de actualizarlo.
-       scripts\windows\package-msix.ps1 le mete el paquete y entonces sale un solo StalkerSetup.exe (SetupPayload.targets).
+       scripts\windows\package-msix.ps1 le mete el paquete y entonces sale un solo devyatSetup.exe (SetupPayload.targets).
        Sin él instala el stalker-*.msix que tenga a un lado; sin ninguno es una demostración rotulada. -->
   <PropertyGroup>
     <StalkerIcons Condition="'$(StalkerIcons)' == ''">$(MSBuildThisFileDirectory)..\..\..\build\icons\stalker</StalkerIcons>
@@ -11,7 +11,7 @@
     <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
     <RootNamespace>Stalker.Setup</RootNamespace>
-    <AssemblyName>StalkerSetup</AssemblyName>
+    <AssemblyName>devyatSetup</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>$(StalkerIcons)\bender\app.ico</ApplicationIcon>
     <ApplicationIcon Condition="!Exists('$(StalkerIcons)\bender\app.ico')">Assets\original\app.ico</ApplicationIcon>

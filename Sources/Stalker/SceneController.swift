@@ -304,7 +304,7 @@ struct ScenePreviewView: NSViewRepresentable {
 /// shared as a window. The MTKView draws at 30 fps only while the window is on screen.
 @MainActor
 private final class SceneWindowController: NSObject, NSWindowDelegate {
-    static let title = "Escena · Stalker"
+    static let title = "Escena · devyat"
     private unowned let controller: SceneController
     private let window: ShellWindow
     private let view: MTKView

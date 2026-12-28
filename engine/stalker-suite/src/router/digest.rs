@@ -113,7 +113,7 @@ pub fn markdown(groups: &[Group], since: Option<WallTime>, total: usize, local: 
     });
     let noun = if total == 1 { "nota" } else { "notas" };
     let mut lines = vec![
-        format!("# Notas de Stalker{since} · {total} {noun}"),
+        format!("# Notas de devyat{since} · {total} {noun}"),
         String::new(),
     ];
     for group in groups {
@@ -282,14 +282,14 @@ mod tests {
         let text = markdown(&found, Some(NOW), 2, &utc);
         assert!(
             text.starts_with(
-                "# Notas de Stalker desde 15 ene 08:00 · 2 notas\n\n## tipo:tarea (2)\n"
+                "# Notas de devyat desde 15 ene 08:00 · 2 notas\n\n## tipo:tarea (2)\n"
             ),
             "{text}"
         );
         assert!(text.contains("- 15 ene 08:00 · 1:05 · Tarea en curado · app:curado\n"));
         assert!(text.contains(" · Tarea otra\n"));
         let empty = markdown(&[], None, 0, &utc);
-        assert_eq!(empty, "# Notas de Stalker · 0 notas\n\nNo hay notas.");
+        assert_eq!(empty, "# Notas de devyat · 0 notas\n\nNo hay notas.");
         let silent = markdown(&groups(&notes, None, None), None, 4, &utc);
         assert!(silent.contains("## Sin etiqueta (1)\n"));
         assert!(silent.contains(" · (sin transcripción)\n"));

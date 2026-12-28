@@ -49,7 +49,7 @@ impl RetitleClient<'_> {
         if project.version != SessionProject::CURRENT_VERSION {
             return Err(Error::new(
                 code::UNSUPPORTED_VERSION,
-                "Ese proyecto es de una versión más reciente de Stalker.",
+                "Ese proyecto es de una versión más reciente de devyat.",
             ));
         }
         // Before anything is written: without nüün there is no attempt to go on with.

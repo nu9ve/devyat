@@ -32,7 +32,7 @@ sealed class SuiteServices
         runner = AgentProcess.Runner(binary, environment);
         Offer = new AgentOffer("stalker", runner,
             // Not Cuenta: the agent Stalker carries has no account module.
-            new AgentOfferText("Stalker", "Configuración › Controles y Luces."),
+            new AgentOfferText("devyat", "Configuración › Controles y Luces."),
             AgentOfferMemory.InFile(Path.Combine(Storage.Root, "agent-offer.txt")));
     }
 

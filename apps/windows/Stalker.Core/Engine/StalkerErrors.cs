@@ -30,19 +30,19 @@ public static class StalkerErrors
     /// </summary>
     public static string Text(EngineException error) => error.Code switch
     {
-        EngineErrorCodes.EngineMissing => "Falta el motor de Stalker (stalker-engine.exe). Vuelve a instalar la app.",
-        EngineErrorCodes.StartupFailed => "El motor de Stalker se cerró al iniciar.",
-        EngineErrorCodes.StartupTimeout => "El motor de Stalker no respondió al iniciar.",
+        EngineErrorCodes.EngineMissing => "Falta el motor de devyat (stalker-engine.exe). Vuelve a instalar la app.",
+        EngineErrorCodes.StartupFailed => "El motor de devyat se cerró al iniciar.",
+        EngineErrorCodes.StartupTimeout => "El motor de devyat no respondió al iniciar.",
         EngineErrorCodes.IncompatibleEngine or EngineErrorCodes.ProtocolVersion or EngineErrorCodes.UnknownMethod =>
-            "El motor de Stalker es de otra versión. Cierra Stalker y vuelve a abrirlo; si sigue igual, instálalo de nuevo.",
-        EngineErrorCodes.NotPorted => "Esto todavía no está en Stalker para Windows.",
-        EngineErrorCodes.EngineBusy => "Stalker está ocupado. Intenta otra vez en un momento.",
-        EngineErrorCodes.Timeout or EngineErrorCodes.ResponseTimeout => "El motor de Stalker tardó demasiado en responder.",
-        EngineErrorCodes.ConnectionLost or EngineErrorCodes.EngineUnavailable => "Stalker perdió la conexión con su motor.",
-        EngineErrorCodes.PeerUser or EngineErrorCodes.UnsafeEndpoint => "Otro programa responde en lugar del motor de Stalker.",
+            "El motor de devyat es de otra versión. Cierra devyat y vuelve a abrirlo; si sigue igual, instálalo de nuevo.",
+        EngineErrorCodes.NotPorted => "Esto todavía no está en devyat para Windows.",
+        EngineErrorCodes.EngineBusy => "devyat está ocupado. Intenta otra vez en un momento.",
+        EngineErrorCodes.Timeout or EngineErrorCodes.ResponseTimeout => "El motor de devyat tardó demasiado en responder.",
+        EngineErrorCodes.ConnectionLost or EngineErrorCodes.EngineUnavailable => "devyat perdió la conexión con su motor.",
+        EngineErrorCodes.PeerUser or EngineErrorCodes.UnsafeEndpoint => "Otro programa responde en lugar del motor de devyat.",
         EngineErrorCodes.InvalidResponse or EngineErrorCodes.ResponseTooLarge or EngineErrorCodes.InvalidRequest
-            or EngineErrorCodes.RequestTooLarge => "Stalker y su motor no se entendieron.",
-        _ => error.FromEngine && !string.IsNullOrWhiteSpace(error.Message) ? error.Message : "Algo falló en Stalker.",
+            or EngineErrorCodes.RequestTooLarge => "devyat y su motor no se entendieron.",
+        _ => error.FromEngine && !string.IsNullOrWhiteSpace(error.Message) ? error.Message : "Algo falló en devyat.",
     };
 
     /// <summary>Whether the engine is not there, instead of having refused something.</summary>

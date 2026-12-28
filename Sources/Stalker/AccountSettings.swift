@@ -26,7 +26,7 @@ struct AccountSettings: View {
             } header: {
                 Text("Cuenta de la suite")
             } footer: {
-                Text("La cuenta la guarda el agente de la suite. Stalker nunca guarda una contraseña, un token ni una llave.")
+                Text("La cuenta la guarda el agente de la suite. devyat nunca guarda una contraseña, un token ni una llave.")
                     .font(.caption).foregroundStyle(palette.muted)
             }
             if store.phase == .signedIn { machines }

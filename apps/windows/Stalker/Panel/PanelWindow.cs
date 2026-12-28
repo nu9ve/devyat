@@ -49,7 +49,7 @@ sealed partial class PanelWindow : Window
         this.notes = notes;
         this.actions = actions;
         handle = WindowChrome.Handle(this);
-        Title = "Stalker";
+        Title = "devyat";
         var presenter = OverlappedPresenter.CreateForContextMenu();
         presenter.IsAlwaysOnTop = true;
         presenter.IsResizable = presenter.IsMaximizable = presenter.IsMinimizable = false;
@@ -58,7 +58,7 @@ sealed partial class PanelWindow : Window
         AppWindow.IsShownInSwitchers = false;
         CaptureExclusion.Apply(this);
 
-        AutomationProperties.SetName(root, "Panel de Stalker");
+        AutomationProperties.SetName(root, "Panel de devyat");
         root.Background = ThemeService.Current.Brush("backdrop");
         root.Children.Add(scroller);
         Content = root;
@@ -262,7 +262,7 @@ sealed partial class PanelWindow : Window
         await AskAsync(null, xaml => new NuDialog(xaml)
         {
             Title = "¿Borrar esta nota?",
-            Content = UI.Text("Sale de la lista de Stalker y de las demás apps de la suite, y su texto se quita del registro de notas. La carpeta con el audio va a la Papelera de reciclaje."),
+            Content = UI.Text("Sale de la lista de devyat y de las demás apps de la suite, y su texto se quita del registro de notas. La carpeta con el audio va a la Papelera de reciclaje."),
             PrimaryButtonText = "Borrar", DefaultButton = ContentDialogButton.Close,
         }) == ContentDialogResult.Primary;
 
@@ -274,7 +274,7 @@ sealed partial class PanelWindow : Window
 
     static NuDialog About(XamlRoot xaml) => new(xaml)
     {
-        Title = "Acerca de Stalker", CloseButtonText = NuText.Close, DefaultButton = ContentDialogButton.Close,
+        Title = "Acerca de devyat", CloseButtonText = NuText.Close, DefaultButton = ContentDialogButton.Close,
         Content = Identity(),
     };
 
@@ -291,7 +291,7 @@ sealed partial class PanelWindow : Window
         };
         var mark = UI.Row(6, diagonal, UI.Text("Девять · dévyat'", TextRole.Muted, 12));
         AutomationProperties.SetName(mark, "Identidad Dévyat', nueve en ruso");
-        var all = UI.Column(8, icon, UI.Text("Stalker", TextRole.Display, 22), mark, UI.Text("Grabador local de pantalla, audio y eventos para editar en Clipper."),
+        var all = UI.Column(8, icon, UI.Text("devyat", TextRole.Display, 22), mark, UI.Text("Grabador local de pantalla, audio y eventos para editar en Clipper."),
             UI.Text($"Versión {App.Version}", TextRole.Mono), UI.Text("Windows " + Environment.OSVersion.Version.ToString(3), TextRole.Mono));
         foreach (var one in all.Children.OfType<FrameworkElement>())
         {

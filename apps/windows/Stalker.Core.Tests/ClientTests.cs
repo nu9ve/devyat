@@ -183,7 +183,7 @@ public class ClientTests
         var error = await Assert.ThrowsAsync<EngineException>(() => new EngineClient().NoteStopAsync());
         Assert.Equal(EngineErrorCodes.EngineUnavailable, error.Code);
         Assert.True(StalkerErrors.IsDisconnection(error));
-        Assert.Equal("Stalker perdió la conexión con su motor.", StalkerErrors.Text(error));
+        Assert.Equal("devyat perdió la conexión con su motor.", StalkerErrors.Text(error));
     }
 
     [Fact]

@@ -367,7 +367,7 @@ struct AppearanceSettings: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(verbatim: StalkerTheme.identityName).font(palette.display(30)).foregroundStyle(palette.accentText)
                     .accessibilityLabel(Text(verbatim: "Dévyat', nueve en ruso"))
-                Text("«nueve» en ruso · la identidad de Stalker").font(.callout).foregroundStyle(palette.muted)
+                Text("«nueve» en ruso · de ahí el nombre devyat").font(.callout).foregroundStyle(palette.muted)
             }
             .overlay(alignment: .bottomLeading) { Diagonal().fill(palette.accent).frame(width: 120, height: 4).offset(y: 8).accessibilityHidden(true) }
             .padding(.bottom, 6)
@@ -451,7 +451,7 @@ struct AppearanceSettings: View {
                     ForEach(AppIconStyle.allCases, id: \.id) { style in Text(verbatim: style.title).tag(style) }
                 }
                 .pickerStyle(.segmented).fixedSize().labelsHidden()
-                Text("Bender es ScreenBender, el de la suite; Original es «devyat». Cambia el de Acerca de y el de las ventanas mientras Stalker corre; con la app cerrada, Finder muestra el Bender. La barra de menús sigue igual.")
+                Text("Bender es ScreenBender, el de la suite; Original es «devyat». Cambia el de Acerca de y el de las ventanas mientras devyat corre; con la app cerrada, Finder muestra el Bender. La barra de menús sigue igual.")
                     .font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
             }
             .onChange(of: choice.icon) { _, value in StalkerIcon.apply(value) }

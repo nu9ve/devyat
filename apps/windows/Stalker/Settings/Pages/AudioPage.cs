@@ -58,9 +58,9 @@ public sealed class AudioPage : PageBase
             SystemAudioApps = on ? [.. Without(preset, id), id] : Without(preset, id),
         }));
         exceptApp = new("App que no se graba", id => Preset.Edit(preset => preset with { SystemAudioApps = id.Length == 0 ? [] : [id] }),
-            help: "En Windows sólo se puede dejar fuera una app: el sistema no admite más por grabación. Al elegirla, los sonidos de Stalker sí entran.");
+            help: "En Windows sólo se puede dejar fuera una app: el sistema no admite más por grabación. Al elegirla, los sonidos de devyat sí entran.");
         var computerCard = new SectionCard("Audio de la computadora",
-            "Va dentro de screen.mp4 y además en sources/system.wav. Nunca incluye el micrófono ni, salvo con «Todo excepto una app», los sonidos de Stalker. Una app tiene que estar abierta para elegirla aquí; si después se cierra y se abre mientras grabas, se suma sola.")
+            "Va dentro de screen.mp4 y además en sources/system.wav. Nunca incluye el micrófono ni, salvo con «Todo excepto una app», los sonidos de devyat. Una app tiene que estar abierta para elegirla aquí; si después se cierra y se abre mientras grabas, se suma sola.")
             .Add(computer, scope, onlyApps, several, exceptApp);
 
         microphone = new("Grabar micrófono", on => Preset.Edit(preset => preset with { MicrophoneEnabled = on }));
@@ -79,7 +79,7 @@ public sealed class AudioPage : PageBase
             [(MicrophonePurpose.Voice, "Voz final"), (MicrophonePurpose.SyncReference, "Referencia para sincronizar con cámara")]);
         ofMicrophone = [device, input, everyInput, level, gain, target, purpose];
         blocked = new(Notes.Banner(BannerRole.Warning,
-            "Windows no deja que Stalker use el micrófono. Actívalo en Privacidad y seguridad › Micrófono, también para las aplicaciones de escritorio.",
+            "Windows no deja que devyat use el micrófono. Actívalo en Privacidad y seguridad › Micrófono, también para las aplicaciones de escritorio.",
             "Abrir Configuración de Windows", () => _ = Windows.System.Launcher.LaunchUriAsync(DeviceAccess.MicrophoneSettings))) { IsVisible = false };
         var microphoneCard = new SectionCard("Micrófono",
             "Entrada, ganancia y limitador se aplican a mic.wav, a los medidores y a la prueba; sources/mic.wav conserva la entrada sin tocar. «Automático» mide toda la toma al detener y aplica una sola ganancia para que la voz quede en el objetivo (sin bombeo). Si cambias de dispositivo a mitad, continúa en otro segmento.",

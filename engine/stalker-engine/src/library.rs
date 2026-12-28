@@ -102,7 +102,7 @@ pub(crate) fn initial_state(
         state.is_unsaved = true;
     }
     if paths.is_qa() {
-        state.notice = Some("Modo QA: los datos de Stalker están en la carpeta de QA.".to_owned());
+        state.notice = Some("Modo QA: los datos de devyat están en la carpeta de QA.".to_owned());
     }
     Ok(state)
 }
@@ -208,7 +208,7 @@ impl Engine {
         self.change_presets(|state| {
             if state.library.presets.len() >= MAX_PRESETS {
                 return Err(Failure::invalid(format!(
-                    "Stalker guarda hasta {MAX_PRESETS} presets."
+                    "devyat guarda hasta {MAX_PRESETS} presets."
                 )));
             }
             let mut copy = state.preset().ok_or_else(no_preset)?.clone();

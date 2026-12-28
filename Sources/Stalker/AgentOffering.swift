@@ -7,7 +7,7 @@ import SwiftUI
 /// The suite agent offered at first use (nu9ve-agent-v1 §3.2), with the core's `AgentOffer`.
 enum StalkerAgentOffer {
     /// What the agent enables here. Not Cuenta: the agent Stalker carries has no account module.
-    static let text = AgentOfferText(appName: "Stalker", enables: "Configuración › Controles y Luces.", language: .es)
+    static let text = AgentOfferText(appName: "devyat", enables: "Configuración › Controles y Luces.", language: .es)
 
     /// A QA run gives the agent its own folders: it never reaches the person's.
     @MainActor static func make(binary: URL, paths: StalkerPaths = .current,

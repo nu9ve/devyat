@@ -65,7 +65,7 @@ impl Paths {
             None => local_folder(env).ok_or_else(|| {
                 Error::new(
                     code::NO_LOCAL_FOLDER,
-                    "Windows no dice dónde guardar los datos de Stalker (falta LOCALAPPDATA).",
+                    "Windows no dice dónde guardar los datos de devyat (falta LOCALAPPDATA).",
                 )
             })?,
         };

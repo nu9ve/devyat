@@ -73,7 +73,7 @@ public enum SampleError: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .unreadable(let name): "No se pudo leer «\(name)» como audio."
-        case .unsupported(let ext): "Stalker admite WAV, AIFF, CAF y M4A, no «.\(ext)»."
+        case .unsupported(let ext): "devyat admite WAV, AIFF, CAF y M4A, no «.\(ext)»."
         case .badCut: "El corte tiene que empezar dentro del archivo y durar entre 0,1 y 30 s."
         case .notFound(let id): "No hay un sample «\(id)»."
         }

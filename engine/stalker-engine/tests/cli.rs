@@ -173,7 +173,7 @@ fn the_digest_reads_the_notes_of_this_run() {
     let home = tempfile::tempdir().unwrap();
     let answer = run(home.path(), &["notes", "digest"]);
     assert_eq!((answer.code, answer.errors.as_str()), (0, ""));
-    assert!(answer.text.starts_with("# Notas de Stalker · 0 notas\n"));
+    assert!(answer.text.starts_with("# Notas de devyat · 0 notas\n"));
     assert!(answer.text.ends_with("No hay notas.\n"));
     let answer = run(home.path(), &["notes", "digest", "--format", "json"]);
     assert_eq!(answer.text, "{\"groups\":[],\"since\":null,\"total\":0}\n");

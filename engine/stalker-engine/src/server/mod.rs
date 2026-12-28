@@ -263,7 +263,7 @@ fn be_the_only_one(paths: &Paths) -> Result<File> {
     let unusable = |error: std::io::Error| {
         Error::new(
             stalker_session::code::STORAGE,
-            format!("No se pudo abrir la carpeta de datos de Stalker: {error}."),
+            format!("No se pudo abrir la carpeta de datos de devyat: {error}."),
         )
     };
     std::fs::create_dir_all(&paths.support).map_err(unusable)?;
@@ -278,7 +278,7 @@ fn be_the_only_one(paths: &Paths) -> Result<File> {
         Ok(()) => Ok(file),
         Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => Err(Error::new(
             installed::code::ENGINE_RUNNING,
-            "Stalker ya está abierto.",
+            "devyat ya está abierto.",
         )),
         Err(error) => Err(unusable(error)),
     }

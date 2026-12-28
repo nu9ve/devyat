@@ -34,7 +34,7 @@ sealed unsafe class MessageWindow : IDisposable
             };
             isRegistered = Win32.RegisterClassExW(windowClass) != 0;
         }
-        Handle = Win32.CreateWindowExW(0, ClassName, "Stalker", 0, 0, 0, 0, 0, 0, 0, instance, 0);
+        Handle = Win32.CreateWindowExW(0, ClassName, "devyat", 0, 0, 0, 0, 0, 0, 0, instance, 0);
         if (Handle != 0) windows[Handle] = this;
     }
 

@@ -33,7 +33,7 @@ public enum NuunBackend {
         switch InstalledApps.find(app: app, environment: environment) {
         case .success: return nil
         case .failure(.notInstalled):
-            return "nüün no está instalada. Ábrela una vez desde Aplicaciones para que Stalker la encuentre."
+            return "nüün no está instalada. Ábrela una vez desde Aplicaciones para que devyat la encuentre."
         case .failure(let missing):
             return "nüün está instalada, pero su motor no pasó la comprobación (\(missing.reason ?? missing.code))."
         }

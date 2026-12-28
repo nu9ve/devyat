@@ -38,7 +38,7 @@ struct SoundSettingsSection: View {
             Text("Sonidos").font(.headline)
             Text("Suenan con la voz del skin: la burbuja de nota al entrar y al reventar, Grabar antes de empezar y la sesión guardada después de terminar (nunca dentro del video), y las páginas de Configuración. «Mientras se graba» está en Grabación.")
                 .font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
-            SoundSettingsRows(sounds: StalkerSounds.shared, appName: "Stalker", channels: [.interface, .alerts],
+            SoundSettingsRows(sounds: StalkerSounds.shared, appName: "devyat", channels: [.interface, .alerts],
                               rows: [.whilePlaying])
         }
     }
@@ -50,7 +50,7 @@ struct WhileRecordingSoundPicker: View {
         SoundRecordingPicker(sounds: StalkerSounds.shared) {
             HStack(spacing: 6) {
                 Text("Sonidos mientras se graba")
-                Nu9veInfoButton(verbatim: "Vale cuando Stalker u otra app de la suite graba, desde la cuenta atrás. Por omisión siguen sonando: la burbuja de nota y los marcadores se oyen en el cuarto, pero nunca entran al audio de la computadora de screen.mov, porque Stalker no se graba a sí misma; el micrófono sí puede recogerlos si usas bocinas. «Callar la interfaz» deja sonar sólo los resultados y los avisos. Grabar y la sesión guardada suenan antes y después de la grabación, nunca dentro. Los sonidos se encienden y ajustan en Apariencia.")
+                Nu9veInfoButton(verbatim: "Vale cuando devyat u otra app de la suite graba, desde la cuenta atrás. Por omisión siguen sonando: la burbuja de nota y los marcadores se oyen en el cuarto, pero nunca entran al audio de la computadora de screen.mov, porque devyat no se graba a sí misma; el micrófono sí puede recogerlos si usas bocinas. «Callar la interfaz» deja sonar sólo los resultados y los avisos. Grabar y la sesión guardada suenan antes y después de la grabación, nunca dentro. Los sonidos se encienden y ajustan en Apariencia.")
             }
         }
     }

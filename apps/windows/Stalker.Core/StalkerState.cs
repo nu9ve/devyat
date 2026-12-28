@@ -228,7 +228,7 @@ public sealed class StalkerState : INotifyPropertyChanged
             var camera = Scene.CameraOn ? "\nCámara encendida" : "";
             var lines = IsRecording
                 ? $"Clic para detener y guardar{keys}" + (Recording.Issues.Count > 0 ? $"\n⚠ {Recording.Issues[^1]}" : "") + camera
-                : (RecordKeys is { } record ? $"Stalker · {record} para grabar" : "Stalker") + camera;
+                : (RecordKeys is { } record ? $"devyat · {record} para grabar" : "devyat") + camera;
             if (lines.Length <= TooltipLimit) return lines;
             var end = TooltipLimit - 1;
             return lines[..(char.IsHighSurrogate(lines[end - 1]) ? end - 1 : end)] + "…";

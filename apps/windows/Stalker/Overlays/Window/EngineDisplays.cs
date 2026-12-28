@@ -46,7 +46,7 @@ internal static class EngineDisplays
     static void Watch()
     {
         if (watcher is not null) return;
-        watcher = new OverlayWindow("Stalker");
+        watcher = new OverlayWindow("devyat");
         watcher.DisplaysChanged += () =>
         {
             names.Forget();

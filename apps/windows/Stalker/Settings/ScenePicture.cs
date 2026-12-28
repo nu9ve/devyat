@@ -68,7 +68,7 @@ sealed class ScenePicture : Part
 /// <summary>What the scene lacks, in the page, with the way to Windows' own switch of the camera.</summary>
 sealed class SceneProblems : Part
 {
-    const string Blocked = "Windows no deja a Stalker usar la cámara. Actívala en Privacidad y seguridad › Cámara, también para las apps de escritorio.";
+    const string Blocked = "Windows no deja a devyat usar la cámara. Actívala en Privacidad y seguridad › Cámara, también para las apps de escritorio.";
 
     readonly StackPanel banners = new() { Spacing = 6 };
     IReadOnlyList<string> shown = [];

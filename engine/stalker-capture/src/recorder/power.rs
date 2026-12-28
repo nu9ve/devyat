@@ -23,7 +23,7 @@ pub(super) struct Awake(isize);
 impl Awake {
     /// `None` when Windows refuses: the recording goes on, with the sleep the person has set.
     pub fn start() -> Option<Self> {
-        let reason = w!("Stalker está grabando");
+        let reason = w!("devyat está grabando");
         let context = REASON_CONTEXT {
             Version: 0,
             Flags: POWER_REQUEST_CONTEXT_SIMPLE_STRING,

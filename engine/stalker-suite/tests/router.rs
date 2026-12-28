@@ -45,6 +45,10 @@ fn the_start_of_a_note_gives_its_tags() {
             &["tipo:tarea", "app:stalker"],
         ),
         (
+            "Para devyat, hay que revisar la ola.",
+            &["tipo:tarea", "app:stalker"],
+        ),
+        (
             "Tarea: mandar el build a Fractos",
             &["tipo:tarea", "app:fractos"],
         ),

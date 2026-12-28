@@ -62,7 +62,7 @@ pub(super) fn probe(path: &Path, decoder: &dyn AudioDecoder) -> Result<Probe> {
     if !EXTENSIONS.contains(&extension.as_str()) {
         return Err(Error::new(
             code::UNSUPPORTED,
-            format!("Stalker admite WAV, M4A, AIFF y CAF, no «.{extension}»."),
+            format!("devyat admite WAV, M4A, AIFF y CAF, no «.{extension}»."),
         ));
     }
     if let Some(reader) = open_wav(path) {

@@ -1,4 +1,4 @@
-﻿# Arma el MSIX de Stalker y StalkerSetup.exe, el instalador de un solo archivo que lo lleva dentro.
+﻿# Arma el MSIX de Stalker y devyatSetup.exe, el instalador de un solo archivo que lo lleva dentro.
 #   1. build.ps1 -SkipApp: íconos, motor y agente.
 #   2. package-msix.ps1 del core: publica la app, llena el manifiesto, registra los logos, empaqueta y firma en
 #      dist\windows\stalker-<versión>.<revisión>-x64.msix. La versión sale de Stalker.csproj; la revisión sólo sube.

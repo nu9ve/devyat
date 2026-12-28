@@ -60,7 +60,7 @@ impl Failure {
     pub fn not_available(what: &str) -> Self {
         Self::new(
             code::NOT_AVAILABLE,
-            format!("{what} todavía no está en Stalker para Windows."),
+            format!("{what} todavía no está en devyat para Windows."),
         )
     }
 }

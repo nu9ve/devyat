@@ -109,7 +109,7 @@ struct LightsSettings: View {
                         Image(systemName: favorite ? "star.fill" : "star")
                     }
                     .buttonStyle(.plain)
-                    .help(favorite ? "Quitar de favoritos" : "Favorito: va primero en Stalker y, en el Launchpad, a la segunda fila de pads")
+                    .help(favorite ? "Quitar de favoritos" : "Favorito: va primero en devyat y, en el Launchpad, a la segunda fila de pads")
                     Button("Poner") { model.perform(StalkerAction.selectLook.id, argument: look.id, source: .panel) }
                     Menu("Más") {
                         Button("Poner rápido") { model.perform(StalkerAction.selectLook.id, argument: "\(look.id)/fast", source: .panel) }
@@ -130,12 +130,12 @@ struct LightsSettings: View {
             HStack {
                 TextField("Nombre del look nuevo", text: $newTitle)
                 Toggle("De la suite", isOn: $newInSuite).toggleStyle(.checkbox)
-                    .help("En la suite lo ven todas las apps (nüün también lo edita); si no, sólo Stalker.")
+                    .help("En la suite lo ven todas las apps (nüün también lo edita); si no, sólo devyat.")
                 Button("Guardar lo que hay ahora") { saveCurrent(snapshot) }
                     .disabled(newTitle.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         } header: {
-            SectionHeader("Looks", count: snapshot.looks.count, info: "Un look es cómo quedan todas las luces del cuarto. «Poner» lo aplica; ★ lo hace favorito (va primero y, en el Launchpad, a la segunda fila de pads). Las luces van por el agente de la suite: Stalker nunca le habla al puente. Asigna looks, prender o el brillo a un pad en Controles; una escena puede poner un look con `lights` en scenes.json. Mientras grabas, cada cambio va a scene.ndjson.") {
+            SectionHeader("Looks", count: snapshot.looks.count, info: "Un look es cómo quedan todas las luces del cuarto. «Poner» lo aplica; ★ lo hace favorito (va primero y, en el Launchpad, a la segunda fila de pads). Las luces van por el agente de la suite: devyat nunca le habla al puente. Asigna looks, prender o el brillo a un pad en Controles; una escena puede poner un look con `lights` en scenes.json. Mientras grabas, cada cambio va a scene.ndjson.") {
             }
         }
     }
@@ -154,7 +154,7 @@ struct LightsSettings: View {
 
     static func origin(_ look: LightsLook) -> String {
         if look.scene != nil { return "escena del puente" }
-        return look.layer == "suite" ? "de la suite" : "de Stalker"
+        return look.layer == "suite" ? "de la suite" : "de devyat"
     }
 
     static func color(_ hex: String) -> Color? {
@@ -173,7 +173,7 @@ struct LightsSettings: View {
                 }
             }
         } header: {
-            SectionHeader("Al grabar", info: "Al empezar a grabar, Stalker pone este look, como el letrero «EN EL AIRE». Al detener, todo vuelve a como estaba, con transición lenta. Si cambias una luz a mano mientras grabas, se queda como la dejaste.")
+            SectionHeader("Al grabar", info: "Al empezar a grabar, devyat pone este look, como el letrero «EN EL AIRE». Al detener, todo vuelve a como estaba, con transición lenta. Si cambias una luz a mano mientras grabas, se queda como la dejaste.")
         }
     }
 

@@ -1,6 +1,6 @@
 # Eventos de teclado, mouse y portapapeles
 
-Stalker puede registrar qué se tecleó, qué combinaciones se usaron, dónde se
+devyat puede registrar qué se tecleó, qué combinaciones se usaron, dónde se
 hizo clic, qué se copió y pegó, y qué app estaba al frente, en el mismo reloj
 que el video. Clipper usa ese registro para mostrar teclas, comandos, copiar/
 pegar y zooms. Contrato general: [clipper-contract.md](clipper-contract.md).
@@ -107,7 +107,7 @@ cortada por un crash se ignora.
 | `textChars`, `textLines` | Tamaño del texto copiado |
 | `preview` | Sólo nivel `preview`: una línea, saltos como ⏎, máx. 80 caracteres |
 | `redacted` | `concealed` o `secretLike`: se omitieron detalles |
-| `approx` | El tiempo es cuando Stalker notó el cambio (copias sin atajo), no el gesto |
+| `approx` | El tiempo es cuando devyat notó el cambio (copias sin atajo), no el gesto |
 
 `t` de `copy`/`cut`/`paste` es el instante de la tecla. Un ⌘C que no cambió
 el pasteboard (nada seleccionado) no se registra. Pegar varias veces genera
@@ -241,11 +241,11 @@ sigue siendo un resumen; el gesto se deriva del log crudo.
 
 Ctrl+Fn es una elección cómoda si tu teclado expone Fn. En ciertos teclados
 externos Fn se resuelve en firmware y macOS no recibe el código 63. En ese
-caso no se puede reconstruir desde Stalker: alternativa configurable
+caso no se puede reconstruir desde devyat: alternativa configurable
 **Ctrl+Option**, con el mismo protocolo de snapshots. Desde la revisión
 del 29 de octubre se propone aceptar ambas como aliases, incluso si Fn funciona,
 para que alternarlas tenga el mismo resultado. También revisar los
-atajos del sistema/app que usas: Stalker no los bloquea. Fn mantenida antes
+atajos del sistema/app que usas: devyat no los bloquea. Fn mantenida antes
 de iniciar o durante un gap no se presupone; soltar y volver a pulsar.
 
 ### Aceptación física pendiente

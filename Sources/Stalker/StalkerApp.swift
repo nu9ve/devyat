@@ -305,8 +305,8 @@ final class StatusItemController: NSObject {
         reveal.isEnabled = model.lastSession != nil
         menu.addItem(reveal)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Acerca de Stalker", action: #selector(about), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Salir de Stalker", action: #selector(quit), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Acerca de devyat", action: #selector(about), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Salir de devyat", action: #selector(quit), keyEquivalent: "q"))
         for entry in menu.items { entry.target = self }
         item.menu = menu
         item.button?.performClick(nil)
@@ -381,7 +381,7 @@ final class StatusItemController: NSObject {
         button.title = title + (model.scene.anyCameraOn ? " ●" : "")
         button.toolTip = model.state == .recording
             ? "Clic para detener y guardar (⌘⇧9)" + (model.liveIssues.last.map { "\n⚠︎ \($0)" } ?? "")
-            : "Stalker · ⌘⇧9 para grabar" + (model.scene.anyCameraOn ? "\nCámara encendida" : "")
+            : "devyat · ⌘⇧9 para grabar" + (model.scene.anyCameraOn ? "\nCámara encendida" : "")
     }
 
     /// The button's frame in global CoreGraphics points (top-left origin of the main display).
@@ -462,7 +462,7 @@ final class MenuPanel: NSPanel {
 /// and the title bar always wears the theme (macos-app-v1 §1–§3, nu9ve-theme-v1 §8).
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate {
-    static let title = "Configuración de Stalker"
+    static let title = "Configuración de devyat"
     private let model: AppModel
     private var window: ShellWindow?
 

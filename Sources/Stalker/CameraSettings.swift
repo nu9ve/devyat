@@ -67,7 +67,7 @@ struct CameraSettings: View {
             }
             .pickerStyle(.segmented).labelsHidden()
         } header: {
-            SectionHeader("Así sale", info: "La escena en vivo, igual que en la ventana de escena: pantalla, cámara y PiP con su forma. Sólo corre mientras ves esta página o la ventana; mientras hay cámara encendida la barra de menús muestra un punto. Las ventanas de Stalker no salen en la pantalla de la escena.")
+            SectionHeader("Así sale", info: "La escena en vivo, igual que en la ventana de escena: pantalla, cámara y PiP con su forma. Sólo corre mientras ves esta página o la ventana; mientras hay cámara encendida la barra de menús muestra un punto. Las ventanas de devyat no salen en la pantalla de la escena.")
         }
     }
 

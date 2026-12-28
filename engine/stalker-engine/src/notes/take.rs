@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 /// How often the microphone is looked at, only while a note is taken.
 const LOOK: Duration = Duration::from_millis(250);
 /// The words for a note that waits for the next start.
-const AGAIN: &str = "Se reintenta al abrir Stalker.";
+const AGAIN: &str = "Se reintenta al abrir devyat.";
 const NOT_SAVED: &str = "Nota sin guardar";
 
 /// A note with its microphone open.

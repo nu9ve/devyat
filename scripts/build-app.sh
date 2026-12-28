@@ -9,7 +9,9 @@ if [[ "$configuration" != "debug" && "$configuration" != "release" ]]; then
 fi
 swift build -c "$configuration"
 binary_directory="$(swift build -c "$configuration" --show-bin-path)"
-app_directory="$PWD/dist/Stalker.app"
+# devyat is the public name. The bundle ID, the executable and the folders stay «stalker»: permissions, settings and
+# recordings hang from them.
+app_directory="$PWD/dist/devyat.app"
 mkdir -p "$app_directory/Contents/MacOS"
 cp "$binary_directory/Stalker" "$app_directory/Contents/MacOS/Stalker"
 # Stable producer endpoint for nüün; never configure a transient .build binary.

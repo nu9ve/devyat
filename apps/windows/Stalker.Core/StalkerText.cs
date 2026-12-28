@@ -110,8 +110,8 @@ public static class StalkerText
 
     /// <summary>What an engine that ended by itself means for the person.</summary>
     public static string Crash(EngineCrash crash) => crash.WasRecording
-        ? "El motor de Stalker se cerró y la grabación se cortó. Lo grabado queda en sesiones incompletas."
-        : "El motor de Stalker se cerró; se vuelve a abrir solo.";
+        ? "El motor de devyat se cerró y la grabación se cortó. Lo grabado queda en sesiones incompletas."
+        : "El motor de devyat se cerró; se vuelve a abrir solo.";
 
     /// <summary>How to end the note being taken.</summary>
     /// <param name="trigger">What started it; null when it is not known.</param>

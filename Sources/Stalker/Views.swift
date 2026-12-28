@@ -170,7 +170,7 @@ struct RecorderMenu: View {
             if !model.unfinishedSessions.isEmpty {
                 Button("Revisar \(model.unfinishedSessions.count) sesiones incompletas…") { model.revealRecovery() }
             }
-            Button("Salir de Stalker") { NSApp.terminate(nil) }.foregroundStyle(.secondary)
+            Button("Salir de devyat") { NSApp.terminate(nil) }.foregroundStyle(.secondary)
         }.padding(16).frame(width: 340)
             .onAppear { model.refreshSpace() }
     }
@@ -243,7 +243,7 @@ struct SettingsBar: View {
             let layout = SettingsBarLayout(width: geometry.size.width)
             HStack(spacing: 8) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 18, height: 18).accessibilityHidden(true)
-                Text("Stalker").fontWeight(.semibold)
+                Text("devyat").fontWeight(.semibold)
                 if layout.showsSection, !section.isEmpty {
                     Text("· \(section)").foregroundStyle(palette.muted).lineLimit(1)
                 }

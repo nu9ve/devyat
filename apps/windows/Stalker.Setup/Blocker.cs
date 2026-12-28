@@ -24,26 +24,26 @@ static class Blocker
     }
 
     // Siempre el mismo: dos esperas iguales son la misma página.
-    static readonly StageWaitAct close = new("Cerrar Stalker", "Cerrando Stalker", "Guarda lo que tenga pendiente y se cierra.",
+    static readonly StageWaitAct close = new("Cerrar devyat", "Cerrando devyat", "Guarda lo que tenga pendiente y se cierra.",
         () => RunningStalker.Processes().Find(RunningStalker.IsApp) is { } app ? RunningStalker.Close(app) : null) { Unattended = true };
 
     /// <summary>Lo primero que impide instalar, o null. Mira procesos y archivos: fuera del hilo de la ventana.</summary>
     static StageWait? Find(long unpacked)
     {
         if (RunningStalker.IsRecording())
-            return new("Stalker está grabando", "No toco una grabación. Detenla cuando quieras: en cuanto termine de guardarse, sigo aquí mismo.")
+            return new("devyat está grabando", "No toco una grabación. Detenla cuando quieras: en cuanto termine de guardarse, sigo aquí mismo.")
                 { Unattended = "No toco una grabación: detenla, espera a que se guarde y vuelve a intentar." };
         var running = RunningStalker.Processes();
         if (running.Exists(RunningStalker.IsApp))
-            return new("Stalker está abierto", "Windows no lo actualiza mientras se usa. Lo cierro con calma: si tiene una nota por guardar, primero la guarda.")
+            return new("devyat está abierto", "Windows no lo actualiza mientras se usa. Lo cierro con calma: si tiene una nota por guardar, primero la guarda.")
                 { Act = close, Unattended = "Se volvió a abrir. Elige Salir en su ícono, junto al reloj, y vuelve a intentar." };
         if (running.Count > 0)
-            return new("Otra app usa Stalker",
+            return new("Otra app usa devyat",
                 $"Sigue abierto {string.Join(", ", running.Select(process => Path.GetFileName(process.Path)).Distinct())}, que abrió otra app, como nüün o un agente. Ciérrala y sigo aquí mismo; yo no la cierro.")
                 { Unattended = "Cierra la app que abrió stalker-engine.exe, como nüün o un agente, y vuelve a intentar." };
         if (Free() is { } free && free < unpacked + Margin)
         {
-            var need = $"Stalker necesita {Size(Math.Ceiling(Tenths(unpacked + Margin)))} en el disco de Windows y quedan {Size(Math.Floor(Tenths(free)))}. Libera lo que falta";
+            var need = $"devyat necesita {Size(Math.Ceiling(Tenths(unpacked + Margin)))} en el disco de Windows y quedan {Size(Math.Floor(Tenths(free)))}. Libera lo que falta";
             return new("Falta espacio", $"{need} y sigo aquí mismo.") { Unattended = $"{need} y vuelve a intentar." };
         }
         return null;

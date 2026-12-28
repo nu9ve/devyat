@@ -112,7 +112,7 @@ public class StateTests
     public void TheIconTellsEverything()
     {
         state.Apply(Samples.Update(isFirst: true));
-        Assert.Equal((TrayIcon.Idle, "", "Stalker · Ctrl+Mayús+9 para grabar"), (state.Icon, state.IconTitle, state.IconTooltip));
+        Assert.Equal((TrayIcon.Idle, "", "devyat · Ctrl+Mayús+9 para grabar"), (state.Icon, state.IconTitle, state.IconTooltip));
         state.Apply(Samples.Update(json => json["notes"]!["phase"] = "capturing"));
         Assert.Equal((TrayIcon.Note, "Nota"), (state.Icon, state.IconTitle));
         state.Apply(Samples.Update(json =>
@@ -167,7 +167,7 @@ public class StateTests
         state.Apply(Samples.Update(isFirst: true));
         state.ShowShortcuts([new HotKeyProblem(StalkerShortcuts.Record, StalkerShortcuts.Record.Chord, true, "No se pudo.")],
             StalkerShortcuts.Record.Text);
-        Assert.Equal("Stalker", state.IconTooltip);
+        Assert.Equal("devyat", state.IconTooltip);
         Assert.Equal("No se pudo.", state.NoticeText);
         Assert.False(state.DismissNotice());
         Assert.Null(state.NoticeText);

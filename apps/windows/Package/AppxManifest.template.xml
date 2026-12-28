@@ -18,7 +18,7 @@
   <Identity Name="app.nu9ve.stalker" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Stalker</DisplayName>
+    <DisplayName>devyat</DisplayName>
     <PublisherDisplayName>nu9ve</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Graba pantalla, cámara y voz para editar después.</Description>
@@ -39,24 +39,24 @@
   <Applications>
     <Application Id="Stalker" Executable="Stalker.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Stalker"
+        DisplayName="devyat"
         Description="Graba pantalla, cámara y voz para editar después."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Stalker" />
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="devyat" />
       </uap:VisualElements>
       <Extensions>
         <!-- stalker://: abre el panel o una página de Configuración; nunca graba. -->
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="stalker">
-            <uap:DisplayName>Stalker</uap:DisplayName>
+            <uap:DisplayName>devyat</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
         <!-- Sólo el ícono, al iniciar sesión. Apagada hasta que la persona la enciende en Configuración, y Windows la
              quita al desinstalar. El nombre es LoginStartup.TaskId. -->
         <desktop:Extension Category="windows.startupTask" Executable="Stalker.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="StalkerStartup" Enabled="false" DisplayName="Stalker" />
+          <desktop:StartupTask TaskId="StalkerStartup" Enabled="false" DisplayName="devyat" />
         </desktop:Extension>
         <!-- El clic en un aviso con Stalker cerrado lo abre por esta clase. El CLSID es de Stalker y no cambia nunca. -->
         <desktop:Extension Category="windows.toastNotificationActivation">
@@ -64,7 +64,7 @@
         </desktop:Extension>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="Stalker.exe" Arguments="----AppNotificationActivated:" DisplayName="Stalker">
+            <com:ExeServer Executable="Stalker.exe" Arguments="----AppNotificationActivated:" DisplayName="devyat">
               <com:Class Id="46256EAF-9935-4F42-B9BD-71A3BFDD7826" />
             </com:ExeServer>
           </com:ComServer>

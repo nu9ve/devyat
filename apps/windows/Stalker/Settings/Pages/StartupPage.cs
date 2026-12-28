@@ -21,7 +21,7 @@ public sealed class StartupPage : PageBase
 
     public StartupPage(AppServices services) : base(services)
     {
-        login = new("Abrir Stalker al iniciar sesión", SetLogin, "Leyendo…") { IsEnabled = false };
+        login = new("Abrir devyat al iniciar sesión", SetLogin, "Leyendo…") { IsEnabled = false };
         openWindows = UI.Button("Abrir Inicio en Configuración de Windows", () => _ = Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:startupapps")));
         openWindows.Visibility = Visibility.Collapsed;
         var start = new SectionCard("Inicio",
@@ -78,7 +78,7 @@ public sealed class StartupPage : PageBase
         {
             LoginStartupState.DisabledByUser => "Lo apagaste en Windows (Configuración › Aplicaciones › Inicio o el Administrador de tareas). Sólo ahí vuelve a encenderse.",
             LoginStartupState.ByPolicy => "Lo decide una directiva de tu organización.",
-            LoginStartupState.Unavailable when Storage.IsQa => "En QA Stalker no toca el inicio de sesión.",
+            LoginStartupState.Unavailable when Storage.IsQa => "En QA devyat no toca el inicio de sesión.",
             LoginStartupState.Unavailable => "Windows no dejó leer este ajuste.",
             _ => null,
         };

@@ -234,7 +234,7 @@ impl Engine {
             }
             // With the lock: whoever closes the engine sees this note, or this sees that it closes.
             if self.shared.read(|state| state.is_closing) {
-                return Err(Failure::new(code::CLOSING, "Stalker se está cerrando."));
+                return Err(Failure::new(code::CLOSING, "devyat se está cerrando."));
             }
             inner.order = None;
             inner.last_trigger = Some(trigger);

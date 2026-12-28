@@ -1,5 +1,9 @@
 # Compilar y probar devyat
 
+En el código la app se llama Stalker, su nombre hasta el 28 de diciembre de 2026. No cambian el identificador
+(`app.nu9ve.stalker`), el ejecutable, `stalker://`, las carpetas ni los contratos: de ellos cuelgan los permisos, los ajustes
+y las grabaciones de quien ya la usa. Lo que lee una persona dice **devyat**, siempre en minúsculas.
+
 ## macOS
 
 Requiere macOS 15 o posterior, Xcode con Swift 6 y:
@@ -14,16 +18,17 @@ zsh scripts/check.sh                    # gate: copia del core + swift test
 zsh scripts/install.sh                  # compila, instala en ~/Applications y abre
 ```
 
-`install.sh` deja la última versión en `~/Applications/Stalker.app`, así que
-se abre desde Spotlight o Raycast como cualquier app. Si Stalker estaba
+`install.sh` deja la última versión en `~/Applications/devyat.app`, así que
+se abre desde Spotlight o Raycast como cualquier app. Si devyat estaba
 abierto lo cierra como “Salir” (una grabación en curso se guarda primero) y
 reabre la nueva. Correrlo cada vez que cambie el código. `build-app.sh` sólo
 compila en `dist/` sin instalar. Genera los íconos desde la copia fijada del core
 (`brand/scripts/make-icons.py stalker --out build/icons`, `nu9ve-icon-v1`; `build/` no entra a git):
 ScreenBender es el ícono del paquete y «devyat», el original, va como recurso. Hace falta
 `rsvg-convert` y `magick` (`brew install librsvg imagemagick`), Pillow y fontTools. Incluye `stalker-session` firmado en
-`Stalker.app/Contents/MacOS/`; esa es la ruta estable para `stalker_executable`
-en nüün. El sello `Nu9veBuildID` de «Acerca de» dice de qué commit salió.
+`devyat.app/Contents/MacOS/`; esa es la ruta estable para `stalker_executable`
+en nüün. Donde había un `Stalker.app`, el nombre de antes, `install.sh` lo cambia por un enlace a `devyat.app`: así sigue
+sirviendo la ruta que nüün tenía guardada. El sello `Nu9veBuildID` de «Acerca de» dice de qué commit salió.
 
 **Firma estable, como nüün:** `build-app.sh` firma con la única identidad
 «Apple Development» del llavero (por SHA-1, sin nombres en el log), salvo que
@@ -41,15 +46,15 @@ notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
 presets, `library.json`, journals de retitle y la biblioteca por defecto
 (`<raíz>/Movies/Stalker`). QA conserva el ajuste de apertura al iniciar sesión.
 Con la app instalada:
-`STALKER_QA_ROOT=/tmp/stalker-qa ~/Applications/Stalker.app/Contents/MacOS/Stalker`.
+`STALKER_QA_ROOT=/tmp/stalker-qa ~/Applications/devyat.app/Contents/MacOS/Stalker`.
 En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.stalker.qa`, y
 `STALKER_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`).
 
-**Luces en QA:** Stalker busca al agente en el registro
+**Luces en QA:** devyat busca al agente en el registro
 `<raíz>/Library/Application Support/nu9ve/engines`. Si allí no hay un agente con
 `lights_v1`, la sección Luces queda oculta. Para usar un agente de prueba que ya
 publica su registro en otra carpeta, indicar esa ruta absoluta en `NU9VE_ENGINES_DIR`.
-Las órdenes que Stalker le da al binario `nu9ve` en QA llevan siempre `NU9VE_AGENT_DIR`,
+Las órdenes que devyat le da al binario `nu9ve` en QA llevan siempre `NU9VE_AGENT_DIR`,
 `NU9VE_ENGINES_DIR`, `NU9VE_INSTALLED_DIR` y `NU9VE_DEVICE_FILE`, bajo la raíz si no se indican.
 La integración con nüün conserva su propio registro y catálogo. Para probar con
 datos descartables, usar `NUUN_ENGINE` y `NU9VE_MEDIA_HOME` del entorno de prueba.
@@ -62,20 +67,20 @@ Con el SDK de .NET 10, Rust para MSVC (rustup, con la versión de
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\check.ps1         # el gate: copia del core, Rust y C#
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\build.ps1         # dist\windows\app\Stalker.exe, sin instalar
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\package-msix.ps1  # el MSIX y dist\windows\setup\StalkerSetup.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\package-msix.ps1  # el MSIX y dist\windows\setup\devyatSetup.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\install.ps1       # empaqueta, instala y abre
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\uninstall.ps1     # lo quita; tus archivos se quedan
 ```
 
 El paquete va firmado con un certificado de desarrollo. La primera vez hay que decirle a Windows
 que confíe en él, como administrador: `install.ps1` se detiene y muestra la orden exacta. El Setup
-y los scripts nunca cierran un Stalker que está grabando.
+y los scripts nunca cierran un devyat que está grabando.
 
 Cómo se reparten el motor y la app: [el motor en Windows](windows-engine-api.md).
 
 ## La copia del core
 
-Stalker fija una copia de [`nu9ve/core`](https://github.com/nu9ve/core) en [`vendor/nu9ve-core/`](../vendor/nu9ve-core/SOURCE),
+devyat fija una copia de [`nu9ve/core`](https://github.com/nu9ve/core) en [`vendor/nu9ve-core/`](../vendor/nu9ve-core/SOURCE),
 declarada en [`vendor/nu9ve-core.paths`](../vendor/nu9ve-core.paths). No se edita: el arreglo va al core y aquí se vuelve a
 fijar con `vendor/nu9ve-core/scripts/sync-core.sh [<commit>]`. Para compilar no hace falta otro repo; el `--check` del
 gate sí compara contra un checkout del core, si lo hay.

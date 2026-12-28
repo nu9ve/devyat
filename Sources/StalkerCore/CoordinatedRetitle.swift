@@ -291,10 +291,10 @@ final class MutationLock {
     init(_ url: URL) throws {
         try Durable.makeDirectory(url.deletingLastPathComponent())
         fd = open(url.path, O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0o600)
-        guard fd >= 0 else { throw CoordinatedRetitle.Failure(code: "session_busy", detail: "No se pudo abrir exclusión Stalker.") }
+        guard fd >= 0 else { throw CoordinatedRetitle.Failure(code: "session_busy", detail: "No se pudo abrir exclusión devyat.") }
         guard flock(fd, LOCK_EX | LOCK_NB) == 0 else {
             close(fd); fd = -1
-            throw CoordinatedRetitle.Failure(code: "session_busy", detail: "Otra operación Stalker usa esta sesión/registro.")
+            throw CoordinatedRetitle.Failure(code: "session_busy", detail: "Otra operación devyat usa esta sesión/registro.")
         }
     }
     func closeLock() { if fd >= 0 { close(fd); fd = -1 } }

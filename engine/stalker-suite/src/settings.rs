@@ -131,7 +131,7 @@ impl Settings {
             Error::new(
                 code::INVALID_FILE,
                 format!(
-                    "{} no se pudo leer y se deja como está: {reason}. Stalker usa los ajustes de fábrica.",
+                    "{} no se pudo leer y se deja como está: {reason}. devyat usa los ajustes de fábrica.",
                     files::name(&self.file)
                 ),
             )
@@ -258,7 +258,7 @@ fn checked(key: &str, value: &Value) -> Result<Value> {
     if !is_known {
         return Err(Error::new(
             code::UNKNOWN_SETTING,
-            format!("Stalker no tiene el ajuste «{key}»."),
+            format!("devyat no tiene el ajuste «{key}»."),
         ));
     }
     if value.is_null() {

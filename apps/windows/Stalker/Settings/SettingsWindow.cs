@@ -38,7 +38,7 @@ public sealed partial class SettingsWindow : Window
     readonly SuiteServices suite;
     readonly PresetEditor editor;
     readonly Grid root = new();
-    readonly PeriodWindowBar bar = new() { Title = "Stalker" };
+    readonly PeriodWindowBar bar = new() { Title = "devyat" };
     readonly TextBlock clock = UI.Text("", TextRole.Muted, 12);
     readonly NuButton record = UI.Button("Iniciar grabación", prominent: true);
     readonly Border sidebarHost = new() { BorderThickness = new Thickness(0, 0, 1, 0) };
@@ -90,7 +90,7 @@ public sealed partial class SettingsWindow : Window
         suite = SuiteServices.Of(services);
         editor = PresetEditor.Of(services);
         memory = SettingsMemory.Load();
-        Title = "Configuración · Stalker";
+        Title = "Configuración · devyat";
 
         Build();
         Content = root;
@@ -483,7 +483,7 @@ public sealed partial class SettingsWindow : Window
     void ApplyIcon()
     {
         var icon = ThemeService.Current.Preferences.Icon;
-        AppIcon.Apply(this, icon, Path.Combine(AppContext.BaseDirectory, "Assets", "icons"), "Stalker", Path.Combine(services.Paths.Support, "icons"));
+        AppIcon.Apply(this, icon, Path.Combine(AppContext.BaseDirectory, "Assets", "icons"), "devyat", Path.Combine(services.Paths.Support, "icons"));
         bar.Mark = NuMark.FromFile(Path.Combine(AppContext.BaseDirectory, "Assets", "icons", icon.Id(), "mark-20@3x.png"));
     }
 }

@@ -109,13 +109,13 @@ procesamiento extra.
 ### Fuentes
 
 - Pantalla/región: un `SCStream` por pantalla, excluyendo las ventanas y el
-  audio de Stalker. La región es un `sourceRect` en puntos de la pantalla.
+  audio de devyat. La región es un `sourceRect` en puntos de la pantalla.
 - Pantallas adicionales: un stream y un writer más por pantalla, sin audio.
 - Ventana: stream de la ventana; si el audio es “todo”, un segundo stream
   sólo de audio a pantalla completa (2×2 a 1 FPS) para no limitar el audio a
   esa app.
 - Audio por app: `CATapDescription` (mezcla de apps o global excluyendo apps,
-  siempre excluyendo Stalker) + dispositivo agregado privado. Los bundle IDs se
+  siempre excluyendo devyat) + dispositivo agregado privado. Los bundle IDs se
   resuelven a procesos de audio al iniciar; los helpers
   (`com.google.Chrome.helper`) coinciden por prefijo.
 - Entradas explícitas ausentes (pantalla, ventana, micrófono) bloquean el

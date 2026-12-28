@@ -306,8 +306,8 @@ public partial class App : Application, IShell, ITrayActions
         if (!isNew) return;
         Storage.Write(UnfinishedFile, string.Join('\n', found));
         Notifier.Show(found.Count == 1 ? "Hay una sesión incompleta" : $"Hay {found.Count} sesiones incompletas",
-            found.Count == 1 ? "Se cortó antes de terminar. Ábrela desde el panel de Stalker para revisarla."
-                : "Se cortaron antes de terminar. Ábrelas desde el panel de Stalker para revisarlas.", Notifier.Panel);
+            found.Count == 1 ? "Se cortó antes de terminar. Ábrela desde el panel de devyat para revisarla."
+                : "Se cortaron antes de terminar. Ábrelas desde el panel de devyat para revisarlas.", Notifier.Panel);
     }
 
     // The icon and the shortcuts

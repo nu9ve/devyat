@@ -1,6 +1,6 @@
-# El motor de Stalker en Windows: módulos y métodos
+# El motor de devyat en Windows: módulos y métodos
 
-Lo que `stalker-engine.exe` ofrece a `Stalker.exe` y cómo se reparten los crates. Es el contrato interno de Stalker en Windows: la interfaz y el motor se escriben por separado contra este documento. Si el código necesita algo distinto, se cambia aquí en el mismo commit.
+Lo que `stalker-engine.exe` ofrece a `Stalker.exe` y cómo se reparten los crates. Es el contrato interno de devyat en Windows: la interfaz y el motor se escriben por separado contra este documento. Si el código necesita algo distinto, se cambia aquí en el mismo commit.
 
 **Regla:** la lógica vive en el motor. La interfaz presenta `state`, pide acciones y pone lo que sólo ella puede poner: el ícono del área de notificación, los atajos globales, las ventanas, los sonidos y los avisos.
 
@@ -20,7 +20,7 @@ Un marco por conexión, 1 MiB como máximo. `state` puede esperar hasta 20 s den
 
 | Qué | Normal | Con `STALKER_QA_ROOT` (absoluta) |
 | --- | --- | --- |
-| Datos de Stalker: `presets.json`, `library.json`, `scenes.json`, `settings.json`, `agent-changes.ndjson`, `retitle\` | `%LOCALAPPDATA%\Stalker\` | `<raíz>\AppData\Local\Stalker\` |
+| Datos de devyat: `presets.json`, `library.json`, `scenes.json`, `settings.json`, `agent-changes.ndjson`, `retitle\` | `%LOCALAPPDATA%\Stalker\` | `<raíz>\AppData\Local\Stalker\` |
 | Biblioteca por omisión | `<carpeta Videos conocida>\Stalker` | `<raíz>\Videos\Stalker` |
 | Lo de la suite: `engines`, `installed`, `recording`, `items`, `controllers`, `lights`, `agent` | `%LOCALAPPDATA%\nu9ve\…` | `<raíz>\AppData\Local\nu9ve\…`, salvo la variable `NU9VE_*_DIR` de cada contrato |
 
@@ -147,7 +147,7 @@ Los parámetros y las respuestas van en `snake_case`. Un preset viaja con las cl
 - `saved`: `path`, `failed`, `detail`, `reveal`.
 - `open`: `page` (de Configuración).
 
-Mientras graba con `systemAudioScope` en «todo menos una app», Windows no deja excluir también a Stalker: el motor no manda `sound` hasta detener.
+Mientras graba con `systemAudioScope` en «todo menos una app», Windows no deja excluir también a devyat: el motor no manda `sound` hasta detener.
 
 `settings` es lo que la persona elige y no cabe en un preset (`settings.json`), con estas claves y omisiones: `overlay` (`camera|clock|none` = `camera`), `camera_guide` (el estado de `CameraGuide`), `notes_bubble` (true), `notes_blur` (true), `notes_live_background` (true), `notes_in_video` (false), `notes_trim` (true), `notes_topics` ([]), `agents_notes_text` (false), `sounds_while_recording` (`keep_playing|quiet_interface|quiet_all`; `quiet` se lee como `quiet_all`), `on_air_look` (null), `default_camera` (null).
 
@@ -221,7 +221,7 @@ Lo que §5.4 a §5.6 dejaban sin forma. Un campo que falta es `null`.
 **Notas**
 - `state.notes` añade `trigger` (`hotkey|menu|midi`), `problem_kind` (`no_device|missing_chosen|silent|quiet`, junto al texto de `problem`), `discarded` (`too_short|no_signal|no_voice`, hasta la siguiente nota) e `inputs` (`[{"id", "name"}]`, sólo con problema de micrófono). `flash` es el texto corto de la burbuja y se borra solo a los 4 s; `status`, la frase larga.
 - `notes_recent` → `{"notes": [{"id", "created_at", "seconds", "text", "topic", "topic_title", "project", "path", "bundle", "has_audio", "origin", "session", "transcribing", "transcribed", "can_delete", "language", "typed", "by_assistant", "tags"}]}`. `notes_classify` → `{"classified": n}`. `notes_vocabulary` → `{"apps": [nombre]}`, las apps instaladas de la suite que se reconocen en una nota.
-- **Notas de otros:** `notes_recent` suma, por fecha, las notas móviles de Navi y las que el agente trajo de otros dispositivos (`_remote`). Su `id` es `<app>/<id>`, `origin` dice de dónde vienen («Navi · iPhone»; `null` en las de este Stalker) y `can_delete` es `false`: sólo se muestran. Recuperar, borrar, clasificar, transcribir, deshacer y MCP no las ven. El motor vigila `items\navi`, `items\_remote` y `agent\notices` y sube `list_changes` cuando cambian. Los archivos de una réplica tienen la ruta del otro equipo, así que aquí no tienen audio.
+- **Notas de otros:** `notes_recent` suma, por fecha, las notas móviles de Navi y las que el agente trajo de otros dispositivos (`_remote`). Su `id` es `<app>/<id>`, `origin` dice de dónde vienen («Navi · iPhone»; `null` en las de este devyat) y `can_delete` es `false`: sólo se muestran. Recuperar, borrar, clasificar, transcribir, deshacer y MCP no las ven. El motor vigila `items\navi`, `items\_remote` y `agent\notices` y sube `list_changes` cuando cambian. Los archivos de una réplica tienen la ruta del otro equipo, así que aquí no tienen audio.
 - **Voz a texto** (`nu9ve-speech-v1`): el agente de la suite pasa cada nota a texto después de guardarla, de una en una, la más nueva primero y nunca mientras se graba; también las que se quedaron sin texto antes de tener modelo. Con su texto se clasifica. `transcription` es `after_saving` si hay con qué, y `transcribed` dice que la nota ya se oyó: sin `text`, no había palabras. `speech.models` trae lo que falta por bajar de cada modelo, con el programa que lo corre (`download_bytes`). Sólo `speech_install` baja algo, y sólo lo pide un botón que dice cuánto pesa. `speech_look` vuelve a mirar el agente.
 - `agent_changes_recent` → `{"changes": [{"id", "at", "client", "tool", "summary", "can_undo", "undone"}]}`.
 
@@ -229,9 +229,9 @@ Lo que §5.4 a §5.6 dejaban sin forma. Un campo que falta es `null`.
 - `samples_list` → `{"samples": [{"id", "name", "file", "path", "seconds", "mode": "one_shot|loop|hold", "gain_db", "color", "missing", "channels", "sample_rate", "cut"}], "folder"}`. `cut` es `null` o el tramo que se guardó de un archivo largo, `{"file", "start_s", "duration_s"}`. Entran WAV, AIFF, CAF y lo que Media Foundation lea (M4A, MP3); AIFF, CAF y los cortes se guardan en WAV. `sample_add` contesta `{"sample": {…}, "duplicate"}`; `duplicate` dice que ya estaba.
 
 **Controlador**
-- `mode` dice quién tiene el aparato: `agent`, el agente de la suite; `waiting`, el agente se fue y puede volver en un momento; `direct`, Stalker. Con el agente, `port`, `profile` y `sources` son los suyos, y `controller_test_lights` da `not_found`. `suite_linked` dice que la página de la suite manda acciones a Stalker, también con «Controles» apagado.
-- `controller_learn` en modo `agent` pide el aparato prestado, porque WinMM lo da a un solo programa: Stalker se despide del agente, lo abre sin pintarlo y lo devuelve al asignar, al cancelar o a los 15 s. Si otra app lo sigue usando por el agente, da `busy`.
-- `controller_focus` dice que una ventana de Stalker pasó al frente, y la página del controlador la sigue.
+- `mode` dice quién tiene el aparato: `agent`, el agente de la suite; `waiting`, el agente se fue y puede volver en un momento; `direct`, devyat. Con el agente, `port`, `profile` y `sources` son los suyos, y `controller_test_lights` da `not_found`. `suite_linked` dice que la página de la suite manda acciones a devyat, también con «Controles» apagado.
+- `controller_learn` en modo `agent` pide el aparato prestado, porque WinMM lo da a un solo programa: devyat se despide del agente, lo abre sin pintarlo y lo devuelve al asignar, al cancelar o a los 15 s. Si otra app lo sigue usando por el agente, da `busy`.
+- `controller_focus` dice que una ventana de devyat pasó al frente, y la página del controlador la sigue.
 - `state.controller` añade `suite_linked`, `has_page` (en modo `agent`), `has_feedback`, `last_message`, `can_learn` y `sources` (nombres). `profile` es `{"id", "name", "vendor", "layout": [columnas, filas] o null, "controls": [{"id", "label", "kind": "note|cc|pitch", "grid": [columna, fila] o null}]}`. `lights` es `{"<control>": {"color": "red|orange|yellow|green|cyan|blue|purple|pink|white" o null, "motion": "solid|blink|pulse", "dim"}}`.
 - `learning` es `null` o `{"step": "baseline|listening|found", "action", "argument", "title", "label", "displaces", "expires_ms"}`; `label` y `displaces` sólo en `found`.
 - `controller_ports` → `{"ports": [nombre], "current"}`. `controller_mappings` → `{"mappings": [{"action", "argument", "label", "control"}]}`.
@@ -251,5 +251,5 @@ Lo que §5.4 a §5.6 dejaban sin forma. Un campo que falta es `null`.
 
 **nüün**
 - `nuun_status` → `{"state": "ready|not_found|incompatible|failed", "engine": ruta o null, "chosen", "version", "message", "can_retitle", "archive_folder"}`.
-- `archive_review {folder}` → `{"candidates": [{"path", "name", "session_id", "created_at", "seconds", "project", "bytes"}], "bytes"}`. Stalker sólo las muestra: liberarlas es de nüün, que revisa qué usa Clipper.
+- `archive_review {folder}` → `{"candidates": [{"path", "name", "session_id", "created_at", "seconds", "project", "bytes"}], "bytes"}`. devyat sólo las muestra: liberarlas es de nüün, que revisa qué usa Clipper.
 - `retitle_last` → `{"path"}` y actualiza `last_session`.

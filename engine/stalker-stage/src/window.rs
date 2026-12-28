@@ -39,7 +39,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{HSTRING, PCWSTR, w};
 
 const CLASS: PCWSTR = w!("Nu9veStalkerScene");
-const TITLE: PCWSTR = w!("Escena · Stalker");
+const TITLE: PCWSTR = w!("Escena · devyat");
 
 /// The scene has another shape: the window follows it, as wide as it was.
 const RESHAPE: u32 = WM_APP + 1;

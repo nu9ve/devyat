@@ -64,7 +64,7 @@ pub fn publish(paths: &Paths, env: Env, bundle: &Path, app_version: &str) -> Res
         Ok(false) => Ok(Published::Unchanged),
         Err(error) => Err(Error::new(
             code::NOT_REGISTERED,
-            format!("No se pudo anotar Stalker como app instalada: {error}."),
+            format!("No se pudo anotar devyat como app instalada: {error}."),
         )),
     }
 }
@@ -137,10 +137,10 @@ pub fn register(
     .and_then(|record| Registration::register(folder, &record))
     .map(Some)
     .map_err(|error| match error.kind() {
-        ErrorKind::AlreadyExists => Error::new(code::ENGINE_RUNNING, "Stalker ya está abierto."),
+        ErrorKind::AlreadyExists => Error::new(code::ENGINE_RUNNING, "devyat ya está abierto."),
         _ => Error::new(
             code::NOT_REGISTERED,
-            format!("No se pudo anotar el motor de Stalker: {error}."),
+            format!("No se pudo anotar el motor de devyat: {error}."),
         ),
     })
 }

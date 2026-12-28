@@ -56,7 +56,7 @@ public sealed class StalkerPaths
         var local = QaRoot is not null
             ? Path.Combine(QaRoot, "AppData", "Local")
             : Absolute(environment("LOCALAPPDATA")) ?? throw new StalkerPathsException(StalkerPathsException.NoLocalFolder,
-                "Windows no dice dónde guardar los datos de Stalker (falta LOCALAPPDATA).");
+                "Windows no dice dónde guardar los datos de devyat (falta LOCALAPPDATA).");
         if (QaRoot is not null) videos = Path.Combine(QaRoot, "Videos");
         else if (string.IsNullOrEmpty(videos) && Absolute(environment("USERPROFILE")) is { } profile) videos = Path.Combine(profile, "Videos");
         if (string.IsNullOrEmpty(videos))

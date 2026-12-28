@@ -19,7 +19,7 @@ const CHANGES: u64 = 50;
 /// The projects of nüün that classify a note are asked for again when they are older, as in the Mac.
 const PROJECTS_AGE: Duration = Duration::from_secs(600);
 /// Who undoes from Configuración, in the log of changes.
-const PERSON: &str = "Tú, desde Stalker";
+const PERSON: &str = "Tú, desde devyat";
 
 pub(super) fn handle(engine: &Arc<Engine>, method: &str, params: &Params) -> Answer {
     match method {
@@ -252,7 +252,7 @@ fn app_name(app: &str) -> &str {
     match app {
         "nuun" => "nüün",
         "soundbender" => "SoundBender",
-        "stalker" => "Stalker",
+        "stalker" => "devyat",
         "fractos" => "Fractos",
         "neuf" => "Neuf",
         "kyu" => "Kyu",

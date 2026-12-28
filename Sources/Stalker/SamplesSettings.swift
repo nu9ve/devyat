@@ -176,7 +176,7 @@ struct SamplesSettings: View {
                 }
                 ForEach(samples.samples) { entry in row(entry) }
             } header: {
-                SectionHeader("Mis samples", count: samples.samples.count, loading: samples.adding, info: "Stalker copia cada sample a la carpeta Samples de su biblioteca (\(samples.library.folder.path)) y nunca depende del original. Hasta 30 s se copia entero; de un archivo más largo eliges un corte. Asignarlos a un pad llega con el sampler.") {
+                SectionHeader("Mis samples", count: samples.samples.count, loading: samples.adding, info: "devyat copia cada sample a la carpeta Samples de su biblioteca (\(samples.library.folder.path)) y nunca depende del original. Hasta 30 s se copia entero; de un archivo más largo eliges un corte. Asignarlos a un pad llega con el sampler.") {
                     IconButton("Agregar samples", systemImage: "plus") { samples.choose() }.disabled(samples.adding)
                     IconButton("Mostrar carpeta en Finder", systemImage: "folder") { samples.revealFolder() }
                 }
@@ -259,7 +259,7 @@ private struct CutSheet: View {
             let total = pending.probe.duration
             VStack(alignment: .leading, spacing: 14) {
                 Text("Elegir un corte").font(.headline)
-                Text("«\(pending.url.lastPathComponent)» dura \(SamplesSettings.time(total)). Stalker guarda sólo un corte de hasta 30 s.")
+                Text("«\(pending.url.lastPathComponent)» dura \(SamplesSettings.time(total)). devyat guarda sólo un corte de hasta 30 s.")
                     .fixedSize(horizontal: false, vertical: true)
                 LabeledContent("Desde") {
                     HStack {

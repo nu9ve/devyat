@@ -339,7 +339,7 @@ final class NotesModel: ObservableObject {
         switch rendered {
         case .failure(let error):
             note.transcriber?.cancel()
-            show("Nota sin guardar", status: "No se pudo guardar el audio de la nota: \(error.localizedDescription). Se reintenta al abrir Stalker.")
+            show("Nota sin guardar", status: "No se pudo guardar el audio de la nota: \(error.localizedDescription). Se reintenta al abrir devyat.")
         case .success(let audio):
             let duration = audio.duration
             reload()
@@ -517,7 +517,7 @@ final class NotesModel: ObservableObject {
     func undo(_ change: AgentChanges.Change) {
         Task.detached { [context = engineContext] in
             let engine = StalkerEngine.server(version: "app", context: context)
-            let request = #"{"id":1,"method":"agent_undo","params":{"change_id":"\#(change.id)","agent":"Tú, desde Stalker"}}"#
+            let request = #"{"id":1,"method":"agent_undo","params":{"change_id":"\#(change.id)","agent":"Tú, desde devyat"}}"#
             let reply = await engine.respond(Data(request.utf8))
             let ok = String(decoding: reply, as: UTF8.self).contains(#""ok":true"#)
             await MainActor.run {

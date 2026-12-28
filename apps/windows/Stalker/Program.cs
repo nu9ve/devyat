@@ -67,7 +67,7 @@ public static class Program
         Storage.Write("last-start-error.txt", $"{DateTimeOffset.UtcNow:O}\n{error}\n");
         Environment.ExitCode = 1;
         if (!Storage.IsQa)
-            Win32.ShowError(error is StalkerPathsException known ? known.Message : "Stalker no pudo abrir. El detalle quedó en " + Path.Combine(Storage.Root, "last-start-error.txt"));
+            Win32.ShowError(error is StalkerPathsException known ? known.Message : "devyat no pudo abrir. El detalle quedó en " + Path.Combine(Storage.Root, "last-start-error.txt"));
     }
 
     static bool RedirectToExisting()

@@ -137,7 +137,7 @@ const APPS: [AppWords; 9] = [
     ("curado", &[], &["curado", "curada"]),
     (
         "stalker",
-        &["stalker", "estalker"],
+        &["stalker", "estalker", "devyat", "deviat", "debiat"],
         &["stocker", "stalke", "stoker"],
     ),
     (

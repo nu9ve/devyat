@@ -63,8 +63,8 @@ static class TrayMenu
         menu.Add("Sonidos", () => Sounds.IsMuted = !Sounds.IsMuted, isChecked: !Sounds.IsMuted);
 
         menu.Rule();
-        menu.Add("Acerca de Stalker", actions.ShowAbout);
-        menu.Add("Salir de Stalker", shell.Quit);
+        menu.Add("Acerca de devyat", actions.ShowAbout);
+        menu.Add("Salir de devyat", shell.Quit);
         menu.Show(window, x, y);
     }
 

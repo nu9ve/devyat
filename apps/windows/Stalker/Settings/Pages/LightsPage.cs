@@ -61,15 +61,15 @@ public sealed class LightsPage : PageBase
             newTitle = text.Trim();
             ShowSave();
         }, showsName: true, width: 240, maximumLength: LightLook.MaximumTitle);
-        forSuite = new("Para toda la suite", on => isForSuite = on, info: "En la suite lo ven todas las apps, y nüün también lo edita; si no, sólo Stalker.");
+        forSuite = new("Para toda la suite", on => isForSuite = on, info: "En la suite lo ven todas las apps, y nüün también lo edita; si no, sólo devyat.");
         save = UI.Button("Guardar lo que hay ahora", Save);
         looks = new SectionCard("Looks",
-            "Un look es cómo quedan todas las luces del cuarto. «Poner» lo aplica; la estrella lo hace favorito: va primero en Stalker y, en el Launchpad, a la segunda fila de pads. Asigna looks, prender o el brillo a un control en Controles; una escena puede poner un look con lights en scenes.json. Mientras grabas, cada cambio va a scene.ndjson.")
+            "Un look es cómo quedan todas las luces del cuarto. «Poner» lo aplica; la estrella lo hace favorito: va primero en devyat y, en el Launchpad, a la segunda fila de pads. Asigna looks, prender o el brillo a un control en Controles; una escena puede poner un look con lights en scenes.json. Mientras grabas, cada cambio va a scene.ndjson.")
             .Add(lookRows).Add(missing).Add(UI.Rule()).Add(title, forSuite).Add(save);
 
         onAir = new("Look mientras grabas", id => Settings.Set(SettingKeys.OnAirLook, id.Length == 0 ? null : id, all => all with { OnAirLook = id.Length == 0 ? null : id }));
         onAirCard = new SectionCard("Al grabar",
-            "Al empezar a grabar, Stalker pone este look, como el letrero «EN EL AIRE». Al detener, todo vuelve a como estaba, con transición lenta. Si cambias una luz a mano mientras grabas, se queda como la dejaste.")
+            "Al empezar a grabar, devyat pone este look, como el letrero «EN EL AIRE». Al detener, todo vuelve a como estaba, con transición lenta. Si cambias una luz a mano mientras grabas, se queda como la dejaste.")
             .Add(onAir);
 
         targetRows = new(target => target.Id, TargetRow, "El agente no ve ninguna luz.", Glyphs.Light);
@@ -216,7 +216,7 @@ public sealed class LightsPage : PageBase
         {
             LookOrigin.Scene => "escena del puente",
             LookOrigin.Suite => "de la suite",
-            _ => "de Stalker",
+            _ => "de devyat",
         };
         var favorite = Notes.IconButton(look.Favorite ? Glyphs.StarOn : Glyphs.Star,
             look.Favorite ? $"Quitar «{look.Title}» de favoritos" : $"Hacer favorito «{look.Title}»",

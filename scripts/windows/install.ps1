@@ -1,12 +1,12 @@
-﻿# Instala Stalker en este equipo de desarrollo: empaqueta, firma, instala con StalkerSetup.exe --quiet y lo abre.
+﻿# Instala Stalker en este equipo de desarrollo: empaqueta, firma, instala con devyatSetup.exe --quiet y lo abre.
 # El Setup cierra un Stalker abierto con calma, y se niega si está grabando.
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\install.ps1 [-NoOpen] [-SkipEngine] [-SkipPackage]
-#   -SkipPackage instala el último StalkerSetup.exe que dejó package-msix.ps1.
+#   -SkipPackage instala el último devyatSetup.exe que dejó package-msix.ps1.
 param([switch]$NoOpen, [switch]$SkipEngine, [switch]$SkipPackage)
 . (Join-Path $PSScriptRoot 'lib.ps1')
 if (-not $SkipPackage) { & (Join-Path $PSScriptRoot 'package-msix.ps1') -SkipEngine:$SkipEngine }
-$exe = Join-Path $Dist 'setup\StalkerSetup.exe'
+$exe = Join-Path $Dist 'setup\devyatSetup.exe'
 if (-not (Test-Path $exe)) { throw "Falta ${exe}: corre sin -SkipPackage." }
 
 # Sólo se lee: agregarlo pide administrador, y eso lo decide la persona.
@@ -25,12 +25,12 @@ try {
     # Es un programa de ventana: sin -Wait, PowerShell sigue sin esperar su código.
     $setup = Start-Process -FilePath $exe -ArgumentList '--quiet' -Wait -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
     Get-Content $out, $err -Encoding UTF8
-    if ($setup.ExitCode -ne 0) { throw "StalkerSetup.exe terminó con el código $($setup.ExitCode)." }
+    if ($setup.ExitCode -ne 0) { throw "devyatSetup.exe terminó con el código $($setup.ExitCode)." }
 } finally { Remove-Item $out, $err -ErrorAction SilentlyContinue }
 
 $installed = Get-AppxPackage -Name $Identity
 if (-not $installed) { throw "El Setup terminó bien, pero Windows no muestra $Identity." }
-Write-Output "Instalado: Stalker $($installed.Version) en $($installed.InstallLocation)"
+Write-Output "Instalado: devyat $($installed.Version) en $($installed.InstallLocation)"
 if ($NoOpen) { return }
 $loose = @(Get-Process -Name 'Stalker' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and -not $_.Path.StartsWith($installed.InstallLocation, [StringComparison]::OrdinalIgnoreCase) })
 if ($loose.Count -gt 0) {

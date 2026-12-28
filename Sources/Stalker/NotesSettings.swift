@@ -17,7 +17,7 @@ enum NoteRow {
     static func confirmDelete(_ note: VoiceNote, delete: @escaping () -> Void) {
         let alert = NSAlert()
         alert.messageText = "¿Borrar esta nota?"
-        alert.informativeText = "Sale de la lista de Stalker y de las demás apps de la suite, y su texto se quita del registro de notas. La carpeta con el audio va a la Papelera."
+        alert.informativeText = "Sale de la lista de devyat y de las demás apps de la suite, y su texto se quita del registro de notas. La carpeta con el audio va a la Papelera."
         alert.addButton(withTitle: "Borrar")
         alert.addButton(withTitle: "Cancelar")
         alert.buttons.first?.hasDestructiveAction = true
@@ -126,7 +126,7 @@ struct NotesSettings: View {
                     Nu9veBanner(.info, message: "Este sistema no transcribe en vivo (hace falta macOS 26): las notas se guardan sólo con audio.")
                 }
             } header: {
-                SectionHeader("Voz a texto", info: "El idioma de las notas es distinto del de la interfaz. Se guarda como speech.language en ~/Library/Application Support/nu9ve/settings/apps/stalker.json; si Stalker no dice uno, se hereda el de esta Mac y luego el de la suite (español). La transcripción corre en tu Mac con el motor de voz de Apple; la primera vez en un idioma, macOS baja su modelo.")
+                SectionHeader("Voz a texto", info: "El idioma de las notas es distinto del de la interfaz. Se guarda como speech.language en ~/Library/Application Support/nu9ve/settings/apps/stalker.json; si devyat no dice uno, se hereda el de esta Mac y luego el de la suite (español). La transcripción corre en tu Mac con el motor de voz de Apple; la primera vez en un idioma, macOS baja su modelo.")
             }
             Section {
                 LabeledContent("Atajo", value: "⌘⇧8: un toque empieza y otro termina; mantenido, graba hasta soltar")
@@ -155,7 +155,7 @@ struct NotesSettings: View {
                     Nu9veBanner(.warning, message: problem)
                 }
             } header: {
-                SectionHeader("Tomar una nota", info: "Graba el micrófono del preset con su entrada, ganancia y limitador, como mic.wav, y la guarda en AAC. Si Stalker está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Si la app se cierra a mitad de una nota, se termina al volver a abrirla. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada o Configuración › Audio; una voz muy baja sólo se avisa. Una nota de menos de 0,7 s, sin señal, o sin voz ni texto no se guarda: así un toque sin querer del pad no deja notas vacías. La burbuja aparece en la pantalla del mouse con lo que se oye y el nivel de la voz; un clic en ella o en el fondo termina la nota. Mientras Stalker graba la pantalla no desenfoca, y ni la burbuja ni el fondo salen en el video.")
+                SectionHeader("Tomar una nota", info: "Graba el micrófono del preset con su entrada, ganancia y limitador, como mic.wav, y la guarda en AAC. Si devyat está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Si la app se cierra a mitad de una nota, se termina al volver a abrirla. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada o Configuración › Audio; una voz muy baja sólo se avisa. Una nota de menos de 0,7 s, sin señal, o sin voz ni texto no se guarda: así un toque sin querer del pad no deja notas vacías. La burbuja aparece en la pantalla del mouse con lo que se oye y el nivel de la voz; un clic en ella o en el fondo termina la nota. Mientras devyat graba la pantalla no desenfoca, y ni la burbuja ni el fondo salen en el video.")
             }
             Section {
                 if notes.recent.isEmpty {
@@ -168,7 +168,7 @@ struct NotesSettings: View {
                 }
             }
             Section {
-                Text("Al terminar de transcribir, cada nota toma etiquetas por cómo empieza: «Tarea: …», «Hay que…» o «Idea…» dan tipo:tarea o tipo:idea; «En curado, …» o «Para Stalker…», app:curado o app:stalker; «Claude, revisa…», para:claude; el nombre de un proyecto de nüün, proyecto:…")
+                Text("Al terminar de transcribir, cada nota toma etiquetas por cómo empieza: «Tarea: …», «Hay que…» o «Idea…» dan tipo:tarea o tipo:idea; «En curado, …» o «Para devyat…», app:curado o app:stalker; «Claude, revisa…», para:claude; el nombre de un proyecto de nüün, proyecto:…")
                     .font(.caption).foregroundStyle(.secondary)
                 LabeledContent("Apps de la suite", value: installedApps.isEmpty ? "ninguna instalada" : installedApps.joined(separator: ", "))
                 VStack(alignment: .leading, spacing: 4) {
@@ -190,7 +190,7 @@ struct NotesSettings: View {
                     Button("Clasificar las notas que ya hay") { notes.classifyAll() }.disabled(notes.store == nil)
                 }
             } header: {
-                SectionHeader("Clasificar", info: "Sin modelo y sin salir de tu Mac: Stalker compara la primera frase de la nota, sin mayúsculas ni acentos, con las apps instaladas de la suite (y lo que la transcripción hace con sus nombres: «Non» o «Nun» es nüün), los proyectos de nüün, los tipos y tus palabras. Una palabra sin etiqueta da tema:<palabra>; con «etiqueta = palabras», esa etiqueta. Las etiquetas van en la nota (sus tags), para revisarlas en la Bandeja o con stalker-session notes digest; las que Stalker no puso se quedan. Reclasificar las recalcula con el vocabulario de ahora.")
+                SectionHeader("Clasificar", info: "Sin modelo y sin salir de tu Mac: devyat compara la primera frase de la nota, sin mayúsculas ni acentos, con las apps instaladas de la suite (y lo que la transcripción hace con sus nombres: «Non» o «Nun» es nüün), los proyectos de nüün, los tipos y tus palabras. Una palabra sin etiqueta da tema:<palabra>; con «etiqueta = palabras», esa etiqueta. Las etiquetas van en la nota (sus tags), para revisarlas en la Bandeja o con stalker-session notes digest; las que devyat no puso se quedan. Reclasificar las recalcula con el vocabulario de ahora.")
             }
             Section {
                 Toggle("Los asistentes leen el texto de tus notas", isOn: $agentsReadText)
@@ -215,7 +215,7 @@ struct NotesSettings: View {
                     Button(allChanges ? "Ver menos" : "Ver todos (\(notes.changes.count))") { allChanges.toggle() }.buttonStyle(.link)
                 }
             } header: {
-                SectionHeader("Asistentes", info: "Con el agente nu9ve, un asistente como Claude Code lee tus notas y escribe notas nuevas de texto mientras Stalker está abierta (claude mcp add nu9ve -- nu9ve mcp). Las notas son personales: sin este interruptor sólo ve su forma. Escribir pide tu permiso la primera vez en cada sesión del asistente; cada nota que escribe queda aquí y se deshace, lo que la borra. Nada de esto graba ni borra grabaciones.")
+                SectionHeader("Asistentes", info: "Con el agente nu9ve, un asistente como Claude Code lee tus notas y escribe notas nuevas de texto mientras devyat está abierta (claude mcp add nu9ve -- nu9ve mcp). Las notas son personales: sin este interruptor sólo ve su forma. Escribir pide tu permiso la primera vez en cada sesión del asistente; cada nota que escribe queda aquí y se deshace, lo que la borra. Nada de esto graba ni borra grabaciones.")
             }
         }
         .formStyle(.grouped)
@@ -228,7 +228,7 @@ struct NotesSettings: View {
 
     /// How the suite writes its apps' names.
     static func appName(_ app: String) -> String {
-        ["nuun": "nüün", "soundbender": "SoundBender", "stalker": "Stalker", "fractos": "Fractos", "neuf": "Neuf", "kyu": "Kyu"][app] ?? app
+        ["nuun": "nüün", "soundbender": "SoundBender", "stalker": "devyat", "fractos": "Fractos", "neuf": "Neuf", "kyu": "Kyu"][app] ?? app
     }
 
     static func changeMeta(_ change: AgentChanges.Change, undone: Bool) -> String {

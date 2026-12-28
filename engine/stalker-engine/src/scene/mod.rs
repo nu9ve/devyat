@@ -375,7 +375,7 @@ impl Engine {
     fn stage(&self) -> Answer<Arc<dyn Stage>> {
         self.scene.stage().ok_or_else(|| {
             if self.shared.read(|state: &State| state.is_closing) {
-                return Failure::new(code::CLOSING, "Stalker se está cerrando.");
+                return Failure::new(code::CLOSING, "devyat se está cerrando.");
             }
             let problem = lock(&self.scene.now).stage_problem.clone();
             problem.map_or_else(

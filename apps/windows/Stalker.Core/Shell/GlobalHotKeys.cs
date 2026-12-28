@@ -232,7 +232,7 @@ public sealed class HotKeyThread : IHotKeyTarget, IDisposable
     public HotKeyThread()
     {
         using var ready = new ManualResetEventSlim();
-        thread = new Thread(() => Run(ready)) { IsBackground = true, Name = "Stalker: atajos" };
+        thread = new Thread(() => Run(ready)) { IsBackground = true, Name = "devyat: atajos" };
         thread.Start();
         ready.Wait();
     }

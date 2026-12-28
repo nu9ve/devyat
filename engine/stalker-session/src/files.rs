@@ -190,7 +190,7 @@ pub(crate) fn lock_file(path: &Path) -> Result<File> {
     let busy = |message: &str| Error::new(code::SESSION_BUSY, message);
     // A lock through a link would exclude nobody.
     if fs::symlink_metadata(path).is_ok_and(|entry| !entry.is_file()) {
-        return Err(busy("No se pudo abrir exclusión Stalker."));
+        return Err(busy("No se pudo abrir exclusión devyat."));
     }
     let mut options = File::options();
     options.read(true).write(true).create(true).truncate(false);
@@ -205,7 +205,7 @@ pub(crate) fn lock_file(path: &Path) -> Result<File> {
     match nu9ve_fs::lock(&file, LockMode::Exclusive, Duration::ZERO) {
         Ok(()) => Ok(file),
         Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-            Err(busy("Otra operación Stalker usa esta sesión/registro."))
+            Err(busy("Otra operación devyat usa esta sesión/registro."))
         }
         Err(error) => Err(storage("bloquear", path, &error)),
     }

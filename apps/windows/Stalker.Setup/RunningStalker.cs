@@ -15,7 +15,7 @@ static class RunningStalker
     /// <summary>La clase de la ventana oculta de la app (Stalker/Platform/MessageWindow.cs), donde escucha el fin de la sesión.</summary>
     const string MessageClass = "stalker.messages";
     const string App = "Stalker.exe";
-    const string Recording = "Stalker empezó a grabar. No lo cierro: detén la grabación y vuelve a intentar.";
+    const string Recording = "devyat empezó a grabar. No lo cierro: detén la grabación y vuelve a intentar.";
     const int LargestSignal = 64 * 1024;
 
     static readonly string? signal = SignalFile();
@@ -54,14 +54,14 @@ static class RunningStalker
     {
         if (IsRecording()) return Recording;
         var window = SetupNative.FindWindow(MessageClass, app.Id);
-        if (window == 0) return "No pude pedirle a Stalker que se cierre. Elige Salir en su ícono, junto al reloj.";
+        if (window == 0) return "No pude pedirle a devyat que se cierre. Elige Salir en su ícono, junto al reloj.";
         var engines = Processes().Where(process => process.Parent == app.Id).Select(process => process.Id).ToArray();
 
         if (SetupNative.Send(window, SetupNative.WM_QUERYENDSESSION, 0, SetupNative.ENDSESSION_CLOSEAPP, TimeSpan.FromSeconds(5)) is not { } agrees)
-            return "Stalker no responde. Elige Salir en su ícono, junto al reloj, y vuelve a intentar.";
+            return "devyat no responde. Elige Salir en su ícono, junto al reloj, y vuelve a intentar.";
         // Tiene algo por guardar, como una nota de voz: lo guarda y se cierra solo.
         if (agrees == 0)
-            return WaitUntilGone([app.Id, .. engines], TimeSpan.FromMinutes(2)) ? null : "Stalker sigue guardando. Espera a que termine y vuelve a intentar.";
+            return WaitUntilGone([app.Id, .. engines], TimeSpan.FromMinutes(2)) ? null : "devyat sigue guardando. Espera a que termine y vuelve a intentar.";
         if (IsRecording())
         {
             SetupNative.Send(window, SetupNative.WM_ENDSESSION, 0, SetupNative.ENDSESSION_CLOSEAPP, TimeSpan.FromSeconds(5));
@@ -74,7 +74,7 @@ static class RunningStalker
         if (!WaitUntilGone(engines, TimeSpan.FromSeconds(15)))
         {
             SetupNative.Send(window, SetupNative.WM_ENDSESSION, 0, SetupNative.ENDSESSION_CLOSEAPP, TimeSpan.FromSeconds(5));
-            return "El motor de Stalker sigue trabajando. Elige Salir en su ícono, junto al reloj, y vuelve a intentar.";
+            return "El motor de devyat sigue trabajando. Elige Salir en su ícono, junto al reloj, y vuelve a intentar.";
         }
         if (!Processes().Any(process => process.Id == app.Id && IsApp(process))) return null;
         try
@@ -84,8 +84,8 @@ static class RunningStalker
             process.WaitForExit(TimeSpan.FromSeconds(5));
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException) { } // Ya se fue.
-        catch (Win32Exception) { return "Windows no me dejó cerrar Stalker. Elige Salir en su ícono, junto al reloj."; }
-        return WaitUntilGone([app.Id], TimeSpan.FromSeconds(5)) ? null : "Stalker no se cerró. Elige Salir en su ícono, junto al reloj.";
+        catch (Win32Exception) { return "Windows no me dejó cerrar devyat. Elige Salir en su ícono, junto al reloj."; }
+        return WaitUntilGone([app.Id], TimeSpan.FromSeconds(5)) ? null : "devyat no se cerró. Elige Salir en su ícono, junto al reloj.";
     }
 
     static bool WaitUntilGone(uint[] processes, TimeSpan limit)

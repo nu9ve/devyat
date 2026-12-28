@@ -124,7 +124,7 @@ sealed class PanelView
             UI.Rule(),
             UI.Columns((UI.Button("Configuración…", () => shell.OpenSettings()), GridLength.Auto), (reveal, new GridLength(1, GridUnitType.Star))),
             unfinished,
-            UI.Button("Salir de Stalker", shell.Quit));
+            UI.Button("Salir de devyat", shell.Quit));
         Root.Padding = new Thickness(16);
         Update(isOpening: true);
     }

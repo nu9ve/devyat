@@ -159,7 +159,7 @@ final class AppModel: ObservableObject {
         }
         publishLibrary(alsoPrevious: library.movedFromOutput.map { [$0] } ?? [])
         if let root = Self.paths.qaRoot {
-            notice = "Modo QA: datos de Stalker en \(root.path). Las luces usan esa raíz salvo que se indique otro registro."
+            notice = "Modo QA: datos de devyat en \(root.path). Las luces usan esa raíz salvo que se indique otro registro."
         }
         engine.signal = signal
         engine.onFailure = { [weak self] message in
@@ -217,7 +217,7 @@ final class AppModel: ObservableObject {
         // The login item is system state shared with the production install.
         guard !Self.paths.isQA else { errorMessage = "En modo QA no se cambia el inicio de sesión."; return }
         guard Bundle.main.bundleURL.pathExtension == "app" else {
-            errorMessage = "Instala y abre Stalker.app para configurar el inicio de sesión."; return
+            errorMessage = "Instala y abre devyat.app para configurar el inicio de sesión."; return
         }
         do {
             if enabled { try SMAppService.mainApp.register() }
@@ -979,7 +979,7 @@ final class AppModel: ObservableObject {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true; panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
         panel.prompt = "Usar este motor de nüün"
-        panel.message = "Sin elegir, Stalker usa la nüün instalada. Elige nuun-engine (dentro de nuun.app) o, para desarrollo, nu9ve.py."
+        panel.message = "Sin elegir, devyat usa la nüün instalada. Elige nuun-engine (dentro de nuun.app) o, para desarrollo, nu9ve.py."
         panel.treatsFilePackagesAsDirectories = true
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }

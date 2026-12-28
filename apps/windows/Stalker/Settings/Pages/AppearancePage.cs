@@ -32,7 +32,7 @@ public sealed class AppearancePage : ISettingsPageView
     readonly List<(NuToggle Toggle, ThemeSkin Skin)> skins = [];
     readonly SegmentsRow<ThemeEra> era;
     readonly SwitchRow sounds;
-    readonly TextBlock silentWindows = Notes.Muted("Windows tiene el esquema de sonido «Sin sonidos» (Configuración › Sistema › Sonido › Más opciones), así que Stalker calla aunque estén encendidos aquí.");
+    readonly TextBlock silentWindows = Notes.Muted("Windows tiene el esquema de sonido «Sin sonidos» (Configuración › Sistema › Sonido › Más opciones), así que devyat calla aunque estén encendidos aquí.");
     readonly SliderRow volume;
     readonly SliderRow interfaceLevel;
     readonly SliderRow alertsLevel;
@@ -76,7 +76,7 @@ public sealed class AppearancePage : ISettingsPageView
         interfaceLevel = new("Interfaz", 0, 100, 1, Percent, value => SetSoon(all => all.WithMix(SoundCategory.Interface, value / 100)));
         alertsLevel = new("Resultados", 0, 100, 1, Percent, value => SetSoon(all => all.WithMix(SoundCategory.Alerts, value / 100)));
         whilePlaying = new("Al reproducir o grabar", quiet => SetSounds(all => all with { QuietWhilePlaying = quiet }), [(false, "Seguir sonando"), (true, "Callar")],
-            info: "Vale mientras Stalker reproduce una nota o un sample, o prueba el micrófono.");
+            info: "Vale mientras devyat reproduce una nota o un sample, o prueba el micrófono.");
         var sound = new SectionCard("Sonidos",
             "Suenan con la voz del skin: la burbuja de nota al entrar y al reventar, Grabar antes de empezar y la sesión guardada después de terminar (nunca dentro del video), los marcadores, y las ventanas y páginas de Configuración. «Sonidos mientras se graba» está en Grabación.")
             .Add(sounds).Add(silentWindows).Add(volume, interfaceLevel, alertsLevel, whilePlaying);
@@ -177,7 +177,7 @@ public sealed class AppearancePage : ISettingsPageView
         name.Foreground = theme.Brush("accentText");
         AutomationProperties.SetName(name, StalkerLook.SpokenName);
         AutomationProperties.SetHeadingLevel(name, Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level2);
-        var words = UI.Text("«nueve» en ruso · la identidad de Stalker", TextRole.Muted);
+        var words = UI.Text("«nueve» en ruso · de ahí el nombre devyat", TextRole.Muted);
         words.VerticalAlignment = VerticalAlignment.Bottom;
         words.Margin = new Thickness(0, 0, 0, 5);
         var line = UI.Row(10, name);

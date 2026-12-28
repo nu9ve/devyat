@@ -358,7 +358,7 @@ public struct SpeechLanguageSetting: Sendable {
     /// What Settings says about where a value comes from.
     public static func origin(_ layer: Settings.Layer) -> String {
         switch layer {
-        case .app, .profileApp: "de Stalker"
+        case .app, .profileApp: "de devyat"
         case .profile: "del perfil"
         case .machine: "de esta Mac"
         case .default: "de la suite"

@@ -114,7 +114,7 @@ static unsafe partial class Win32
     private static partial int MessageBoxW(nint owner, string text, string title, uint type);
 
     /// <summary>For what fails before there is a theme or a window. It waits for the person.</summary>
-    public static void ShowError(string text) => _ = MessageBoxW(0, text, "Stalker", 0x10);
+    public static void ShowError(string text) => _ = MessageBoxW(0, text, "devyat", 0x10);
 
     // ---------- The end of the session ----------
 

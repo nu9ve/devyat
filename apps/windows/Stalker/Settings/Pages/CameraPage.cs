@@ -53,7 +53,7 @@ public sealed class CameraPage : PageBase
         picture = new(services);
         scene = new("Escena", id => Do(client => client.SceneSelectAsync(id)));
         var preview = new SectionCard("Así sale",
-            "La escena en vivo, igual que en la ventana de escena: pantalla, cámara y recuadro con su forma. Sólo corre mientras ves esta página o la ventana; con la cámara encendida, el ícono de Stalker lo dice. El panel y Configuración no salen en la pantalla de la escena, y donde se ve la propia ventana de escena queda un hueco oscuro.")
+            "La escena en vivo, igual que en la ventana de escena: pantalla, cámara y recuadro con su forma. Sólo corre mientras ves esta página o la ventana; con la cámara encendida, el ícono de devyat lo dice. El panel y Configuración no salen en la pantalla de la escena, y donde se ve la propia ventana de escena queda un hueco oscuro.")
             .Add(picture, problems, scene);
 
         camera = new("Cámara", ChooseCamera);
@@ -78,7 +78,7 @@ public sealed class CameraPage : PageBase
 
         window = UI.Button("Abrir ventana de escena", () => Do(client => client.SceneWindowAsync(!State.Scene.WindowOpen)));
         var use = new SectionCard("Usarla",
-            "Para una videollamada o un streaming, comparte la ventana de escena como ventana en Zoom, Meet, el navegador u OBS. Esas apps todavía no ven a Stalker como una cámara.")
+            "Para una videollamada o un streaming, comparte la ventana de escena como ventana en Zoom, Meet, el navegador u OBS. Esas apps todavía no ven a devyat como una cámara.")
             .Add(window);
 
         ofLayer = [shape, size, radius, feather, shadow];

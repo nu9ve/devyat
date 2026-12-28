@@ -1,6 +1,6 @@
 # Manual de devyat
 
-**devyat** es el nombre público de la app; en tu computadora todavía dice Stalker, y así la llama este documento.
+Hasta el 28 de diciembre de 2026 la app se llamaba Stalker, y sus carpetas lo conservan: tus permisos, tus ajustes y tus grabaciones siguen donde estaban.
 
 Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README](../README.es.md). Describe la Mac; lo de Windows está en [su sección](#stalker-en-windows). Para compilarla: [desarrollo](desarrollo.md).
 
@@ -17,7 +17,7 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   y además del PiP están los de Clipper (`split_focus`, `doors`, `diptych`, pantalla o
   cámara completa…), con un dibujo de cómo quedará. Cada gesto deja una línea en
   `scene.ndjson` (`pip_layout`, `stalker-clipper` 1.7) para que Clipper empiece con la
-  cámara ahí. Stalker deja
+  cámara ahí. devyat deja
   fuera de la captura y de `events.ndjson` sus propias ventanas. En Grabación →
   Pantalla se cambia por sólo el tiempo, o nada.
 - **Notas de voz (⌘⇧8, el pad):** un toque empieza y otro termina; mantenido, graba
@@ -30,7 +30,7 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   guarda, y al guardar se corta el silencio del principio y del final. Cada nota es un
   elemento `note` (`nu9ve-items-v1`) con su audio y su transcripción, que nüün y nove leen.
 - **Las notas se clasifican solas, sin modelo y sin salir de la Mac:** al llegar la
-  transcripción, Stalker lee la primera frase y pone etiquetas en la nota: «Tarea: …» o
+  transcripción, devyat lee la primera frase y pone etiquetas en la nota: «Tarea: …» o
   «Hay que…» da `tipo:tarea`; «En curado, …», `app:curado`; «Claude, revisa…»,
   `para:claude`; el nombre de un proyecto de nüün, `proyecto:<slug>`; tus palabras de
   Configuración › Notas de voz › Clasificar, `tema:<palabra>`. Compara sin mayúsculas ni
@@ -43,15 +43,15 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   sesión…”. Con proyecto la carpeta toma el nombre del archivo de media de
   n-creator-utils (`26OCT24-195850_STALKER_03-48_MX-PROYECTO[].stalker`) y el
   manifest guarda `project`. “Sugerencias” ofrece el último proyecto de
-  Stalker y los proyectos de n-creator-utils (importaciones de SD); nunca se
+  devyat y los proyectos de n-creator-utils (importaciones de SD); nunca se
   aplica uno solo. Sin proyecto todo funciona como antes.
 - **Biblioteca con espacio a la vista:** el panel muestra el espacio libre y
   los minutos aproximados con el preset; con menos de 30 min (o 2 GB) pide
   confirmación antes de grabar.
 - **Archivo y liberación con nüün:** consulta copias verificadas con `media captures`.
   Para retirar originales abre nüün, cuyo plan revisa dependencias y reenlace de
-  Clipper. Stalker ya no mueve sesiones directamente a la Papelera.
-- **Inicio y memoria:** opción “Abrir Stalker al iniciar sesión” en Configuración;
+  Clipper. devyat ya no mueve sesiones directamente a la Papelera.
+- **Inicio y memoria:** opción “Abrir devyat al iniciar sesión” en Configuración;
   recuerda el proyecto pendiente y la última sesión. Detecta sesiones incompletas
   en la biblioteca actual y anteriores; no reinicia grabaciones automáticamente.
 - **Respaldos compactos opcionales:** captura PCM fragmentado y, al detener,
@@ -108,8 +108,8 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   CoreMIDI, y encendido sólo escucha eventos.
   Con el agente de la suite (`nu9ve agent` 0.3.0, [`nu9ve-surface-v1`](../vendor/nu9ve-core/contracts/nu9ve-surface-v1.md)),
   el aparato lo maneja el agente y sirve a varias apps: la página sigue a la app
-  del frente y, mientras Stalker graba, «Record» y «Click» siguen siendo suyos.
-  Sin agente, Stalker lo abre solo.
+  del frente y, mientras devyat graba, «Record» y «Click» siguen siendo suyos.
+  Sin agente, devyat lo abre solo.
 - **Configuración por grupos:** Grabar (Grabación, Audio, Teclado y mouse, Video), En vivo (Cámara,
   Escena, Luces, Controles, Samples) y Sistema (Almacenamiento con nüün dentro, Inicio, Apariencia). Las
   páginas con algo en vivo van en dos columnas (opciones a la izquierda, vista previa o medidores a la
@@ -132,19 +132,19 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   PiP en «Double» y «Duplicate» (con un mapa nuevo o «Volver a fábrica»).
 - **Luces de la suite (L1, `nu9ve-lights-v1`):** con el agente 0.4.0, Configuración → Luces muestra
   los puentes Hue (con «Emparejar»: pulsar el botón del puente en 30 s), las luces y los looks de
-  Stalker y de la suite, con favoritos y «Guardar lo que hay ahora». Acciones para un pad:
+  devyat y de la suite, con favoritos y «Guardar lo que hay ahora». Acciones para un pad:
   `lights.look.select` (un look, con su transición o `look/slow`), `lights.toggle` y
   `lights.brightness` (pasos de 25 %). El LED del pad toma el color exacto del look o de lo que muestra
   la luz (`#rrggbb` en `rgb`, el SysEx RGB del Launchpad Pro); un perfil sin RGB o un agente
   anterior al 0.4.1 muestra el más cercano de los nueve. Una escena puede poner un look con `"lights": {"look", "transition"}` en `scenes.json`, y
-  grabando cada cambio va a `scene.ndjson` como línea `lights`. Todo pasa por el agente: Stalker
+  grabando cada cambio va a `scene.ndjson` como línea `lights`. Todo pasa por el agente: devyat
   nunca le habla al puente. Sin agente 0.4.0, no hay pestaña ni acciones.
   **Favoritos en el Launchpad:** los looks marcados con ★ van solos, en orden, a la segunda fila de pads
   (`pad-2-1` a `pad-2-8`; la de abajo sigue con las escenas). Un pad de esa fila con otra acción la conserva
   y los favoritos lo saltan; uno con un look sigue a los favoritos. Sin el agente no se toca la fila.
-  **Al grabar** (L2, «EN EL AIRE»): en Luces se elige un look que Stalker pone con la retención
+  **Al grabar** (L2, «EN EL AIRE»): en Luces se elige un look que devyat pone con la retención
   `stalker-recording` mientras graba; al detener la suelta con «Lenta» y el agente devuelve lo que había,
-  salvo lo que la persona cambió a mano. Por omisión, ninguno. Si Stalker se cerró grabando, suelta la
+  salvo lo que la persona cambió a mano. Por omisión, ninguno. Si devyat se cerró grabando, suelta la
   retención que quedó cuando vuelve a ver al agente.
 - **Eficiente:** nada corre en reposo. La cola de muestras sólo escribe; el
   disco y el manifest se atienden en otra cola. Captura 420v (la mitad de
@@ -166,7 +166,7 @@ pide ni se graba al abrir la app. Los permisos aparecen al necesitarlos:
 | Carpeta elegida | La primera vez que se guarda en una carpeta protegida (Descargas, Escritorio, un disco externo) |
 
 Si un permiso aparece concedido en Ajustes pero la app no lo ve: salir de
-Stalker, quitar sus entradas viejas (o `tccutil reset ScreenCapture
+devyat, quitar sus entradas viejas (o `tccutil reset ScreenCapture
 app.nu9ve.stalker`), abrir la app, conceder y volver a abrirla.
 
 ## Usarla
@@ -192,7 +192,7 @@ sección y el marco. Arriba, en una sola fila junto a los botones de ventana (`m
 la identidad, el estado y «Iniciar grabación»; con un skin de barra propia, esa fila va debajo. Los monitores y la vista previa sólo corren mientras esa
 ventana está abierta.
 
-**Apariencia «Девять»** («nueve» en ruso; la app se sigue llamando Stalker):
+**Apariencia «Девять»** («nueve» en ruso, de ahí devyat):
 tema de la suite (`Nu9veTheme`) en Configuración, «Acerca de» y el panel de la
 barra, incluida la barra de título. Modo sistema/claro/oscuro, color con presets
 Красный (rojo constructivista, por defecto), Зона, Сепия y Бетон o uno propio, y
@@ -221,12 +221,12 @@ tiene), **Entrada** (“Entrada 1 · mono” para un micrófono en la entrada 1)
 | Ganancia fija | Sube/baja N dB; medidores y prueba muestran exactamente el resultado | Setup estable |
 | Automático al detener | Mide toda la toma y aplica una sola ganancia para que el habla quede en el objetivo (por defecto -12 dBFS) | Niveles que varían entre sesiones |
 
-Con **Probar 3 s** Stalker mide tu voz y sugiere la ganancia; “Usar como
+Con **Probar 3 s** devyat mide tu voz y sugiere la ganancia; “Usar como
 ganancia fija” la aplica. El limitador evita picos por encima de -1 dBFS.
 La ganancia de entrada de la interfaz sigue siendo lo primero: digital sube
 también el ruido.
 
-## Stalker en Windows
+## devyat en Windows
 
 Graba lo mismo y deja la misma carpeta de sesión para Clipper. Un motor en Rust
 (`stalker-engine.exe`) graba y guarda, y una app en WinUI 3 (`Stalker.exe`) pone el ícono,
@@ -244,7 +244,7 @@ Privacidad y seguridad.
 | --- | --- |
 | Ctrl+Mayús+9 | Graba o detiene. También con un clic en el ícono rojo, junto al reloj |
 | Ctrl+Mayús+8 | Nota de voz: un toque empieza y otro termina; mantenido, graba hasta soltar |
-| Ctrl+Mayús+0 | Abre o cierra la ventana de escena, con Stalker al frente |
+| Ctrl+Mayús+0 | Abre o cierra la ventana de escena, con devyat al frente |
 
 Si otra app ya tiene un atajo, el panel lo dice.
 
@@ -271,7 +271,7 @@ Desinstalar no borra ninguna de las tres.
 - Lo que tecleas en una ventana de administrador no se registra: Windows no lo deja ver.
 
 **Por consola**, `stalker-engine` tiene los comandos de [recuperación](#cli-de-recuperación) y de
-notas, y graba sin abrir la app. Funciona en cualquier terminal con Stalker instalado:
+notas, y graba sin abrir la app. Funciona en cualquier terminal con devyat instalado:
 
 ```powershell
 stalker-engine record --seconds 60        # con el preset elegido; Ctrl+C detiene y guarda antes
@@ -303,7 +303,7 @@ sincronizan todos los archivos a disco y, con proyecto, se renombra la carpeta
 (rename atómico, `-2[]` si el nombre existe). La única escritura posterior es
 poner o cambiar el proyecto mediante retitle coordinado con nüün: requiere
 exclusión vigente de editor/catálogo, planes y dependencias comprobados y CAS
-sobre el manifest. `archived: false` por sí solo no autoriza escribir. Stalker
+sobre el manifest. `archived: false` por sí solo no autoriza escribir. devyat
 conserva el escritor exclusivo de manifest y bundle; tags del catálogo no los
 modifican. Una interrupción deja un journal pendiente, nunca un éxito parcial.
 Una sesión archivada o referenciada por Clipper no se reescribe. Si se corta antes, la sesión queda
@@ -341,7 +341,7 @@ No borrar journals ni usar `archived:false` como desbloqueo.
 El protocolo es de nüün: [stalker-retitle-v1](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md).
 
 Para capturas archivadas o referenciadas, nüün ya ofrece `media publish-revision`:
-crea una copia nueva, solicita el patch de Stalker y publica recibos/historial.
+crea una copia nueva, solicita el patch de devyat y publica recibos/historial.
 Después Clipper CLI/TUI requiere plan y adopción explícita. La copia anterior
 se conserva y las colas antiguas siguen bloqueando retiro. La UI oculta las
 acciones sin capacidades disponibles; grabar y recuperar sigue siendo local.
@@ -378,10 +378,10 @@ stalker-session notes digest --tag app:    # todas las de alguna app
 ```
 
 `--since` acepta `12h`, `1d`, `2w`, un día (`2026-12-14`) o una fecha RFC 3339. Las notas
-sin etiqueta van al final. Reclasificar recalcula sólo las etiquetas de Stalker (`para:`,
+sin etiqueta van al final. Reclasificar recalcula sólo las etiquetas de devyat (`para:`,
 `tipo:`, `app:`, `proyecto:`, `tema:`) y deja las demás. `NU9VE_ITEMS_DIR` apunta a otra
 carpeta de elementos (una copia, para probar). En el bundle, `stalker-session` es
-`Stalker.app/Contents/MacOS/stalker-session` y lee las palabras propias de la app.
+`devyat.app/Contents/MacOS/stalker-session` y lee las palabras propias de la app.
 
 ## Configuración
 
@@ -404,13 +404,13 @@ carpeta de elementos (una copia, para probar). En el bundle, `stalker-session` e
 - Proyecto anterior, borrador pendiente, última sesión, país por defecto y, si se eligió a mano, la ruta
   del motor de nüün se guardan en `presets.json`.
 - **nüün por el registro de la suite** ([`nu9ve-registry-v1` §10](../vendor/nu9ve-core/contracts/nu9ve-registry-v1.md)):
-  Stalker usa el motor que la nüün instalada anota al arrancar en
+  devyat usa el motor que la nüün instalada anota al arrancar en
   `~/Library/Application Support/nu9ve/installed/nuun.json`, comprobado dentro de su bundle y con su firma
   (`InstalledApps.find`). No busca en `/Applications`, el `PATH` ni un checkout: si nüün no está, lo dice
   («no está instalada» o «su motor no pasó la comprobación»). Todo va por `nuun-engine serve` con `EngineClient`,
   un hijo que vive lo que dura la llamada: `projects`, `integration_capabilities`, `captures`, `retitle_operations`
   y la escritura `retitle_capture`, que nüün acepta de otra app con su mismo candado (desde nüün `5eb2dee`, build
-  `0faabe8cbf00`). Stalker ya no usa `rpc`. `NUUN_ENGINE` (absoluta) o el motor elegido en Configuración ganan, para
+  `0faabe8cbf00`). devyat ya no usa `rpc`. `NUUN_ENGINE` (absoluta) o el motor elegido en Configuración ganan, para
   QA y desarrollo; un `nu9ve.py` elegido a mano sigue siendo la CLI de Python de las pruebas de puente.
 - Si los presets están dañados o son de una versión futura, se conserva el
   archivo y se bloquea grabar hasta restablecer (con copia de respaldo).
@@ -418,7 +418,7 @@ carpeta de elementos (una copia, para probar). En el bundle, `stalker-session` e
 ## Qué avisa a otras apps
 
 **Señal de grabación** ([`nu9ve-recording-v1`](../vendor/nu9ve-core/contracts/nu9ve-recording-v1.md)):
-Stalker avisa a las demás apps de la suite que está grabando, para que callen sus
+devyat avisa a las demás apps de la suite que está grabando, para que callen sus
 sonidos y avisos y alineen su línea de tiempo. Escribe
 `~/Library/Application Support/nu9ve/recording/stalker.json` sólo al cambiar de
 estado: `preparing` desde la cuenta atrás, `recording` en cuanto fija el epoch,
@@ -426,7 +426,7 @@ estado: `preparing` desde la cuenta atrás, `recording` en cuanto fija el epoch,
 la notificación distribuida `app.nu9ve.recording.changed`. Lleva el `session_id`
 del manifiesto (en minúsculas), el epoch del reloj de host y qué tipos de fuente
 graba (`screen`, `system_audio`, `microphone`), nunca rutas, proyecto ni qué
-pantalla o micrófono. Al salir borra el archivo; si Stalker muere grabando, el
+pantalla o micrófono. Al salir borra el archivo; si devyat muere grabando, el
 archivo queda, pero su proceso ya no está vivo y no cuenta. En QA va dentro de
 `STALKER_QA_ROOT` (o en `NU9VE_RECORDING_DIR`, si es absoluta), así que nunca calla
 a las apps de verdad. Un fallo al escribirla se anota en el registro del sistema

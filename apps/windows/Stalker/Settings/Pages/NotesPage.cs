@@ -100,7 +100,7 @@ public sealed class NotesPage : PageBase
             "Al guardar, el audio empieza poco antes de la primera palabra y termina poco después de la última, con un margen de 0,2 s. Si el recorte falla, la nota se guarda entera.");
         keys = new ValueRow("Atajo");
         var take = new SectionCard("Tomar una nota",
-            "Graba el micrófono del preset con su entrada, ganancia y limitador. Si Stalker está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada. El texto se escribe al guardarla, con un modelo de esta computadora; si estás grabando, cuando termine la grabación. Una nota de menos de 0,7 s o sin señal no se guarda. Si Stalker se cierra a mitad de una, se termina al volver a abrirlo. La burbuja aparece en la pantalla del mouse; un clic en ella o en el fondo termina la nota.")
+            "Graba el micrófono del preset con su entrada, ganancia y limitador. Si devyat está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada. El texto se escribe al guardarla, con un modelo de esta computadora; si estás grabando, cuando termine la grabación. Una nota de menos de 0,7 s o sin señal no se guarda. Si devyat se cierra a mitad de una, se termina al volver a abrirlo. La burbuja aparece en la pantalla del mouse; un clic en ella o en el fondo termina la nota.")
             .Add(speech, problem,
                 keys,
                 new ValueRow("Controlador", "«Nota de voz» en Controles, en sus dos formas: alternar o mantener para hablar"),
@@ -120,15 +120,15 @@ public sealed class NotesPage : PageBase
         var example = UI.Text("orden y caos  ·  cliente = cliente, la marca  ·  app:kyu = cu, kiu", TextRole.Mono, 12);
         example.TextWrapping = TextWrapping.Wrap;
         var classifyCard = new SectionCard("Clasificar",
-            "Sin modelo y sin salir de tu computadora: Stalker compara la primera frase del texto de la nota, sin mayúsculas ni acentos, con las apps de la suite, los proyectos de nüün, los tipos («Tarea: …», «Idea…») y tus palabras. Una palabra sola da tema:<palabra>; con «etiqueta = palabras», esa etiqueta. Las etiquetas que Stalker no puso se quedan.")
-            .Add(Notes.Muted("Al terminar de transcribir, cada nota toma etiquetas por cómo empieza: «Tarea: …», «Hay que…» o «Idea…» dan tipo:tarea o tipo:idea; «En curado, …» o «Para Stalker…», app:curado o app:stalker; «Claude, revisa…», para:claude; el nombre de un proyecto de nüün, proyecto:…"))
+            "Sin modelo y sin salir de tu computadora: devyat compara la primera frase del texto de la nota, sin mayúsculas ni acentos, con las apps de la suite, los proyectos de nüün, los tipos («Tarea: …», «Idea…») y tus palabras. Una palabra sola da tema:<palabra>; con «etiqueta = palabras», esa etiqueta. Las etiquetas que devyat no puso se quedan.")
+            .Add(Notes.Muted("Al terminar de transcribir, cada nota toma etiquetas por cómo empieza: «Tarea: …», «Hay que…» o «Idea…» dan tipo:tarea o tipo:idea; «En curado, …» o «Para devyat…», app:curado o app:stalker; «Claude, revisa…», para:claude; el nombre de un proyecto de nüün, proyecto:…"))
             .Add(suiteApps, topics).Add(example).Add(wrongTopics).Add(classify).Add(classified);
 
         agents = Switch("Los asistentes leen el texto de tus notas", SettingKeys.AgentsNotesText, (all, on) => all with { AgentsNotesText = on });
         changeRows = new(change => change.Id, ChangeLine, "Ningún asistente ha escrito notas.", Glyphs.Agent);
         allChanges = UI.Button("Ver todos", () => { showsAllChanges = !showsAllChanges; Refresh(); });
         var agentsCard = new SectionCard("Asistentes",
-            "Con el agente nu9ve, un asistente como Claude Code lee tus notas y escribe notas nuevas de texto mientras Stalker está abierta. Las notas son personales: sin este interruptor sólo ve su forma. Cada nota que escribe queda aquí y se deshace, lo que la borra. Nada de esto graba ni borra grabaciones.")
+            "Con el agente nu9ve, un asistente como Claude Code lee tus notas y escribe notas nuevas de texto mientras devyat está abierta. Las notas son personales: sin este interruptor sólo ve su forma. Cada nota que escribe queda aquí y se deshace, lo que la borra. Nada de esto graba ni borra grabaciones.")
             .Add(agents, changeRows).Add(allChanges);
 
         cards = [take, notesCard, classifyCard, agentsCard];
@@ -299,7 +299,7 @@ public sealed class NotesPage : PageBase
     {
         if (Root.XamlRoot is not { } root) return;
         if (!await NuDialog.ConfirmAsync(root, "¿Eliminar esta nota?",
-            "Sale de la lista de Stalker y de las demás apps de la suite. Su carpeta, con el audio, va a la Papelera de reciclaje, y su texto se quita del registro de notas.", "Eliminar", destructive: true)) return;
+            "Sale de la lista de devyat y de las demás apps de la suite. Su carpeta, con el audio, va a la Papelera de reciclaje, y su texto se quita del registro de notas.", "Eliminar", destructive: true)) return;
         // Windows does not move a file that is playing.
         if (player.Playing == note.Id) player.Stop();
         await AskAsync(client => client.NoteDeleteAsync(note.Id));

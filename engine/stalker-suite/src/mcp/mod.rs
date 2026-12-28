@@ -91,7 +91,7 @@ impl NotesEngine<'_> {
             _ if METHODS.contains(&method) => self.run(method, params, params, Caller::App, key),
             _ => Err(Error::new(
                 code::UNKNOWN_METHOD,
-                format!("El motor de Stalker no conoce {method}."),
+                format!("El motor de devyat no conoce {method}."),
             )),
         }
     }
@@ -101,7 +101,7 @@ impl NotesEngine<'_> {
         let tool = TOOLS
             .iter()
             .find(|tool| params["tool"] == tool.name)
-            .ok_or_else(|| Error::new(code::UNKNOWN_TOOL, "Stalker no tiene esa herramienta."))?;
+            .ok_or_else(|| Error::new(code::UNKNOWN_TOOL, "devyat no tiene esa herramienta."))?;
         let none = json!({});
         let arguments = params.get("arguments").unwrap_or(&none);
         let given = arguments
@@ -117,7 +117,7 @@ impl NotesEngine<'_> {
         if tool.level == Level::Edit && params["grant"] != "edit" {
             return Err(Error::new(
                 code::PERMISSION_REQUIRED,
-                "Escribir en Stalker necesita el permiso de edición de la persona.",
+                "Escribir en devyat necesita el permiso de edición de la persona.",
             ));
         }
         self.run(tool.name, arguments, params, Caller::Assistant, key)

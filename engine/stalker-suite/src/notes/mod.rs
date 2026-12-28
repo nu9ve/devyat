@@ -312,7 +312,7 @@ fn write_error(error: WriterError) -> Error {
         // What `nu9ve_fs::lock` gives when its time runs out.
         WriterError::Io(error) if error.kind() == std::io::ErrorKind::WouldBlock => Error::new(
             code::ENGINE_BUSY,
-            "Otro proceso de Stalker escribe las notas; inténtalo de nuevo.",
+            "Otro proceso de devyat escribe las notas; inténtalo de nuevo.",
         ),
         error => Error::new(
             code::WRITE_FAILED,

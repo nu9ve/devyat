@@ -44,18 +44,18 @@ public sealed class StoragePage : PageBase
         AutomationProperties.SetName(change, "Cambiar la carpeta de las sesiones");
         reveal = new("Mostrar en el Explorador al terminar", on => Services.Run(client => client.LibrarySetRevealAsync(on)));
         var library = new SectionCard("Biblioteca de sesiones",
-            "Cada grabación crea una carpeta .stalker con screen.mp4, mic.wav, events.ndjson y highlights.json si aplica, manifest.json y sources/ con los originales. Sin proyecto se llama Stalker_fecha.stalker; con proyecto toma el nombre del archivo de media (26OCT24-195850_STALKER_03-48_MX-PROYECTO[].stalker). Cambiar la carpeta no mueve las sesiones existentes. La ruta se publica para nüün en library.json, en la carpeta de datos de Stalker.")
+            "Cada grabación crea una carpeta .stalker con screen.mp4, mic.wav, events.ndjson y highlights.json si aplica, manifest.json y sources/ con los originales. Sin proyecto se llama Stalker_fecha.stalker; con proyecto toma el nombre del archivo de media (26OCT24-195850_STALKER_03-48_MX-PROYECTO[].stalker). Cambiar la carpeta no mueve las sesiones existentes. La ruta se publica para nüün en library.json, en la carpeta de datos de devyat.")
             .Add(new SettingRow("Carpeta", change, staysBeside: true)).Add(folder).Add(UI.Columns((spaceIcon, GridLength.Auto), (space, new GridLength(1, GridUnitType.Star)))).Add(reveal);
 
         review = UI.Button("Revisar", Review);
         var changeEngine = UI.Button("Cambiar…", ChooseEngine);
         AutomationProperties.SetName(changeEngine, "Cambiar el motor de nüün");
         ownEngine = UI.Button("Buscarlo solo", () => UseEngine(null));
-        AutomationProperties.SetName(ownEngine, "Dejar que Stalker busque el motor de nüün");
+        AutomationProperties.SetName(ownEngine, "Dejar que devyat busque el motor de nüün");
         openNuun = UI.Button("Abrir nüün para archivar o liberar…", () => _ = Launcher.LaunchUriAsync(Nuun));
         openNuun.Visibility = Visibility.Collapsed;
         archive = new SectionCard("Archivo con nüün",
-            "Opcional. Consulta qué sesiones tienen copia de archivo verificada. Para liberar espacio, nüün revisa las dependencias y el reenlace de Clipper antes de retirar los originales; Stalker nunca los borra.")
+            "Opcional. Consulta qué sesiones tienen copia de archivo verificada. Para liberar espacio, nüün revisa las dependencias y el reenlace de Clipper antes de retirar los originales; devyat nunca los borra.")
             .Add(new SettingRow("Revisar una carpeta", UI.Row(6, Notes.IconButton(Glyphs.Folder, "Otra carpeta", ChooseReviewed), review), staysBeside: true))
             .Add(reviewed).Add(answer).Add(UI.Row(8, openNuun))
             .Add(engineState).Add(engineMessage)
@@ -124,7 +124,7 @@ public sealed class StoragePage : PageBase
         {
             NuunState.Ready => "Listo",
             NuunState.NotFound => "No se encontró",
-            NuunState.Incompatible => "Esta versión no sirve con Stalker",
+            NuunState.Incompatible => "Esta versión no sirve con devyat",
             _ => "No responde",
         };
         engineState.Set(status.Version is { Length: > 0 } version ? $"{state} · versión {version}" : state);
