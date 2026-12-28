@@ -15,6 +15,19 @@ target_dir="${DEVYAT_INSTALL_DIR:-$HOME/Applications}"
 target="$target_dir/devyat.app"
 former="$target_dir/Stalker.app"
 
+# The certificate of the release when this Mac has it: macOS ties the permissions to the signature, and with the same
+# one a build from source and the .dmg are the same app. Without it, build-app.sh chooses as always.
+if [[ -z "${DEVYAT_SIGNING_IDENTITY:-}${NU9VE_SIGN_IDENTITY:-}" && "${DEVYAT_AD_HOC:-}" != "1" ]]; then
+    distribution=("${(@f)$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Developer ID Application:/ {print $2}')}")
+    distribution=(${distribution:#})
+    if (( ${#distribution} == 1 )); then
+        export DEVYAT_SIGNING_IDENTITY="${distribution[1]}"
+        print "Firma: Developer ID Application (${distribution[1][1,8]}…), la de la release"
+    elif (( ${#distribution} > 1 )); then
+        print -u2 "Aviso: hay ${#distribution} identidades «Developer ID Application»; elige una con DEVYAT_SIGNING_IDENTITY."
+    fi
+fi
+
 zsh scripts/build-app.sh
 
 running() { [[ -n "$(pgrep -f '(devyat|Stalker)\.app/Contents/MacOS/(devyat|Stalker)( |$)' || true)" ]] }

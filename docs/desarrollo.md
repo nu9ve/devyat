@@ -42,7 +42,9 @@ ScreenBender es el ícono del paquete y el original va como recurso; `stalker` e
 `devyat.app/Contents/MacOS/`; esa es la ruta estable para `stalker_executable`
 en nüün. Si encuentra la app con su nombre anterior, `Stalker.app`, la cierra y la quita: quedaría duplicada. El sello `Nu9veBuildID` de «Acerca de» dice de qué commit salió.
 
-**Firma estable, como nüün:** `build-app.sh` firma con la única identidad
+**Firma estable, como nüün:** `install.sh` firma con el certificado de la release, «Developer ID Application», si hay
+exactamente uno en el llavero: para macOS la app compilada y la del `.dmg` son la misma, y los permisos siguen al cambiar de una a otra.
+No la notariza, que sólo hace falta para lo que otros descargan. Sin ese certificado, y siempre que corre solo, `build-app.sh` firma con la única identidad
 «Apple Development» del llavero (por SHA-1, sin nombres en el log), salvo que
 `DEVYAT_SIGNING_IDENTITY` o `NU9VE_SIGN_IDENTITY` digan otra; si no hay, usa el
 certificado propio «devyat Local Development» (`zsh scripts/create-dev-certificate.sh`)
