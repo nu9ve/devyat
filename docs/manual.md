@@ -185,6 +185,8 @@ La app se llamó así hasta el 28 de diciembre de 2026. Al abrir devyat por prim
 - **Tus grabaciones siguen donde estaban,** en `~/Movies/Stalker` (`Videos\Stalker` en Windows), con su nombre. devyat
   las abre, las recupera y les cambia el proyecto. Las nuevas van a `~/Movies/devyat`; si habías elegido otra carpeta,
   se respeta.
+- **Buscarla:** en Spotlight y Raycast también sale si escribes «Stalker», «ScreenBender» o «BendScreen» (la app de Mac,
+  después de la 0.5.0 build 43).
 - **Tus ajustes se copian solos:** presets, escenas, samples, apariencia, controles y luces. Lo anterior no se borra.
 - **Tus notas de voz siguen en la lista,** con su audio en la carpeta de antes.
 - **macOS vuelve a pedir los permisos,** porque para el sistema es otra app. En Ajustes del Sistema, quita las entradas

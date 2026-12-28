@@ -32,7 +32,8 @@ zsh scripts/install.sh                  # compila, instala en ~/Applications y a
 ```
 
 `install.sh` deja la última versión en `~/Applications/devyat.app`, así que
-se abre desde Spotlight o Raycast como cualquier app. Si devyat estaba
+se abre desde Spotlight o Raycast como cualquier app, también por Stalker, ScreenBender o BendScreen
+(`CFBundleAlternateNames` y `MDItemKeywords` en `Info.plist`). Si devyat estaba
 abierto lo cierra como “Salir” (una grabación en curso se guarda primero) y
 reabre la nueva. Correrlo cada vez que cambie el código. `build-app.sh` sólo
 compila en `dist/` sin instalar. Genera los íconos desde la copia fijada del core

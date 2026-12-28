@@ -58,6 +58,7 @@ elif [[ -d "$former" && "$(defaults read "$former/Contents/Info.plist" CFBundleI
     rm -rf "$former"
 fi
 "$lsregister" -f "$target"
+mdimport "$target" 2>/dev/null || true
 # One copy only, so Spotlight/Raycast never offer the stale build in dist/.
 "$lsregister" -u dist/devyat.app 2>/dev/null || true
 rm -rf dist/devyat.app
