@@ -1,0 +1,3 @@
+# Copias fijadas: sin conversión de fines de línea, o en Windows (core.autocrlf=true) salen con CRLF
+# y `sync-core.sh --check`, que compara bytes, falla (README de nu9ve/core, paso 4).
+vendor/nu9ve-core/** -text

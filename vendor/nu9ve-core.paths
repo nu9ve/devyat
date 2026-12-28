@@ -1,0 +1,85 @@
+# Lo que Stalker sigue de nu9ve/core. Se fija con vendor/nu9ve-core/scripts/sync-core.sh [<commit>].
+# La copia no se edita: el cambio va a nu9ve/core y se vuelve a sincronizar.
+# `swift`: Stalker usa AboutView y AppIdentity de NuMacShell; las pruebas del paquete corren en el core.
+# `nu9ve-recording-v1`: Stalker es el productor; sus pruebas leen `data/recording-examples-v1.json`.
+# Controladores: `Nu9veMIDI` viene de `swift` (con los perfiles embebidos); los contratos, para leerlos aquí.
+contracts/macos-app-v1.md
+contracts/nu9ve-interaction-v1.md
+contracts/nu9ve-notifications-v1.md
+contracts/nu9ve-fs-v1.md
+swift
+contracts/nu9ve-recording-v1.md
+contracts/nu9ve-registry-v1.md
+data/recording-examples-v1.json
+contracts/nu9ve-controller-map-v1.md
+contracts/nu9ve-surface-v1.md
+# `nu9ve-commands-v1`: el catálogo de StalkerAction sigue su forma; las pruebas lo validan con la referencia.
+contracts/nu9ve-commands-v1.md
+data/commands-examples-v1.json
+scripts/commands-examples.py
+# Luces: `Nu9veLights` viene de `swift`; el contrato y sus ejemplos, para leerlos y probar contra ellos.
+contracts/nu9ve-lights-v1.md
+data/lights-examples-v1.json
+# Íconos: se generan al empaquetar desde la copia fijada (packaging/build-app.sh), nunca se guardan.
+contracts/nu9ve-icon-v1.md
+brand/scripts
+brand/sources
+brand/fonts.json
+# Notas de voz (N0 y N1): `Nu9veItems`, `Nu9veSpeech`, `Nu9veTranscript` y `Nu9veSettings` vienen de `swift`;
+# los contratos, para leerlos aquí.
+contracts/nu9ve-items-v1.md
+contracts/nu9ve-transcript-v1.md
+contracts/nu9ve-settings-v1.md
+# El agente de la suite (nu9ve-agent-v1): Stalker lleva el binario `nu9ve` en su bundle, compilado de esta copia con
+# agent/Cargo.lock, para instalarlo o ponerlo al día (§3.1). Son nu9ve-mcp y los crates que usa al compilar. La firma
+# del binario, por equipo, con el ayudante del core.
+contracts/nu9ve-agent-v1.md
+scripts/nu9ve_sign.py
+scripts/nu9ve_dmg.py
+data/midi
+rust/nu9ve-mcp
+rust/nu9ve-mcp-server
+rust/nu9ve-ipc
+rust/nu9ve-json
+rust/nu9ve-fs
+rust/nu9ve-engine
+rust/nu9ve-device
+rust/nu9ve-exchange
+rust/nu9ve-volumes
+rust/nu9ve-models
+rust/nu9ve-midi
+rust/nu9ve-recording
+rust/nu9ve-lights
+rust/nu9ve-hue
+rust/nu9ve-kasa
+# Desde el agente 0.13/0.14: el canal entre agentes (link_v1) y la foto de proyectos.
+rust/nu9ve-link
+rust/nu9ve-projects
+# Sonidos (`Nu9veSound`, `Nu9veSoundUI`, de `swift`): el contrato, para leerlo aquí.
+contracts/nu9ve-sound-v1.md
+# El Setup de Windows (windows-app-v1 §9), `apps/windows/Stalker.Setup`. `Nu9ve.Stage` y lo que enlaza.
+contracts/windows-app-v1.md
+windows/Directory.Build.props
+windows/Nu9ve.Core
+windows/Nu9ve.Core.Portable
+windows/Nu9ve.WinUI
+windows/Nu9ve.Stage
+# El motor de Windows (docs/plan-windows.md): notas y samples como elementos, el catálogo de comandos, los ajustes en
+# cascada (`speech.language`) y la zona horaria del sistema. Y los scripts que arman e inspeccionan el paquete.
+rust/nu9ve-items
+rust/nu9ve-commands
+rust/nu9ve-settings
+rust/nu9ve-time
+scripts/windows
+scripts/nu9ve_release.py
+# El controlador por el agente (`Client` de `nu9ve-surface`), la voz a texto del agente (speech_v1), que su binario
+# enlaza, con el catálogo de modelos, y las acciones largas con que se sigue una descarga o una transcripción.
+rust/nu9ve-surface
+rust/nu9ve-speech
+rust/nu9ve-transcript
+rust/nu9ve-progress
+contracts/nu9ve-speech-v1.md
+contracts/nu9ve-action-v1.md
+data/models-catalog-v1.json
+# El paquete de sonidos (sonido §4): `scripts/windows` lo exporta a `build/sounds` al empaquetar, y no se guarda.
+rust/nu9ve-sound

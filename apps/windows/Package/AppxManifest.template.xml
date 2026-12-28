@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El MSIX de Stalker para Windows. origen: nove y nüün, Package/AppxManifest.template.xml.
+     {{VERSION}} (la <Version> de Stalker.csproj más una revisión que sólo sube) y {{PUBLISHER}} (el sujeto del
+     certificado) los llena scripts\windows\package-msix.ps1. La app ya sabe si tiene paquete: con él no registra
+     stalker:// ni el inicio con Windows por su cuenta (Platform\ProtocolRegistration.cs, LoginStartup.cs). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:uap11="http://schemas.microsoft.com/appx/manifest/uap/windows10/11"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap uap5 uap11 rescap desktop desktop6 com">
+
+  <!-- El mismo identificador que el bundle de la Mac. -->
+  <Identity Name="app.nu9ve.stalker" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Stalker</DisplayName>
+    <PublisherDisplayName>nu9ve</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Graba pantalla, cámara y voz para editar después.</Description>
+    <!-- %LOCALAPPDATA%\Stalker y %LOCALAPPDATA%\nu9ve (registro, señal de grabación, notas) son las carpetas de verdad:
+         las lee el resto de la suite y sobreviven a desinstalar (windows-app-v1 §9, nu9ve-registry-v1 §1). Apagada
+         entera, y no carpeta por carpeta: es lo que nove y nüün ya usan en Windows 11 21H2. -->
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="es-MX" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Stalker" Executable="Stalker.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Stalker"
+        Description="Graba pantalla, cámara y voz para editar después."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Stalker" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- stalker://: abre el panel o una página de Configuración; nunca graba. -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="stalker">
+            <uap:DisplayName>Stalker</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+        <!-- Sólo el ícono, al iniciar sesión. Apagada hasta que la persona la enciende en Configuración, y Windows la
+             quita al desinstalar. El nombre es LoginStartup.TaskId. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Stalker.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="StalkerStartup" Enabled="false" DisplayName="Stalker" />
+        </desktop:Extension>
+        <!-- El clic en un aviso con Stalker cerrado lo abre por esta clase. El CLSID es de Stalker y no cambia nunca. -->
+        <desktop:Extension Category="windows.toastNotificationActivation">
+          <desktop:ToastNotificationActivation ToastActivatorCLSID="46256EAF-9935-4F42-B9BD-71A3BFDD7826" />
+        </desktop:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="Stalker.exe" Arguments="----AppNotificationActivated:" DisplayName="Stalker">
+              <com:Class Id="46256EAF-9935-4F42-B9BD-71A3BFDD7826" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+        <!-- La consola del motor en cualquier terminal: stalker-engine record, info, notes… Y la forma de que otra app de
+             la suite lo abra: Windows no deja correr un .exe de un paquete ajeno sin su alias (nu9ve-registry-v1 §10.6). -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="stalker-engine.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="stalker-engine.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Grabar la pantalla sin el borde amarillo (engine/stalker-capture/src/screen.rs). -->
+    <uap11:Capability Name="graphicsCaptureWithoutBorder" />
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+    <DeviceCapability Name="microphone" />
+    <DeviceCapability Name="webcam" />
+  </Capabilities>
+</Package>

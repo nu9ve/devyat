@@ -1,0 +1,43 @@
+# Estado de devyat
+
+**devyat** es el nombre público de la app; en tu computadora todavía dice Stalker, y así la llama este documento.
+
+Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía como única copia de una grabación que no puedas repetir.**
+
+| | Mac | Windows |
+| --- | --- | --- |
+| Versión | 0.5.0 | 0.7.0 |
+| Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
+| Descarga | Todavía no. Se compila | Todavía no. Se compila |
+| Contrato con Clipper | [`stalker-clipper/1`](clipper-contract.md), revisión 1.7 | Revisión 1.8 |
+
+## Mac
+
+**Con pruebas automáticas:** el formato de la sesión, el origen común de todos los archivos, la voz, los eventos de teclado y mouse, el cambio de proyecto, las notas y su clasificación, y el servidor MCP.
+
+**Visto en una Mac con Apple Silicon:** grabaciones cortas, notas de voz, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
+
+**Falta comprobar:**
+
+- grabaciones de una y dos horas, y su exportación completa;
+- diez minutos en silencio, y un micrófono que cambia a mitad de la grabación;
+- un corte a propósito (`kill -9`, disco lleno, pantalla que se desconecta) y recuperar esa sesión;
+- dos pantallas a la vez, una de ellas 4K;
+- cuánto se separa un clic del cuadro en que se ve;
+- VoiceOver en Controles;
+- una Mac con Intel, y la app firmada y notarizada para descargar.
+
+## Windows
+
+**Visto en un PC, con una pantalla de 1920×1080:** instalar con doble clic y actualizar conservando sesiones y ajustes; grabar y detener con el atajo; diez minutos seguidos; terminar el motor o la app a mitad, sin perder lo grabado; una ventana que se mueve y se cierra; un campo de contraseña y una app excluida, que no quedan en el registro; y una sesión abierta en Clipper.
+
+**Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
+
+**Falta comprobar:** grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
+
+## Lo que no hace
+
+- **Cámara dentro de la grabación:** la cámara sale en la escena en vivo, pero todavía no se guarda como archivo.
+- **Cámara virtual:** no está hecha. Mientras tanto, la ventana de escena se comparte como cualquier ventana.
+- **Tocar samples desde el controlador:** se guardan y se editan; aún no suenan desde un pad.
+- **Reparar sola una sesión cortada:** la detecta, y la [CLI de recuperación](manual.md#cli-de-recuperación) saca lo que se pueda leer sin tocarla.

@@ -1,0 +1,13 @@
+.build/
+dist/
+releases/
+.DS_Store
+*.stalker/
+.swiftpm/
+build/
+agent/target/
+engine/target/
+# Lo que compilan los proyectos de Windows. Sus íconos, sonidos y paquetes generados van en build/ y dist/.
+apps/windows/*/bin/
+apps/windows/*/obj/
+vendor/.nu9ve-core-build/

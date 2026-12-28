@@ -1,0 +1,18 @@
+# El motor de Stalker en Rust. Los crates, en docs/windows-engine-api.md §3.
+[workspace]
+members = [
+    "stalker-session",
+    "stalker-events",
+    "stalker-scene",
+    "stalker-voice",
+    "stalker-capture",
+    "stalker-stage",
+    "stalker-suite",
+    "stalker-engine",
+]
+resolver = "3"
+
+# Como el workspace del core.
+[profile.release]
+lto = "thin"
+codegen-units = 1

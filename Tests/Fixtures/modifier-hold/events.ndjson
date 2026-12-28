@@ -1,0 +1,15 @@
+{"type":"header","schema":"stalker-events/1","timescale":1000000,"clock":"coremedia-host-clock","sessionID":"F75AA72E-E8BD-4D30-A41C-247AA7027249","keyboard":"shortcuts","mouse":true,"clicks":false,"scroll":false,"cursor":true,"clipboard":"off","ordered":true,"modifierTracking":"physical-fn/1","screens":[{"track":"screen","rect":[0,0,1000,1000],"scale":1}]}
+{"t":0,"type":"app","bundle":"com.apple.finder","pid":123}
+{"t":1000000,"type":"mods","key":"ctrl","code":59,"phase":"down","mods":["ctrl"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":1100000,"type":"mods","key":"fn","code":63,"phase":"down","mods":["ctrl","fn"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":1200000,"type":"move","pt":[450,320],"n":[0.45,0.32],"track":"screen"}
+{"t":2000000,"type":"mods","key":"ctrl","code":59,"phase":"up","mods":["fn"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":2100000,"type":"mods","key":"fn","code":63,"phase":"up","mods":[],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":3000000,"type":"mods","key":"fn","code":63,"phase":"down","mods":["fn"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":3100000,"type":"mods","key":"ctrl","code":62,"phase":"down","mods":["ctrl","fn"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":4000000,"type":"mods","key":"fn","code":63,"phase":"up","mods":["ctrl"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":4100000,"type":"mods","key":"ctrl","code":62,"phase":"up","mods":[],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":5000000,"type":"mods","key":"ctrl","code":59,"phase":"down","mods":["ctrl"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":5100000,"type":"mods","key":"fn","code":63,"phase":"down","mods":["ctrl","fn"],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
+{"t":5200000,"type":"gap","reason":"tapDisabled","until":5200000}
+{"t":6000000,"type":"mods","key":"ctrl","code":59,"phase":"up","mods":[],"pt":[400,300],"n":[0.4,0.3],"track":"screen"}
