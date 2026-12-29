@@ -43,7 +43,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
 
-**Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`). Con ese arreglo se actualizó de verdad a la 0.7.0.11, que es la [primera descarga pública](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.11). El botón de las licencias de terceros las abre en el Bloc de notas.
+**Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`). Con ese arreglo se actualizó de verdad a la 0.7.0.11. **No se publica para Windows hasta que la transcripción de las notas funcione bien.** El botón de las licencias de terceros las abre en el Bloc de notas.
 
 **Falta comprobar:** grabar con ella desde el cambio de nombre, y ver lo que copia de Stalker; grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
 
