@@ -18,5 +18,5 @@ sólo satisface su lectura parcial: aquí se usa el manifest completo del produc
 para validar con Stalker real, sin reinterpretar el schema del archivador.
 
 Ejecutar `zsh scripts/check.sh` y `python3 scripts/test-retitle-bridge.py` desde la raíz.
-El protocolo es de nüün: [stalker-retitle-v1](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md).
+El protocolo es de nüün: [stalker-retitle-v1](https://github.com/nu9ve/nuun/blob/main/docs/contracts/stalker-retitle-v1.md).
 `scripts/test-contract-closure.py` prueba el recorrido completo con las tres apps.

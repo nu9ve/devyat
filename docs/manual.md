@@ -383,7 +383,7 @@ caído, versiones incompatibles, planes, archivo o dependencias desconocidas
 bloquean con explicación. Con nüün actualizado, reintentar un journal `pending`
 revalida origen/destino y despacha la recuperación bajo los mismos locks e ID.
 No borrar journals ni usar `archived:false` como desbloqueo.
-El protocolo es de nüün: [stalker-retitle-v1](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md).
+El protocolo es de nüün: [stalker-retitle-v1](https://github.com/nu9ve/nuun/blob/main/docs/contracts/stalker-retitle-v1.md).
 
 Para capturas archivadas o referenciadas, nüün ya ofrece `media publish-revision`:
 crea una copia nueva, solicita el patch de devyat y publica recibos/historial.

@@ -127,7 +127,7 @@ Compatibilidad comprobada con `inspect_session` de Clipper `3a156f5` sobre cinco
 fixtures (ALAC/PCM, segmentos, voz y eventos). No implica adopción de PID/hora
 civil por sí sola ni validación de render largo. Clipper documentó después su
 adopción 1.3 en sus Notas, conservadas abajo. Cierre de metadata:
-[retitle coordinado](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md).
+[retitle coordinado](https://github.com/nu9ve/nuun/blob/main/docs/contracts/stalker-retitle-v1.md).
 
 ### Adiciones 1.6 · devyat build 31
 
@@ -406,7 +406,7 @@ Campos que el importador usa:
   silencio. Revisión publicada por devyat = SHA-256 **crudo** anterior/nuevo,
   distinto del digest canónico de nüün y de `revision` de asset/membresía.
   La recuperación CLI de voz/pantalla/highlights sigue escribiendo fuera.
-- [Protocolo](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md): nüün actual
+- [Protocolo](https://github.com/nu9ve/nuun/blob/main/docs/contracts/stalker-retitle-v1.md): nüün actual
   recupera `status:pending` bajo ambos locks, revalidando origen/destino y
   repitiendo apply con el mismo ID. Se verificó también con las apps instaladas;
   un resultado parcial sigue sin publicarse como éxito.
@@ -453,7 +453,7 @@ locales no consultan estas integraciones. La UI descubre capacidades fuera
 del camino de captura, oculta retitle/consulta de archivo sin soporte y
 oculta abrir nüün si la app no existe. No instala ni inicia apps al descubrir.
 
-[Secuencia común, recuperación y recibos](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/media-library-v1.md#publicación-explícita-de-revisión-project-only).
+[Secuencia común, recuperación y recibos](https://github.com/nu9ve/nuun/blob/main/docs/contracts/media-library-v1.md#publicación-explícita-de-revisión-project-only).
 
 ## 5. Audio: qué mezclar
 

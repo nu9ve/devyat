@@ -149,7 +149,7 @@ La app se llamó Stalker hasta el 28 de diciembre de 2026. Todo lo que escribe h
 - **Las notas anteriores siguen en su carpeta** (`items/stalker`), que la nube y los otros equipos conocen por ese nombre.
   Se leen, se editan y se borran ahí; las nuevas van a `items/devyat`.
 - **El cambio de proyecto con nüün conserva sus identificadores** (`stalker-coordinated-retitle/1`, `stalker_executable`,
-  `STALKER_RETITLE_FIXTURE_*`): son de su [contrato](https://github.com/nu9ve/n-creator-utils/blob/master/docs/contracts/stalker-retitle-v1.md),
+  `STALKER_RETITLE_FIXTURE_*`): son de su [contrato](https://github.com/nu9ve/nuun/blob/main/docs/contracts/stalker-retitle-v1.md),
   y hay peticiones guardadas con ellos.
 - **`stalker://` también abre la app,** por las páginas de la suite que lo guardaron, y al clasificar una nota se entiende
   «Stalker» dicho en voz alta.
