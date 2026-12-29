@@ -580,14 +580,15 @@ final class AppModel: ObservableObject {
         projectsLoadedAt = Date()
         integrationCapabilities = nil
         archiveProjects = []
-        let script = archiverScript
+        let chosen = library.archiverScript
         Task {
             let result = await Task.detached(priority: .utility) {
+                let script = chosen ?? ArchivedSessions.defaultScript
                 let capabilities = try? await ArchivedSessions.capabilities(script: script)
                 let names = capabilities == nil ? [] : ((try? await ArchivedSessions.projects(script: script)) ?? [])
                 return (capabilities, names)
             }.value
-            guard script == archiverScript else { return }
+            guard chosen == library.archiverScript else { return }
             integrationCapabilities = result.0
             archiveProjects = result.1
         }
@@ -948,9 +949,10 @@ final class AppModel: ObservableObject {
         let project = SessionProject(name: name.stringValue, country: country.stringValue)
         do { try project.validate() } catch { errorMessage = error.localizedDescription; return }
         guard project != current else { return }
-        let script = archiverScript, url = finished.url
+        let chosen = library.archiverScript, url = finished.url
         Task {
             let result = await Task.detached(priority: .utility) { () -> Result<(URL, SessionManifest), Error> in
+                let script = chosen ?? ArchivedSessions.defaultScript
                 do { return .success(try await RetitleClient.run(script: script, directory: url, project: project)) }
                 catch { return .failure(error) }
             }.value
@@ -975,7 +977,17 @@ final class AppModel: ObservableObject {
         case ready([ArchivedSessions.Candidate])
     }
 
-    var archiverScript: String { library.archiverScript ?? ArchivedSessions.defaultScript }
+    /// The installed nüün, as Settings shows it; nil until it is looked for. An engine chosen by hand
+    /// (`library.archiverScript`) wins over it.
+    @Published private(set) var installedNuun: NuunBackend.Lookup?
+
+    /// Off the main actor and only when Settings opens: it checks the signature of the whole app.
+    private func findNuun() {
+        Task {
+            let found = await Task.detached(priority: .utility) { NuunBackend.look() }.value
+            if installedNuun != found { installedNuun = found }
+        }
+    }
 
     func chooseArchiverScript() {
         let panel = NSOpenPanel()
@@ -1006,9 +1018,10 @@ final class AppModel: ObservableObject {
     func reviewArchived() {
         guard archiveReview != .loading else { return }
         archiveReview = .loading
-        let script = archiverScript, folder = reviewedFolder
+        let chosen = library.archiverScript, folder = reviewedFolder
         Task {
             let result = await Task.detached(priority: .utility) { () -> Result<[ArchivedSessions.Candidate], Error> in
+                let script = chosen ?? ArchivedSessions.defaultScript
                 do { return .success(ArchivedSessions.releasable(try await ArchivedSessions.query(script: script, library: folder), library: folder)) }
                 catch { return .failure(error) }
             }.value
@@ -1026,6 +1039,7 @@ final class AppModel: ObservableObject {
         account.checkAvailability()
         projectsLoadedAt = nil
         loadProjectSuggestions()
+        findNuun()
         loginStatus = SMAppService.mainApp.status
         refreshRecovery()
         settingsVisible = true

@@ -219,6 +219,7 @@ final class RecordingOverlay {
         if state.markers != model.markerCount { state.markers = model.markerCount }
         if state.warning != !model.liveIssues.isEmpty { state.warning = !model.liveIssues.isEmpty }
         if wanted { present(mode) } else { dismiss() }
+        if began { SweepWarmth.prepare() }
         listen(wanted && phase == .recording)
         // The guide as it is when the recording starts is the session's first `pip_layout`, once it holds still.
         if began, kind == .guide {
@@ -251,6 +252,17 @@ final class RecordingOverlay {
 
     // MARK: Showing
 
+    /// Over the blurred screen of a note while there is one: the time and the voice of the recording stay in sight.
+    /// Under the note's bubble, and under menus the rest of the time.
+    func stayAbove(_ covered: Bool) {
+        level = covered ? Self.aboveBackdrop : .statusBar
+        panel?.level = level
+    }
+
+    /// The backdrop is at the level of menus and the bubble two above it.
+    static let aboveBackdrop = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue + 1)
+    private var level = NSWindow.Level.statusBar
+
     private func present(_ mode: RecordingOverlayMode) {
         hideTask?.cancel(); hideTask = nil
         if state.leaving { state.leaving = false }
@@ -263,7 +275,7 @@ final class RecordingOverlay {
             state.screenPixels = pixels
             state.picker = nil
             state.guide = OverlayPreferences.cameraGuide
-            let panel = OverlayPanel(level: .statusBar, clickThrough: false)
+            let panel = OverlayPanel(level: level, clickThrough: false)
             panel.setFrame(guideFrame(), display: false)
             state.radius = radius()
             let host = FirstClickHostingView(rootView: CameraGuideView(state: state))
@@ -275,7 +287,7 @@ final class RecordingOverlay {
             return
         }
         guard let screen = recordedScreen() else { return }
-        let panel = OverlayPanel(level: .statusBar, clickThrough: true)
+        let panel = OverlayPanel(level: level, clickThrough: true)
         let frame = CGRect(origin: OverlayLayout.clockOrigin(size: Self.clockSize, visible: screen.visibleFrame), size: Self.clockSize)
         panel.setFrame(frame, display: false)
         state.zone = frame.insetBy(dx: 40, dy: -24)
@@ -936,6 +948,8 @@ final class NoteBubble {
     private let recording: () -> Bool
     /// Lets these windows of devyat into the screen being recorded ([] none again); wired to the capture engine.
     var showInVideo: @MainActor ([Int]) async -> Void = { _ in }
+    /// The blurred screen covers everything below menus, or no longer does: what must stay in sight goes above it.
+    var coversScreen: @MainActor (Bool) -> Void = { _ in }
     /// What of this note goes into the video being recorded; its windows leave it when it ends.
     private var inVideo = NoteInVideo()
     private var state = NoteBubbleState()
@@ -953,6 +967,7 @@ final class NoteBubble {
     init(notes: NotesModel, recording: @escaping () -> Bool) {
         self.notes = notes
         self.recording = recording
+        SweepWarmth.prepare()
         watch = notes.objectWillChange.sink { [weak self] _ in DispatchQueue.main.async { self?.refresh() } }
     }
 
@@ -1017,7 +1032,7 @@ final class NoteBubble {
         started = Date()
 
         let frame = CGRect(origin: OverlayLayout.bubbleOrigin(size: Self.size, screen: screen.frame), size: Self.size)
-        let panel = OverlayPanel(level: NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue + 1), clickThrough: false)
+        let panel = OverlayPanel(level: NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue + 2), clickThrough: false)
         panel.setFrame(frame, display: false)
         panel.contentView = RecordingOverlay.host(NoteBubbleView(state: state))
         panel.orderFrontRegardless()
@@ -1041,6 +1056,7 @@ final class NoteBubble {
             self.opening = nil
             let backdrop = OverlayPanel(level: .popUpMenu, clickThrough: false)
             backdrop.setFrame(screen.frame, display: false)
+            self.coversScreen(true)
             let style = state.theme.sweep
             if let picture, let sweep = SweepView(screen: screen, snapshot: picture, style: style) {
                 sweep.onClick = { [weak self] in self?.notes.stop() }
@@ -1155,6 +1171,7 @@ final class NoteBubble {
         }
         meter?.invalidate(); meter = nil
         panel?.orderOut(nil); panel = nil
+        if backdrop != nil { coversScreen(false) }
         backdrop?.orderOut(nil); backdrop = nil
         live?.stop(); live = nil
         sweep = nil

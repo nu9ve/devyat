@@ -128,10 +128,8 @@ final class SweepView: MTKView {
     private let scale: CGFloat
 
     // Times, in seconds.
-    static let leanTime = 0.24
-    static let crestDelay = 0.16
-    private var crestRun: Double { style.run }
-    private var restoreRun: Double { style.run * 0.85 }
+    nonisolated static let leanTime = 0.24
+    nonisolated static let crestDelay = 0.16
 
     init?(screen: NSScreen, snapshot: CGImage, style: SweepStyle) {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(), let kernel = Self.kernel else { return nil }
@@ -161,7 +159,7 @@ final class SweepView: MTKView {
 
     /// The screen behind a note in this style, worked out once: blurred and darkened, or tinted to phosphor with
     /// scanlines, or under the 50 % gray pattern of the period dialogs.
-    private static func softened(_ image: CIImage, style: SweepStyle, scale: CGFloat, context: CIContext, keep: Bool = true) -> CIImage {
+    private nonisolated static func softened(_ image: CIImage, style: SweepStyle, scale: CGFloat, context: CIContext, keep: Bool = true) -> CIImage {
         let extent = image.extent
         var result = image
         if style.gray || style.oneBit {
@@ -262,21 +260,58 @@ final class SweepView: MTKView {
     }
 
     private func frameImage(now: CFTimeInterval) -> CIImage {
-        guard let run, let kernel = Self.kernel else { return resting == .reveal ? soft : sharp }
-        let t = now - run.start
-        let extent = sharp.extent
-        let delay = run.direction == .reveal && style.lean > 0 ? Self.crestDelay : 0
-        let total = run.direction == .reveal ? delay + crestRun : restoreRun
-        if t >= total {
-            DispatchQueue.main.async { [weak self] in self?.finish() }
-            return run.direction == .reveal ? soft : sharp
+        guard let run else { return resting == .reveal ? soft : sharp }
+        if let wave = Self.wave(run.direction, from: run.center, at: now - run.start, sharp: sharp, soft: soft, style: style, scale: scale) {
+            return wave
         }
-        let k = run.direction == .reveal ? max(0, (t - delay) / crestRun) : t / restoreRun
+        DispatchQueue.main.async { [weak self] in self?.finish() }
+        return run.direction == .reveal ? soft : sharp
+    }
+
+    /// The first wave of the app compiles its filters, half a second of a stopped screen: done here ahead of it, over
+    /// a small picture nobody sees, with the filters of `style`. Off the main actor.
+    nonisolated static func warmUp(_ style: SweepStyle, scale: CGFloat) {
+        guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(),
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return }
+        let context = CIContext(mtlDevice: device, options: [.workingColorSpace: space, .outputColorSpace: space, .cacheIntermediates: true])
+        let size = CGRect(x: 0, y: 0, width: 640, height: 400), center = CGPoint(x: 320, y: 200)
+        let blank = CIImage(color: CIColor(red: 0.4, green: 0.5, blue: 0.6)).cropped(to: size)
+        // A picture like the one of the screen, not a colour: the filters are compiled for what they read.
+        guard let picture = context.createCGImage(blank, from: size) else { return }
+        let sharp = CIImage(cgImage: picture)
+        let soft = softened(sharp, style: style, scale: scale, context: context)
+        let live = softened(sharp, style: style, scale: scale, context: context, keep: false)
+        let layout = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: 640, height: 400, mipmapped: false)
+        layout.usage = [.renderTarget, .shaderRead, .shaderWrite]
+        guard let texture = device.makeTexture(descriptor: layout) else { return }
+        let middle = style.run * 0.4
+        let frames = [soft, live].flatMap { soft in
+            [wave(.reveal, from: center, at: leanTime / 2, sharp: sharp, soft: soft, style: style, scale: scale),
+             wave(.reveal, from: center, at: middle + leanTime * 2, sharp: sharp, soft: soft, style: style, scale: scale),
+             wave(.restore, from: center, at: middle, sharp: sharp, soft: soft, style: style, scale: scale), soft]
+        }
+        for frame in frames.compactMap({ $0 }) {
+            guard let buffer = queue.makeCommandBuffer() else { return }
+            let destination = CIRenderDestination(width: 640, height: 400, pixelFormat: .bgra8Unorm, commandBuffer: buffer) { texture }
+            destination.colorSpace = space
+            _ = try? context.startTask(toRender: frame, to: destination)
+            buffer.commit()
+        }
+    }
+
+    /// The wave `t` seconds after it left `center` (pixels), or nil once it has passed.
+    private nonisolated static func wave(_ way: Direction, from center: CGPoint, at t: Double, sharp: CIImage, soft: CIImage,
+                                         style: SweepStyle, scale: CGFloat) -> CIImage? {
+        let extent = sharp.extent
+        let delay = way == .reveal && style.lean > 0 ? crestDelay : 0
+        let length = way == .reveal ? style.run : style.run * 0.85
+        guard let kernel, t < delay + length else { return nil }
+        let k = max(0, (t - delay) / length)
 
         // A ring leaves the point; a band comes in from the side it travels away from.
-        var origin = run.center
+        var origin = center
         var direction = CGVector(dx: 0, dy: 0)
-        var reach = GlassMotion.reach(from: run.center, in: extent)
+        var reach = GlassMotion.reach(from: center, in: extent)
         if case .band(let dx, let dy) = style.shape {
             direction = CGVector(dx: dx, dy: dy)
             origin = CGPoint(x: dx > 0 ? extent.minX : dx < 0 ? extent.maxX : extent.midX,
@@ -287,14 +322,14 @@ final class SweepView: MTKView {
         let width = (34 + 0.09 * radius / scale) * scale
         let strength = 0.15 + 0.85 * GlassMotion.fade(k)
 
-        var outer = run.direction == .reveal ? sharp : soft
-        let inner = run.direction == .reveal ? soft : sharp
-        if run.direction == .reveal, style.lean > 0 {
+        var outer = way == .reveal ? sharp : soft
+        let inner = way == .reveal ? soft : sharp
+        if way == .reveal, style.lean > 0 {
             // The screen leans in towards the point, and is let go as the crest leaves it.
-            let lean = t < Self.leanTime ? GlassMotion.lean(t / Self.leanTime) : pow(max(0, 1 - (t - Self.leanTime) / 0.3), 2)
+            let lean = t < leanTime ? GlassMotion.lean(t / leanTime) : pow(max(0, 1 - (t - leanTime) / 0.3), 2)
             if lean > 0.001 {
                 outer = outer.clampedToExtent().applyingFilter("CIBumpDistortion", parameters: [
-                    kCIInputCenterKey: CIVector(cgPoint: run.center),
+                    kCIInputCenterKey: CIVector(cgPoint: center),
                     kCIInputRadiusKey: min(extent.width, extent.height) * 0.7,
                     kCIInputScaleKey: -style.lean * lean,
                 ]).cropped(to: extent)
@@ -309,14 +344,14 @@ final class SweepView: MTKView {
             style.wobble, t, style.bloom, style.prism,
         ]
         let margin = width * 1.2
-        return kernel.apply(extent: extent, roiCallback: { _, rect in rect.insetBy(dx: -margin, dy: -margin) }, arguments: arguments) ?? (resting == .reveal ? soft : sharp)
+        return kernel.apply(extent: extent, roiCallback: { _, rect in rect.insetBy(dx: -margin, dy: -margin) }, arguments: arguments) ?? outer
     }
 
     /// The wave: behind the crest `inner`, ahead of it `outer`. Near the crest the screen is pushed along the way it
     /// travels (a lens); a pale line runs at the front, the crest's colour just behind it, and a wake that deepens
     /// and thins towards where it came from. `dir` (0, 0) makes it a ring around `origin`; any other, a band that
     /// left the side at `origin`. `hard` draws it flat, with crisp edges, for the 1-bit and 9x eras.
-    private static let kernel: CIKernel? = CIKernel(source: """
+    private nonisolated static let kernel: CIKernel? = CIKernel(source: """
     kernel vec4 sweep(sampler inner, sampler outer, vec2 origin, vec2 dir, float r, float w, float strength,
                       vec3 front, vec3 crest, vec3 wakeColor, float wakeK, float lineK, float bendK, float hard,
                       float wobble, float time, float bloom, float prism)
@@ -359,6 +394,21 @@ final class SweepView: MTKView {
         return vec4(clamp(rgb, 0.0, 1.0), 1.0);
     }
     """)
+}
+
+/// The filters of a note's wave, compiled before the first note: when the app opens, and when a recording starts with
+/// another theme since then.
+@MainActor
+enum SweepWarmth {
+    private static var ready: SweepStyle?
+
+    static func prepare() {
+        guard OverlayPreferences.noteBubble, OverlayPreferences.noteBlur else { return }
+        let style = OverlayTheme.current().sweep, scale = NSScreen.main?.backingScaleFactor ?? 2
+        guard style != ready else { return }
+        ready = style
+        Task.detached(priority: .utility) { SweepView.warmUp(style, scale: scale) }
+    }
 }
 
 /// The screen behind, live: a stream of it (without devyat's windows) for the note's backdrop, a few times a

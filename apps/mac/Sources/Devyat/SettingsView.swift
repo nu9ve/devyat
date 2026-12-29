@@ -574,6 +574,16 @@ struct SettingsView: View {
         }
     }
 
+    /// The engine chosen by hand, or the installed one as it was found when Settings opened.
+    private var nuunEngine: String {
+        if let chosen = model.library.archiverScript { return AppModel.display(chosen) }
+        switch model.installedNuun {
+        case .found(let engine): return AppModel.display(engine)
+        case .missing(let reason): return reason
+        case nil: return "Buscando…"
+        }
+    }
+
     private var archive: some View {
         Section {
             if model.integrationCapabilities != nil {
@@ -609,7 +619,7 @@ struct SettingsView: View {
             }
             LabeledContent("nüün") {
                 HStack(spacing: 6) {
-                    Text(model.archiverScript.isEmpty ? (NuunBackend.unavailableReason() ?? "no encontrada") : AppModel.display(model.archiverScript))
+                    Text(nuunEngine)
                         .font(.caption).foregroundStyle(palette.muted).lineLimit(1).truncationMode(.middle)
                     Button("Cambiar…") { model.chooseArchiverScript() }.controlSize(.small)
                 }

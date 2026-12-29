@@ -448,6 +448,7 @@ func realArchiverListsProjectsFromAnIsolatedCatalog() async throws {
     let found = NuunBackend.locate(environment: none)
     #expect(URL(fileURLWithPath: found).resolvingSymlinksInPath() == engine.resolvingSymlinksInPath())
     #expect(NuunBackend.unavailableReason(environment: none) == nil)
+    #expect(NuunBackend.look(environment: none) == .found(found))
     // NUUN_ENGINE still wins, for QA.
     #expect(NuunBackend.locate(environment: none.merging(["NUUN_ENGINE": "/bin/echo"]) { $1 }) == "/bin/echo")
     // A bundle that was removed reads as not installed.

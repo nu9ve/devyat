@@ -76,12 +76,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                           openAbout: { [weak self] in self?.about.show() })
         recordingOverlay = RecordingOverlay(model: model)
         noteBubble = NoteBubble(notes: model.notes) { [weak self] in self?.model.state == .recording }
+        noteBubble?.coversScreen = { [weak self] covered in self?.recordingOverlay?.stayAbove(covered) }
         noteBubble?.showInVideo = { [weak self] windows in await self?.model.showInVideo(windows: windows) }
-        hotKey = GlobalHotKey(id: 1, key: kVK_ANSI_9) { [weak self] in self?.model.toggleRecording() }
+        hotKey = GlobalHotKey(id: 1, key: kVK_ANSI_9) { [weak self] _ in self?.model.toggleRecording() }
         if hotKey?.registered == false { model.notice = "No se pudo registrar ⌘⇧9; puedes grabar desde la barra de menú." }
         // Voice notes: a tap toggles, holding records until the key goes up.
-        noteKey = GlobalHotKey(id: 2, key: kVK_ANSI_8, onPress: { [weak self] in self?.model.notes.hotKeyDown() },
-                               onRelease: { [weak self] in self?.model.notes.hotKeyUp() })
+        noteKey = GlobalHotKey(id: 2, key: kVK_ANSI_8, onPress: { [weak self] in self?.model.notes.hotKeyDown(at: $0) },
+                               onRelease: { [weak self] in self?.model.notes.hotKeyUp(at: $0) })
         if noteKey?.registered == false { model.notes.keyProblem = "No se pudo registrar ⌘⇧8; toma notas desde la barra de menú." }
         // A plain launch (not to open a URL, which shows its own page) in front, not at login.
         if notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool ?? true, !launchedAtLogin,
@@ -499,6 +500,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         model.settingsBecameHidden()
+        // A closed window still draws its page again with every change of the model, once a second while recording:
+        // it goes, and `show` makes another where this one was. After the close, which still uses it.
+        let closed = window
+        closed?.setFrameAutosaveName("")
+        window = nil
+        DispatchQueue.main.async { closed?.contentViewController = nil }
     }
 }
 
@@ -528,11 +535,12 @@ private final class GlobalHotKey {
     private var reference: EventHotKeyRef?
     private var handler: EventHandlerRef?
     private let id: UInt32
-    private let onPress: @MainActor () -> Void
-    private let onRelease: (@MainActor () -> Void)?
+    /// With when the key moved, in `systemUptime` seconds.
+    private let onPress: @MainActor (TimeInterval) -> Void
+    private let onRelease: (@MainActor (TimeInterval) -> Void)?
     private(set) var registered = false
 
-    init(id: UInt32, key: Int, onPress: @escaping @MainActor () -> Void, onRelease: (@MainActor () -> Void)? = nil) {
+    init(id: UInt32, key: Int, onPress: @escaping @MainActor (TimeInterval) -> Void, onRelease: (@MainActor (TimeInterval) -> Void)? = nil) {
         self.id = id
         self.onPress = onPress
         self.onRelease = onRelease
@@ -550,7 +558,11 @@ private final class GlobalHotKey {
                 return OSStatus(eventNotHandledErr)
             }
             let released = GetEventKind(event) == UInt32(kEventHotKeyReleased)
-            Task { @MainActor in if released { key.onRelease?() } else { key.onPress() } }
+            // The time of the key itself: `GetEventTime` says when the app got to the event, and with a busy main
+            // thread a tap would count as a hold.
+            let moved = CopyEventCGEvent(event).map { TimeInterval($0.takeRetainedValue().timestamp) / 1e9 }
+            let time = HotKeyNoteGesture.time(of: moved, now: ProcessInfo.processInfo.systemUptime)
+            Task { @MainActor in if released { key.onRelease?(time) } else { key.onPress(time) } }
             return noErr
         }, types.count, &types, context, &handler)
         guard result == noErr else { return }
@@ -561,7 +573,7 @@ private final class GlobalHotKey {
 
     nonisolated static let signature: OSType = 0x53544C4B
 
-    convenience init(id: UInt32, key: Int, action: @escaping @MainActor () -> Void) {
+    convenience init(id: UInt32, key: Int, action: @escaping @MainActor (TimeInterval) -> Void) {
         self.init(id: id, key: key, onPress: action)
     }
 

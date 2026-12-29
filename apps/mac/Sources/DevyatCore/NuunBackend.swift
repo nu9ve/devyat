@@ -18,25 +18,35 @@ public enum NuunBackend {
     /// `protocol` of nüün's `engine_info`: an engine that speaks another one is not used.
     static let engineProtocol = "nuun-media/1"
 
-    /// The engine to use, or `""` when there is none (`unavailableReason` says why).
-    public static func locate(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
-        if let explicit = environment["NUUN_ENGINE"], explicit.hasPrefix("/") { return explicit }
-        if case .success(let launch) = InstalledApps.find(app: app, environment: environment) {
-            return launch.executable.path
+    /// The engine, or why there is none in words for the person, never a path (§10.5).
+    public enum Lookup: Equatable, Sendable {
+        case found(String)
+        case missing(String)
+    }
+
+    /// Looks for the engine. It reads and checks the signature of all of nüün, tenths of a second each time: never
+    /// from the main actor, nor from a view.
+    public static func look(environment: [String: String] = ProcessInfo.processInfo.environment) -> Lookup {
+        if let explicit = environment["NUUN_ENGINE"], explicit.hasPrefix("/") { return .found(explicit) }
+        switch InstalledApps.find(app: app, environment: environment) {
+        case .success(let launch): return .found(launch.executable.path)
+        case .failure(.notInstalled):
+            return .missing("nüün no está instalada. Ábrela una vez desde Aplicaciones para que devyat la encuentre.")
+        case .failure(let missing):
+            return .missing("nüün está instalada, pero su motor no pasó la comprobación (\(missing.reason ?? missing.code)).")
         }
+    }
+
+    /// The engine to use, or `""` when there is none (`unavailableReason` says why). As slow as `look`.
+    public static func locate(environment: [String: String] = ProcessInfo.processInfo.environment) -> String {
+        if case .found(let engine) = look(environment: environment) { return engine }
         return ""
     }
 
-    /// Why `locate` found nothing, in words for the person; nil when it found an engine. Never a path (§10.5).
+    /// Why `locate` found nothing; nil when it found an engine. As slow as `look`.
     public static func unavailableReason(environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
-        if let explicit = environment["NUUN_ENGINE"], explicit.hasPrefix("/") { return nil }
-        switch InstalledApps.find(app: app, environment: environment) {
-        case .success: return nil
-        case .failure(.notInstalled):
-            return "nüün no está instalada. Ábrela una vez desde Aplicaciones para que devyat la encuentre."
-        case .failure(let missing):
-            return "nüün está instalada, pero su motor no pasó la comprobación (\(missing.reason ?? missing.code))."
-        }
+        if case .missing(let reason) = look(environment: environment) { return reason }
+        return nil
     }
 
     /// A `.py` is the legacy CLI; anything else is the engine.

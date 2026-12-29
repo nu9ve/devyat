@@ -68,6 +68,18 @@ private func n(_ value: Double) -> JSONValue { JSONValue.double(value)! }
         #expect(key.release(capturing: true, at: 30 + HotKeyNoteGesture.holdAfter + 0.1) == .stop)
     }
 
+    @Test func aTapIsMeasuredByTheKeyAndNotByWhenTheAppGotToIt() {
+        // A busy app gets to the release half a second late: still a tap.
+        var key = HotKeyNoteGesture()
+        let down = HotKeyNoteGesture.time(of: 10, now: 10.01), up = HotKeyNoteGesture.time(of: 10.12, now: 10.62)
+        #expect(key.press(capturing: false, at: down) == .start(.toggle))
+        #expect(key.release(capturing: true, at: up) == .none)
+        // Without the key's own time, or with one that cannot be right, the present.
+        for odd in [nil, 0, -1, 200.1, 100] as [TimeInterval?] {
+            #expect(HotKeyNoteGesture.time(of: odd, now: 200) == 200)
+        }
+    }
+
     @Test func catalogEntryAndStates() throws {
         let action = try #require(DevyatAction.find("notes.capture"))
         #expect(action.level == .act && action.momentary && action.argument == .noteMode && action.kind == .trigger)

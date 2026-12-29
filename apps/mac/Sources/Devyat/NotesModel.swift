@@ -129,13 +129,13 @@ final class NotesModel: ObservableObject {
         }
     }
 
-    /// The global shortcut: tap toggles, hold records until the key goes up.
-    func hotKeyDown() {
-        apply(hotKey.press(capturing: isCapturing, at: ProcessInfo.processInfo.systemUptime), trigger: "hotkey")
+    /// The global shortcut: tap toggles, hold records until the key goes up. `time` is when the key moved.
+    func hotKeyDown(at time: TimeInterval) {
+        apply(hotKey.press(capturing: isCapturing, at: time), trigger: "hotkey")
     }
 
-    func hotKeyUp() {
-        apply(hotKey.release(capturing: isCapturing, at: ProcessInfo.processInfo.systemUptime), trigger: "hotkey")
+    func hotKeyUp(at time: TimeInterval) {
+        apply(hotKey.release(capturing: isCapturing, at: time), trigger: "hotkey")
     }
 
     private func apply(_ decision: NoteCommand.Decision, trigger: String) {

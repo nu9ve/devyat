@@ -68,6 +68,12 @@ public struct HotKeyNoteGesture: Sendable {
         return .start(.toggle)
     }
 
+    /// When the key moved, by its event's own clock; `now` without one, or with one that cannot be right.
+    public static func time(of event: TimeInterval?, now: TimeInterval) -> TimeInterval {
+        guard let event, event > 0, event <= now, now - event < 60 else { return now }
+        return event
+    }
+
     public mutating func release(capturing: Bool, at time: TimeInterval) -> NoteCommand.Decision {
         defer { pressedAt = nil; startedByPress = false }
         guard let pressedAt, startedByPress, capturing else { return .none }

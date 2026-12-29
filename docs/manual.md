@@ -26,7 +26,8 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   movimiento, o quieta si se elige); de ella sube una burbuja con el nivel de la voz y lo
   que se oye. Un clic la termina; al guardar revienta y otra ola deja la pantalla nítida.
   La ola, el fondo y la burbuja cambian con el tema de Apariencia. Grabando la
-  pantalla se ve igual, y la burbuja y la transición quedan en el video; cada una se apaga
+  pantalla se ve igual, con el recuadro de la cámara a la vista encima del fondo, y la
+  burbuja y la transición quedan en el video (el recuadro, no); cada una se apaga
   aparte en Notas. Al empezar revisa el micrófono: sin entrada o sin señal lo dice en la
   burbuja, con «Otra entrada» y «Configuración». Una nota vacía o de menos de 0,7 s no se
   guarda, y al guardar se corta el silencio del principio y del final. Cada nota es un
