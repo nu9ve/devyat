@@ -40,9 +40,9 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
 
-**Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y el Setup se recorrió como demostración, con su letrero «devyat», sin instalar. El botón de las licencias de terceros las abre en el Bloc de notas.
+**Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`), y probado con un paquete de prueba. El botón de las licencias de terceros las abre en el Bloc de notas.
 
-**Falta comprobar:** instalarla con su nombre nuevo, que el Setup quite la que se llamaba Stalker y lo que copia de ella; grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
+**Falta comprobar:** abrirla y ver lo que copia de Stalker; el relevo completo con el Setup corregido; grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
 
 ## Lo que no hace
 

@@ -29,7 +29,7 @@ enum DevyatInstaller {
                      keep: (@MainActor (StageStyle) -> Void)? = nil) -> StageSpec {
         func style(_ id: String, _ label: String, bpm: Double, _ look: StageLook) -> StageStyle {
             let folder = assets.appendingPathComponent(id, isDirectory: true), printed = id == poster
-            return StageStyle(id: id, label: label, look: look, track: StageTrack(folder: folder, bpm: bpm), install: "Abrir la caja", open: "Abrir devyat") {
+            return StageStyle(id: id, label: label, look: look, track: StageTrack(folder: folder, bpm: bpm), install: "Instalar", open: "Abrir devyat") {
                 CaseScene.painter(folder, printed: printed)
             }
         }

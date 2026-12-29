@@ -60,7 +60,7 @@ static class DevyatSetup
             {
                 Id = Modern, Label = "Moderno", AppName = "devyat", Icon = Icon(Modern), Picture = Asset("original", "icono.png"),
                 Scene = () => new CaseScene("original", printed: false), Track = Track("original", 60 / 108.0),
-                Install = "Abrir la caja", Open = "Abrir devyat",
+                Install = "Instalar", Open = "Abrir devyat",
                 Look = new()
                 {
                     Ink = 0xF1EFEA, Paper = 0x202224, Accent = 0xFF4A4A, Line = 0x6B7074, Selected = 0x43201F, Go = (0xFF7A72, 0xE23030, 0x1C0303), Radius = 3,
@@ -71,7 +71,7 @@ static class DevyatSetup
             {
                 Id = Poster, Label = "Cartel", AppName = "devyat", Icon = Icon(Poster), Picture = Asset("devyat", "icono.png"),
                 Scene = () => new CaseScene("devyat", printed: true), Track = Track("devyat", 60 / 100.0),
-                Install = "Abrir la caja", Open = "Abrir devyat",
+                Install = "Instalar", Open = "Abrir devyat",
                 Look = new()
                 {
                     Ink = 0x1C1710, Paper = 0xE6D9B8, Accent = 0xA81C14, Line = 0x85784F, Selected = 0xD3C290, Go = (0xB4241A, 0xA01A12, 0xFFFFFF), Radius = 0,
