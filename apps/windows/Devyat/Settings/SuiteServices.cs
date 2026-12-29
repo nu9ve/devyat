@@ -55,7 +55,7 @@ sealed class SuiteServices
         catch (Exception error) when (error is AgentCommandException or System.Text.Json.JsonException or InvalidOperationException) { return default; }
     }
 
-    /// <summary>Asks the agent how it is, once in each run of the app. It installs nothing.</summary>
+    /// <summary>Once in each run of the app: an older agent is replaced by the one devyat carries, and without any the sheet offers it. Installing one always waits for the person.</summary>
     public async void Start()
     {
         if (isStarted || Offer is null) return;
