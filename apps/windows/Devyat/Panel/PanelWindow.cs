@@ -311,7 +311,9 @@ sealed partial class PanelWindow : Window
         {
             var copy = Path.Combine(Path.GetTempPath(), "devyat-licencias-de-terceros.txt");
             File.Copy(notices, copy, overwrite: true);
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(copy) { UseShellExecute = true })?.Dispose();
+            // Notepad by name: opening the .txt by its extension can show no window and report nothing.
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("notepad.exe", $"\"{copy}\"") { UseShellExecute = true })?.Dispose(); }
+            catch (System.ComponentModel.Win32Exception) { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(copy) { UseShellExecute = true })?.Dispose(); }
         }
         // Nothing opens a .txt here, or it is open in a program that holds it: there is nothing to undo.
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }
