@@ -100,16 +100,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case "note": model.notes.perform(argument: NoteMode.toggle.rawValue, value: nil, trigger: "hotkey")
             case "record": model.toggleRecording()
             // A note in the middle of a recording, and the recording stopped after it (to see a note in the video).
-            case "record-note":
+            // `record-note-after`: the recording stops first, and the note goes on alone.
+            case let option? where option.hasPrefix("record-note"):
+                let after = option == "record-note-after"
                 model.toggleRecording()
                 Task { @MainActor [weak self] in
                     while let model = self?.model, model.state != .recording { try? await Task.sleep(for: .milliseconds(200)) }
                     try? await Task.sleep(for: .seconds(1))
                     self?.model.notes.perform(argument: NoteMode.toggle.rawValue, value: nil, trigger: "hotkey")
                     try? await Task.sleep(for: .seconds(4))
-                    self?.model.notes.stop()
+                    if after { self?.model.toggleRecording() } else { self?.model.notes.stop() }
                     try? await Task.sleep(for: .seconds(3))
-                    self?.model.toggleRecording()
+                    if after { self?.model.notes.stop() } else { self?.model.toggleRecording() }
                 }
             default: break
             }

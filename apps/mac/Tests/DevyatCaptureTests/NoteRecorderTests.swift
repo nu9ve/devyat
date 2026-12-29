@@ -96,6 +96,56 @@ private func sixInputBuffer(sampleRate: Double = 48_000) throws -> AVAudioPCMBuf
         #expect(mode == 0o600)
     }
 
+    /// Mono Float32 that counts its own samples from `start` (s), so a cut or a repeat shows; one step is 2⁻²⁰.
+    private func counting(from start: Double, seconds: Double = 0.1) throws -> AVAudioPCMBuffer {
+        let format = try #require(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 1, interleaved: false))
+        let frames = Int((seconds * 48_000).rounded()), base = Int((start * 48_000).rounded())
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)))
+        buffer.frameLength = AVAudioFrameCount(frames)
+        for index in 0..<frames { buffer.floatChannelData![0][index] = Float(base + index) / 1_048_576 }
+        return buffer
+    }
+
+    /// A recording that ends in the middle of a note: `session` and `own` are the starts of the 100 ms each microphone
+    /// gives, in the order they arrive.
+    private func note(_ arrivals: [(own: Bool, start: Double)], sessionDies: Bool = false) async throws -> [Int] {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let recorder = NoteRecorder(folder: folder, voice: VoiceProcessing(channel: nil, level: .manual, gainDB: 0))
+        func session(_ start: Double) throws {
+            let at = CMTime(value: Int64((start * 48_000).rounded()), timescale: 48_000)
+            recorder.consume(try sampleBuffer(try counting(from: start), at: at), hostPTS: at)
+        }
+        for index in 0..<5 { try session(Double(index) / 10) }
+        #expect(recorder.awaitOwn() == 48_000)
+        for (own, start) in arrivals {
+            if own { recorder.deliverOwn(try counting(from: start), hostNS: Int64((start * 1e9).rounded())) } else { try session(start) }
+        }
+        if sessionDies { recorder.stopWaiting() }
+        let taken = await recorder.finish()
+        #expect(taken.failure == nil)
+        let data = try Data(contentsOf: folder.appendingPathComponent(VoiceNotes.captureName))
+        return data.withUnsafeBytes { $0.bindMemory(to: Float.self).map { Int(($0 * 1_048_576).rounded()) } }
+    }
+
+    @Test func aNoteOutlivesItsRecordingWithoutACutOrARepeat() async throws {
+        // Its own microphone starts behind the session's last sample: only the new part counts.
+        let behind = try await note([(true, 0.42), (true, 0.52), (true, 0.62)])
+        #expect(behind.count == Int(0.72 * 48_000))
+        #expect(behind.elementsEqual(0..<behind.count))
+        // Ahead of it: it waits for the session to get there, and what the session gives after that is not heard twice.
+        let ahead = try await note([(true, 0.55), (false, 0.5), (false, 0.6), (true, 0.65)])
+        #expect(ahead.count == Int(0.75 * 48_000))
+        #expect(ahead.elementsEqual(0..<ahead.count))
+    }
+
+    @Test func aRecordingThatDiesLeavesSilenceAndNotAShorterNote() async throws {
+        let heard = try await note([(true, 0.7)], sessionDies: true)
+        #expect(heard.count == Int(0.8 * 48_000))
+        #expect(heard[..<24_000].elementsEqual(0..<24_000) && heard[24_000..<33_600].allSatisfy { $0 == 0 })
+        #expect(heard[33_600...].elementsEqual(33_600..<38_400))
+    }
+
     @Test func aNoteFromASixInputInterfaceTakesTheChosenInput() async throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

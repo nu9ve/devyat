@@ -90,6 +90,10 @@ final class NotesModel: ObservableObject {
         let link: SessionLink?
         let mode: NoteMode
         let trigger: String
+        /// It hears through the session's microphone, which goes away with the session.
+        var tapped = false
+        /// The session ended and the note did not.
+        var outlived = false
     }
 
     init(paths: DevyatPaths = .current) {
@@ -107,7 +111,7 @@ final class NotesModel: ObservableObject {
     /// What started the note being taken (`hotkey`, `midi`, `menu`, `suite`…), for the bubble's hint.
     var currentTrigger: String? { current?.trigger }
     /// Whether the note being taken lives in the session being recorded.
-    var inSession: Bool { current?.link != nil }
+    var inSession: Bool { current?.link != nil && current?.outlived == false }
 
     var actionState: ActionContext.NotesState {
         guard store != nil else { return .unavailable }
@@ -189,7 +193,11 @@ final class NotesModel: ObservableObject {
         onChange?()
         startTask = Task { [weak self] in
             guard let self else { return }
-            if let link, link.tap({ sample, host in recorder.consume(sample, hostPTS: host) }) { self.watch(id); return }
+            if let link, link.tap({ sample, host in recorder.consume(sample, hostPTS: host) }) {
+                if self.current?.id == id { self.current?.tapped = true }
+                self.watch(id)
+                return
+            }
             do {
                 let input = try await recorder.startOwn(deviceID: device)
                 guard self.current?.id == id else { return }
@@ -490,9 +498,33 @@ final class NotesModel: ObservableObject {
         while phase != .idle { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
-    /// The session's microphone went away (it stopped): a note that took it ends here.
+    /// The session is ending: the note goes on, and one that hears through the session's microphone opens its own
+    /// before that one closes. Without another, it ends here and is saved.
+    func sessionEnding() async {
+        await startTask?.value
+        guard isCapturing, let note = current, note.link != nil else { return }
+        if note.tapped {
+            do {
+                let input = try await note.recorder.takeOver(deviceID: voice().1)
+                guard current?.id == note.id else { return }
+                inputName = input.name
+            } catch {
+                guard current?.id == note.id else { return }
+                stop()
+                status = "La nota terminó con la grabación: no se pudo abrir el micrófono (\(error.localizedDescription))."
+                return
+            }
+        }
+        note.link?.untap()
+        current?.tapped = false
+        current?.outlived = true
+        onChange?()
+        objectWillChange.send()
+    }
+
+    /// The session's microphone is gone: a note that could not get its own (`sessionEnding`) is saved here.
     func sessionEnded() {
-        if isCapturing, current?.link != nil { stop() }
+        if isCapturing, current?.tapped == true { stop() }
     }
 
     // MARK: - The list

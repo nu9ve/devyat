@@ -30,7 +30,9 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   La ola, el fondo y la burbuja cambian con el tema de Apariencia. Grabando la
   pantalla se ve igual, con el recuadro de la cámara a la vista encima del fondo, y la
   burbuja y la transición quedan en el video (el recuadro, no); cada una se apaga
-  aparte en Notas. Al empezar revisa el micrófono: sin entrada o sin señal lo dice en la
+  aparte en Notas. La grabación y la nota se detienen por separado: si se detiene antes
+  la grabación (⌘⇧9), la nota sigue con su propio micrófono, sin cortarse, hasta que se
+  termine con ⌘⇧8. Al empezar revisa el micrófono: sin entrada o sin señal lo dice en la
   burbuja, con «Otra entrada» y «Configuración». Una nota vacía o de menos de 0,7 s no se
   guarda, y al guardar se corta el silencio del principio y del final. Cada nota es un
   elemento `note` (`nu9ve-items-v1`) con su audio y su transcripción, que nüün y nove leen.

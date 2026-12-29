@@ -81,7 +81,7 @@ que se abrió, aunque sea la de `dist/`: después de probar una, vuelve a abrir 
 Con la app instalada:
 `DEVYAT_QA_ROOT=/tmp/devyat-qa ~/Applications/devyat.app/Contents/MacOS/Devyat`.
 En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.devyat.qa`, y
-`DEVYAT_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`).
+`DEVYAT_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`); `record-note-after` detiene primero la grabación y la nota sigue 3 s más.
 
 **Luces en QA:** devyat busca al agente en el registro
 `<raíz>/Library/Application Support/nu9ve/engines`. Si allí no hay un agente con

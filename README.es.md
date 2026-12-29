@@ -24,7 +24,7 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 
 ## Antes de empezar
 
-> **En desarrollo temprano · 0.5.4.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
+> **En desarrollo temprano · 0.5.5.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
 
 - *Devyat* es nueve en ruso.
 - Todavía no hay descarga: se compila.

@@ -183,7 +183,14 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
 
     public func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         dispatchPrecondition(condition: .onQueue(queue))
-        guard accepting, sampleBuffer.isValid, CMSampleBufferDataIsReady(sampleBuffer) else { return }
+        guard sampleBuffer.isValid, CMSampleBufferDataIsReady(sampleBuffer) else { return }
+        guard accepting else {
+            // The session is closed and its microphone still on: a note that outlives it, until it has its own.
+            if type == .microphone, let microphoneTap, let clock = stream.synchronizationClock {
+                microphoneTap(sampleBuffer, Self.hostTime(sampleBuffer, on: clock))
+            }
+            return
+        }
         let kind: TrackKind
         var screenID = "screen"
         switch type {
@@ -208,8 +215,11 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
             if kind == .screen { fail("ScreenCaptureKit no entregó su reloj de sincronización.") }
             return
         }
-        let hostPTS = CMSyncConvertTime(CMSampleBufferGetPresentationTimeStamp(sampleBuffer), from: clock, to: CMClockGetHostTimeClock())
-        ingest(sampleBuffer, kind: kind, screenID: screenID, hostPTS: hostPTS)
+        ingest(sampleBuffer, kind: kind, screenID: screenID, hostPTS: Self.hostTime(sampleBuffer, on: clock))
+    }
+
+    static func hostTime(_ sample: CMSampleBuffer, on clock: CMClock) -> CMTime {
+        CMSyncConvertTime(CMSampleBufferGetPresentationTimeStamp(sample), from: clock, to: CMClockGetHostTimeClock())
     }
 
     /// Entry point for sources already on the host clock (Core Audio taps).

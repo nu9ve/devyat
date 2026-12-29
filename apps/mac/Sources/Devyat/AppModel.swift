@@ -842,8 +842,6 @@ final class AppModel: ObservableObject {
             liveIssues.append("El proyecto necesita país; la sesión se guardó sin proyecto. Puedes ponérselo después.")
         }
         if let project { library.lastProject = project; library.lastCountry = project.country; scheduleSave() }
-        // A note that took the session's microphone ends with it.
-        notes.sessionEnded()
         state = .stopping; healthTask?.cancel(); healthTask = nil
         // Before the engine finalizes and may rename the folder.
         let markers = markerCount
@@ -854,13 +852,15 @@ final class AppModel: ObservableObject {
         let task = Task { @MainActor in
             defer {
                 if let activity = self.activity { ProcessInfo.processInfo.endActivity(activity) }
+                self.notes.sessionEnded()
                 self.activity = nil; self.state = .idle; self.refreshRecovery(); self.restartMonitor()
                 self.signal.idle()
                 // The next session starts without a project; the last one is only offered.
                 self.projectName = ""; self.refreshSpace()
             }
             do {
-                let finished = try await self.engine.stop(failure: failure, trim: trim, project: .some(project))
+                let finished = try await self.engine.stop(failure: failure, trim: trim, project: .some(project),
+                                                             handOver: { await self.notes.sessionEnding() })
                 let result = finished.manifest
                 self.lastSession = finished.url
                 self.library.lastSessionPath = finished.url.path; self.scheduleSave()
@@ -882,7 +882,8 @@ final class AppModel: ObservableObject {
         await task.value
         stopTask = nil
         // After the capture closed and the signal went idle: the end never lands in the video.
-        DevyatSounds.shared.play(.recordingSaved(failed: stopFailed))
+        // Nor in a note that goes on: its microphone would hear it.
+        if !notes.isCapturing { DevyatSounds.shared.play(.recordingSaved(failed: stopFailed)) }
     }
 
     private static func summary(of result: SessionManifest) -> String {

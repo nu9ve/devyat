@@ -269,7 +269,6 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
                 let stream = SCStream(filter: screen.filter, configuration: screen.configuration, delegate: self)
                 try stream.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
                 if index == 0 {
-                    if screen.configuration.capturesAudio { try stream.addStreamOutput(sink, type: .audio, sampleHandlerQueue: sink.queue) }
                     if preset.microphoneEnabled { try stream.addStreamOutput(sink, type: .microphone, sampleHandlerQueue: sink.queue) }
                 } else {
                     sink.route(stream, toScreen: screen.target.trackID)
@@ -281,9 +280,10 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
             displayStreams = zip(created, resolution.screens).compactMap { stream, screen in
                 content.displays.first { Self.displayUUID($0.displayID) == screen.target.geometry.displayUUID }.map { (stream, $0) }
             }
-            if preset.systemAudioEnabled, preset.systemAudioScope == .all, preset.captureMode == .window {
-                // Window filters scope audio to that app. An audio-only whole-display stream
-                // keeps computer audio independent from the visual window.
+            if preset.systemAudioEnabled, preset.systemAudioScope == .all {
+                // Computer audio in a stream of its own. A window's filter would leave only the sound of that app, and
+                // changing a stream's filter (`showInVideo`) cuts its audio for 60 to 90 ms, each time a note
+                // starts and ends.
                 let audioFilter = SCContentFilter(display: resolution.mainDisplay, excludingApplications: resolution.ownApplications, exceptingWindows: [])
                 let audioConfig = SCStreamConfiguration()
                 audioConfig.width = 2; audioConfig.height = 2; audioConfig.queueDepth = 3
@@ -301,8 +301,9 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
             signal?.recording(sessionID: sessionID, epoch: RecordingSignal.Epoch(value: epoch.value, timescale: Int64(epoch.timescale)),
                               wallClock: wallClock, captures: preset.signalCaptures)
             if preset.input.isEnabled { startInputLog(preset: preset, sessionURL: url, sessionID: sessionID, epoch: epoch, sink: sink, resolution: resolution) }
-            for stream in streams { try await stream.startCapture() }
+            // The audio first: one more start before it would be sound missing at the beginning.
             if let audioStream { try await audioStream.startCapture() }
+            for stream in streams { try await stream.startCapture() }
             try tap?.start()
             if let captureFailure { throw RecorderError.capture(captureFailure) }
             return url
@@ -321,7 +322,10 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
 
     /// - Parameter trim: global rect of the menu bar item, so the stop click is not logged.
     /// - Parameter project: the project as it is when stopping (it can be typed while recording).
-    public func stop(failure: String? = nil, trim: CGRect? = nil, project: SessionProject?? = .none) async throws -> FinishedSession {
+    /// - Parameter handOver: runs once the session took its last sample and before its microphone closes, for a note
+    ///   that goes on without it. The session ends when `stop` was called, however long this takes.
+    public func stop(failure: String? = nil, trim: CGRect? = nil, project: SessionProject?? = .none,
+                     handOver: (@MainActor () async -> Void)? = nil) async throws -> FinishedSession {
         if let stopTask { return try await stopTask.value }
         guard let media else { throw RecorderError.capture("No hay grabación activa.") }
         let end = CMClockGetTime(CMClockGetHostTimeClock())
@@ -335,6 +339,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
             var issue = failure
             await media.seal()
             activeTap?.stop()
+            await handOver?()
             for stream in captureStreams {
                 do { try await stream.stopCapture() } catch { issue = issue ?? error.localizedDescription }
             }
@@ -494,9 +499,6 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
         configuration.showsCursor = preset.showsCursor
         configuration.showMouseClicks = preset.showsMouseClicks
         if primary {
-            configuration.capturesAudio = preset.systemAudioEnabled && preset.systemAudioScope == .all && preset.captureMode != .window
-            configuration.excludesCurrentProcessAudio = true
-            configuration.sampleRate = 48_000; configuration.channelCount = 2
             configuration.captureMicrophone = preset.microphoneEnabled
             configuration.microphoneCaptureDeviceID = preset.microphoneDeviceID
         }

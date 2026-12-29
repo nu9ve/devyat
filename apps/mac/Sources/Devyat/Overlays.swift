@@ -1024,6 +1024,7 @@ final class NoteBubble {
         case .capturing:
             if panel == nil || closing != nil { present() }
             state.live = notes.live
+            state.title = Self.title(inSession: notes.inSession)
             if state.stage != .listening { state.stage = .listening }
             mirrorMicrophone()
         case .saving:
@@ -1043,6 +1044,8 @@ final class NoteBubble {
         }
     }
 
+    private static func title(inSession: Bool) -> String { inSession ? "Nota en la grabación" : "Nota de voz" }
+
     private func mirrorMicrophone() {
         if state.problem != notes.micProblem { state.problem = notes.micProblem }
         if state.input != notes.inputName { state.input = notes.inputName }
@@ -1061,7 +1064,7 @@ final class NoteBubble {
         tearDown()
         guard OverlayPreferences.noteBubble, let screen = NSScreen.withMouse else { return }
         let state = NoteBubbleState()
-        state.title = notes.inSession ? "Nota en la grabación" : "Nota de voz"
+        state.title = Self.title(inSession: notes.inSession)
         state.hint = OverlayLayout.hint(trigger: notes.currentTrigger)
         state.transcribes = NotesModel.transcriptionAvailable
         state.onTap = { [weak self] in

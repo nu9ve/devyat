@@ -31,6 +31,11 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
     private var failure: String?
     private var finished = false
     private var session: AVCaptureSession?
+    /// Host time (ns) where the audio taken from the session ends.
+    private var takenUntilNS: Int64?
+    private var handover = Handover.none
+    /// The clock of the note's own microphone.
+    private var ownClock: CMClock?
     private let levelLock = NSLock()
     private var lastLevel: Float = -120
     private var loudest: Float = -120
@@ -53,10 +58,86 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
         public var fellBack: Bool
     }
 
-    /// Opens the preset's microphone (or the default one) for this note.
+    /// The passage from the session's microphone to the note's own.
+    private enum Handover {
+        case none
+        /// Its own microphone is opening: what it hears waits until it meets what the session gave. `forced`: the
+        /// session gives no more, and what is missing in between is silence.
+        case waiting([Heard], forced: Bool)
+        case done
+    }
+
+    private struct Heard {
+        var samples: [Float]
+        let rate: Double
+        let hostNS: Int64
+    }
+
+    /// The session is ending and the note is not: opens its own microphone and goes on from the last sample the session
+    /// gave, with nothing missing nor twice. Keep the session's coming (`consume`) until this returns.
     @MainActor
     @discardableResult
-    public func startOwn(deviceID: String?) async throws -> Input {
+    public func takeOver(deviceID: String?, patience: Duration = .seconds(2)) async throws -> Input {
+        let rate = awaitOwn()
+        let input: Input
+        do { input = try await startOwn(deviceID: deviceID, rate: rate > 0 ? rate : nil) } catch {
+            queue.sync { handover = .none }
+            throw error
+        }
+        let deadline = ContinuousClock.now + patience
+        while ContinuousClock.now < deadline {
+            if queue.sync(execute: { if case .done = handover { true } else { finished } }) { return input }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        stopWaiting()
+        return input
+    }
+
+    /// Its own microphone is about to open; the rate of the note so far, 0 without one.
+    func awaitOwn() -> Double { queue.sync { handover = .waiting([], forced: false); return rate } }
+
+    /// The session gives no more.
+    func stopWaiting() {
+        queue.sync {
+            if case .waiting(let heard, _) = handover { handover = .waiting(heard, forced: true); meet() }
+        }
+    }
+
+    /// For the tests, what the own microphone delivers.
+    func deliverOwn(_ given: AVAudioPCMBuffer, hostNS: Int64) { queue.sync { hearOwn(given, hostNS: hostNS) } }
+
+    /// A buffer of the note's own microphone; while it takes over, it waits. On `queue`.
+    private func hearOwn(_ given: AVAudioPCMBuffer, hostNS: Int64?) {
+        guard case .waiting(var heard, let forced) = handover else { take(given, hostNS: nil); return }
+        guard let hostNS, let mono = mono(given) else { return }
+        heard.append(Heard(samples: mono, rate: given.format.sampleRate, hostNS: hostNS))
+        handover = .waiting(heard, forced: forced)
+        meet()
+    }
+
+    /// Joins both microphones as soon as one reaches the other.
+    private func meet() {
+        guard case .waiting(let heard, let forced) = handover, let first = heard.first else { return }
+        if let until = takenUntilNS {
+            guard first.hostNS <= until || forced else { return }
+            let last = heard[heard.count - 1]
+            guard last.hostNS + Int64(Double(last.samples.count) / last.rate * 1e9) > until else { return }
+            if first.hostNS > until {
+                write([Float](repeating: 0, count: Int((Double(first.hostNS - until) / 1e9 * first.rate).rounded())), rate: first.rate, hostNS: nil)
+            }
+        }
+        handover = .done
+        for piece in heard {
+            let repeated = takenUntilNS.map { Int((Double($0 - piece.hostNS) / 1e9 * piece.rate).rounded()) } ?? 0
+            guard repeated < piece.samples.count else { continue }
+            write(Array(piece.samples.dropFirst(max(0, repeated))), rate: piece.rate, hostNS: nil)
+        }
+    }
+
+    /// Opens the preset's microphone (or the default one) for this note, at `rate` when the note already has one.
+    @MainActor
+    @discardableResult
+    public func startOwn(deviceID: String?, rate: Double? = nil) async throws -> Input {
         var authorized = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
         if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
             authorized = await AVCaptureDevice.requestAccess(for: .audio)
@@ -70,14 +151,18 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
         let session = AVCaptureSession()
         let output = AVCaptureAudioDataOutput()
         // Float32 planar at the device's own rate and channels, as the Settings monitor.
-        output.audioSettings = [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 32,
-                                AVLinearPCMIsFloatKey: true, AVLinearPCMIsNonInterleaved: true]
+        var settings: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 32,
+                                       AVLinearPCMIsFloatKey: true, AVLinearPCMIsNonInterleaved: true]
+        if let rate { settings[AVSampleRateKey] = rate }
+        output.audioSettings = settings
         output.setSampleBufferDelegate(self, queue: queue)
         guard session.canAddInput(input), session.canAddOutput(output) else {
             throw RecorderError.capture("No se pudo abrir el micrófono para la nota.")
         }
         session.addInput(input); session.addOutput(output)
         self.session = session
+        let clock = session.synchronizationClock
+        queue.async { self.ownClock = clock }
         let box = SessionBox(session)
         queue.async { box.session.startRunning() }
         return Input(name: device.localizedName, fellBack: deviceID != nil && chosen == nil)
@@ -90,7 +175,7 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
         dispatchPrecondition(condition: .onQueue(queue))
         // Only a note during a session is placed on the session's clock; this one stands alone.
         guard let buffer = AudioMonitor.copy(sampleBuffer) else { return }
-        take(buffer, hostNS: nil)
+        hearOwn(buffer, hostNS: Self.nanoseconds(MediaWriter.hostTime(sampleBuffer, on: ownClock ?? CMClockGetHostTimeClock())))
     }
 
     /// A microphone buffer of the session being recorded, with its host time. Any thread: copied here, then
@@ -99,22 +184,37 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
         guard let buffer = AudioMonitor.copy(sample) else { return }
         let box = BufferBox(buffer)
         let hostNS = Self.nanoseconds(hostPTS)
-        queue.async { self.take(box.buffer, hostNS: hostNS) }
+        queue.async {
+            // Its own microphone already took over.
+            if case .done = self.handover { return }
+            self.take(box.buffer, hostNS: hostNS)
+            if let hostNS, !self.finished {
+                self.takenUntilNS = hostNS + Int64(Double(box.buffer.frameLength) / box.buffer.format.sampleRate * 1e9)
+            }
+            self.meet()
+        }
+    }
+
+    private func mono(_ given: AVAudioPCMBuffer) -> [Float]? {
+        guard let buffer = reader.float(given) else {
+            failure = "El micrófono entrega un formato que la nota no sabe leer (\(given.format.channelCount) canales)."
+            return nil
+        }
+        return VoiceProcessor.mono(buffer, channel: voice.channel)
     }
 
     private func take(_ given: AVAudioPCMBuffer, hostNS: Int64?) {
-        guard !finished, failure == nil else { return }
-        guard let buffer = reader.float(given) else {
-            failure = "El micrófono entrega un formato que la nota no sabe leer (\(given.format.channelCount) canales)."
-            return
-        }
-        let samples = VoiceProcessor.mono(buffer, channel: voice.channel)
-        guard !samples.isEmpty else { return }
+        guard !finished, failure == nil, let samples = mono(given) else { return }
+        write(samples, rate: given.format.sampleRate, hostNS: hostNS)
+    }
+
+    private func write(_ samples: [Float], rate given: Double, hostNS: Int64?) {
+        guard !finished, failure == nil, !samples.isEmpty else { return }
         let rms = Self.rmsDB(samples)
         levelLock.withLock { lastLevel = rms; loudest = max(loudest, rms) }
         do {
             if handle == nil {
-                rate = buffer.format.sampleRate
+                rate = given
                 firstHostNS = hostNS
                 if let hostNS { onFirstHost?(hostNS) }
                 try NoteAudio.writeInfo(NoteAudio.Info(sampleRate: rate, voice: voice), to: folder)
@@ -123,7 +223,7 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
                 handle = try FileHandle(forWritingTo: url)
             }
             // One rate per note: a device that changes rate mid-note ends what is kept there.
-            guard buffer.format.sampleRate == rate else { failure = "El micrófono cambió de formato."; return }
+            guard given == rate else { failure = "El micrófono cambió de formato."; return }
             try samples.withUnsafeBufferPointer { try handle?.write(contentsOf: Data(buffer: $0)) }
             frames += Int64(samples.count)
         } catch {
@@ -170,6 +270,8 @@ public final class NoteRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferD
         session = nil
         return await withCheckedContinuation { (done: CheckedContinuation<Taken, Never>) in
             queue.async {
+                // Stopped while its own microphone was taking over: what it had heard counts.
+                if case .waiting(let heard, _) = self.handover { self.handover = .waiting(heard, forced: true); self.meet() }
                 self.finished = true
                 try? self.handle?.synchronize()
                 try? self.handle?.close()

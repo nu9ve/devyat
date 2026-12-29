@@ -6,7 +6,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 | | Mac | Windows |
 | --- | --- | --- |
-| Versión | 0.5.4 | 0.7.0 |
+| Versión | 0.5.5 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
 | Descarga | Todavía no. El `.dmg` de la 0.5.1 (Apple Silicon) está firmado y notarizado, sin publicar | Todavía no. El Setup de la 0.7.0 está firmado como `CN=nu9ve.xyz`, sin publicar |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
@@ -28,7 +28,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 - dos pantallas a la vez, una de ellas 4K;
 - cuánto se separa un clic del cuadro en que se ve;
 - que las ondas de la voz y la transición vayan fluidas en una grabación larga con la Mac cargada; en una corta con una nota (0.5.3) no hubo pausas;
-- que un micrófono que entrega su primer paquete con otro acomodo de bytes ya no encienda el aviso, con la interfaz de verdad (0.5.4);
+- detener la grabación con una nota abierta: la nota siguió sin perder ni repetir audio en grabaciones de prueba (0.5.5); falta con voz de verdad, y con un micrófono que no se deje abrir o que se desconecte en ese momento;
 - que un toque corto de ⌘⇧8 con la app ocupada no cuente como tecla sostenida, con el teclado de verdad (0.5.3);
 - una nota mientras se graba con sólo la burbuja, o sólo la transición, en el video; las dos juntas ya se vieron;
 - VoiceOver en Controles;
