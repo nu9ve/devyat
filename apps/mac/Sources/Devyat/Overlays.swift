@@ -141,7 +141,10 @@ final class RecordingClockState: ObservableObject {
     @Published var countdown = 0
     @Published var started: Date?
     @Published var markers = 0
-    @Published var warning = false
+    /// What went wrong last in this recording, for as long as it lasts; the triangle stays with it.
+    @Published var warning: String?
+    /// The warning is written out: for a while after it comes, then the triangle alone, with the words on hover.
+    @Published var warningShown = false
     @Published var leaving = false
     var theme = OverlayTheme(palette: DevyatPalette(DevyatAppearanceRecord.defaults, systemDark: true))
     /// The voice while recording, beside the clock. It fills lower than in the note's big bubble: a quiet input (speech at
@@ -192,9 +195,12 @@ final class RecordingOverlay {
     /// One `pip_layout` line per gesture, once the guide holds still.
     private var settler = CameraGuideSettler()
     private var flushTask: Task<Void, Never>?
+    private var warningTask: Task<Void, Never>?
     /// Reads the voice's level while there is something to draw it on.
     private var voiceTimer: Timer?
     private static let clockSize = CGSize(width: 260, height: 56)
+    /// Room under the clock for the words of a warning.
+    private static let warningHeight: CGFloat = 84
     /// The card of the layouts that are not a PiP: the clock, a small picture of the render and the controls.
     private static let cardWidth: CGFloat = 300
 
@@ -217,7 +223,7 @@ final class RecordingOverlay {
         if state.phase != phase { state.phase = phase }
         if state.countdown != model.countdownRemaining { state.countdown = model.countdownRemaining }
         if state.markers != model.markerCount { state.markers = model.markerCount }
-        if state.warning != !model.liveIssues.isEmpty { state.warning = !model.liveIssues.isEmpty }
+        if state.warning != model.liveIssues.last { warn(model.liveIssues.last) }
         if wanted { present(mode) } else { dismiss() }
         if began { SweepWarmth.prepare() }
         listen(wanted && phase == .recording)
@@ -229,6 +235,18 @@ final class RecordingOverlay {
         if phase != .recording, settler.active {
             settler.end()
             flushTask?.cancel(); flushTask = nil
+        }
+    }
+
+    private func warn(_ message: String?) {
+        state.warning = message
+        state.warningShown = message != nil
+        warningTask?.cancel(); warningTask = nil
+        guard message != nil else { return }
+        warningTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(12))
+            guard !Task.isCancelled else { return }
+            self?.state.warningShown = false
         }
     }
 
@@ -289,7 +307,8 @@ final class RecordingOverlay {
         guard let screen = recordedScreen() else { return }
         let panel = OverlayPanel(level: level, clickThrough: true)
         let frame = CGRect(origin: OverlayLayout.clockOrigin(size: Self.clockSize, visible: screen.visibleFrame), size: Self.clockSize)
-        panel.setFrame(frame, display: false)
+        panel.setFrame(CGRect(x: frame.minX, y: frame.minY - Self.warningHeight, width: frame.width,
+                              height: frame.height + Self.warningHeight), display: false)
         state.zone = frame.insetBy(dx: 40, dy: -24)
         panel.contentView = Self.host(RecordingClockView(state: state))
         panel.orderFrontRegardless()
@@ -509,8 +528,9 @@ private struct RecordingStatusLabel: View {
                     Label("\(state.markers)", systemImage: "diamond.fill").labelStyle(.titleAndIcon)
                         .font(state.theme.body(12, weight: .semibold)).foregroundStyle(state.theme.muted)
                 }
-                if state.warning {
+                if let warning = state.warning {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                        .help(warning).accessibilityLabel(warning)
                 }
             }
         }
@@ -519,6 +539,23 @@ private struct RecordingStatusLabel: View {
         .padding(.horizontal, 14).padding(.vertical, 7)
         .overlaySurface(state.theme, in: state.theme.capsule)
         .contentTransition(.numericText())
+    }
+}
+
+/// The words of the triangle, under the clock.
+private struct RecordingWarning: View {
+    @ObservedObject var state: RecordingClockState
+
+    var body: some View {
+        if state.warningShown, let warning = state.warning, state.phase == .recording {
+            Text(warning)
+                .font(state.theme.body(12, weight: .medium))
+                .foregroundStyle(state.theme.glass ? Color.primary : state.theme.ink)
+                .lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .overlaySurface(state.theme, in: RoundedRectangle(cornerRadius: state.theme.glass ? 12 : CGFloat(state.theme.skin.panelRadius), style: .continuous))
+                .transition(.opacity)
+        }
     }
 }
 
@@ -545,18 +582,26 @@ private struct RecordingClockView: View {
     private let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
     var body: some View {
+        VStack(spacing: 6) {
+            clock
+            RecordingWarning(state: state)
+        }
+        .animation(.easeInOut(duration: 0.25), value: state.warningShown)
+        .scaleEffect(reduceMotion ? 1 : (shown && !state.leaving ? 1 : 0.6), anchor: .top)
+        .opacity(shown && !state.leaving ? 1 : 0)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 4)
+        .onAppear { withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) { shown = true } }
+        .animation(.easeIn(duration: 0.25), value: state.leaving)
+    }
+
+    private var clock: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let tick = Int(context.date.timeIntervalSinceReferenceDate * 2)
             RecordingStatusLabel(state: state, now: context.date, beat: tick % 2 == 0)
                 .opacity(NSMouseInRect(NSEvent.mouseLocation, state.zone, false) ? 0.18 : 1)
                 .animation(.easeInOut(duration: 0.45), value: tick)
         }
-        .scaleEffect(reduceMotion ? 1 : (shown && !state.leaving ? 1 : 0.6))
-        .opacity(shown && !state.leaving ? 1 : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.top, 4)
-        .onAppear { withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) { shown = true } }
-        .animation(.easeIn(duration: 0.25), value: state.leaving)
     }
 }
 
@@ -582,6 +627,7 @@ private struct CameraGuideView: View {
         .animation(.easeOut(duration: 0.15), value: state.leaving)
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: state.dragging)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: state.picker)
+        .animation(.easeInOut(duration: 0.25), value: state.warningShown)
         .help(help)
     }
 
@@ -612,6 +658,7 @@ private struct CameraGuideView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // The layouts need the room of the clock in a small frame.
                 if state.picker != .layout { clock }
+                if state.picker == nil, !state.dragging { RecordingWarning(state: state).padding(.top, 6) }
                 Spacer(minLength: 6)
                 if state.dragging {
                     dragHint
@@ -631,6 +678,7 @@ private struct CameraGuideView: View {
         let shape = RoundedRectangle(cornerRadius: state.theme.glass ? 22 : CGFloat(state.theme.skin.panelRadius), style: .continuous)
         return VStack(alignment: .leading, spacing: 8) {
             clock
+            RecordingWarning(state: state)
             Group {
                 if state.dragging {
                     dragHint.frame(maxWidth: .infinity, maxHeight: .infinity)

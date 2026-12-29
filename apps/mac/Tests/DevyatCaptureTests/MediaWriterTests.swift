@@ -24,13 +24,14 @@ private func videoSample(at pts: CMTime) throws -> CMSampleBuffer {
     return try #require(sample)
 }
 
-/// 0.1 s of a sine tone, Int16 interleaved. `tones` gives each channel its own (frequency, peak).
+/// 0.1 s of a sine tone, Int16 interleaved. `tones` gives each channel its own (frequency, peak); `wide` stores each
+/// Int16 high in 4 bytes, as some interfaces do.
 private func audioSample(at pts: CMTime, frequency: Double, sampleRate: Double = 48_000, channels: UInt32 = 2,
-                         tones: [(Double, Double)]? = nil) throws -> CMSampleBuffer {
+                         tones: [(Double, Double)]? = nil, wide: Bool = false) throws -> CMSampleBuffer {
     let frames = Int(sampleRate / 10)
-    let bytesPerFrame = Int(channels) * 2
+    let bytesPerFrame = Int(channels) * (wide ? 4 : 2)
     var description = AudioStreamBasicDescription(mSampleRate: sampleRate, mFormatID: kAudioFormatLinearPCM,
-        mFormatFlags: kLinearPCMFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
+        mFormatFlags: kLinearPCMFormatFlagIsSignedInteger | (wide ? kAudioFormatFlagIsAlignedHigh : kAudioFormatFlagIsPacked),
         mBytesPerPacket: UInt32(bytesPerFrame), mFramesPerPacket: 1, mBytesPerFrame: UInt32(bytesPerFrame), mChannelsPerFrame: channels,
         mBitsPerChannel: 16, mReserved: 0)
     var format: CMAudioFormatDescription?
@@ -48,9 +49,10 @@ private func audioSample(at pts: CMTime, frequency: Double, sampleRate: Double =
         }
     }
     let data = try #require(block)
-    samples.withUnsafeBytes { bytes in
+    func fill(_ bytes: UnsafeRawBufferPointer) {
         #expect(CMBlockBufferReplaceDataBytes(with: bytes.baseAddress!, blockBuffer: data, offsetIntoDestination: 0, dataLength: bytes.count) == noErr)
     }
+    if wide { samples.map { Int32($0) << 16 }.withUnsafeBytes(fill) } else { samples.withUnsafeBytes(fill) }
     var timing = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: CMTimeScale(sampleRate)), presentationTimeStamp: pts, decodeTimeStamp: .invalid)
     var size = bytesPerFrame
     var sample: CMSampleBuffer?
@@ -272,6 +274,28 @@ private func firstVideoPTS(in url: URL) async throws -> Double {
     #expect(result.warnings.contains { $0.contains("micrófono") })
 }
 
+/// Seen with a Komplete Audio 6: the first packet with each sample in 4 bytes, and the rest packed.
+@Test func theSameMicrophoneInAnotherPackingIsNotAWarning() async throws {
+    let (root, writer) = try context(system: false)
+    defer { try? FileManager.default.removeItem(at: root) }
+    try await writer.begin(epoch: time(100))
+    try await writer.append(videoSample(at: time(100)), kind: .screen, hostPTS: time(100))
+    for index in 0..<6 {
+        let pts = time(100.1 + Double(index) / 10)
+        try await writer.append(audioSample(at: pts, frequency: 440, wide: index == 0), kind: .microphone, hostPTS: pts)
+    }
+    #expect(await writer.health().issues.isEmpty)
+    let result = try await writer.finish(at: time(101))
+    #expect(result.status == .completed && result.warnings.isEmpty)
+    #expect(result.tracks(of: .microphone).map(\.acceptedSamples) == [1, 5])
+    // Nothing is lost: the voice is whole from the first packet on.
+    let (samples, _) = try await pcm(in: writer.sessionURL.appendingPathComponent("mic.wav"))
+    for seconds in [0.12, 0.17, 0.22, 0.65] {
+        let base = Int(seconds * 48000) * 2
+        #expect(samples[base..<(base + 960)].contains { abs(Int($0)) > 100 }, "\(seconds) s")
+    }
+}
+
 @Test func microphoneFormatChangeRollsIntoANewSegmentAndVoiceStaysContinuous() async throws {
     let (root, writer) = try context(system: false)
     defer { try? FileManager.default.removeItem(at: root) }
@@ -288,6 +312,7 @@ private func firstVideoPTS(in url: URL) async throws -> Double {
     }
     let result = try await writer.finish(at: time(102))
     #expect(result.status == .completed)
+    #expect(result.warnings.contains { $0.contains("otro dispositivo") })
     let segments = result.tracks(of: .microphone)
     #expect(segments.map(\.relativePath) == ["sources/mic.mov", "sources/mic-2.mov"])
     #expect(segments.map(\.id) == ["microphone", "microphone-2"])

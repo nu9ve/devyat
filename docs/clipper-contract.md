@@ -57,7 +57,7 @@ devyat_2026-10-23_18-00-00.devyat/      # sin proyecto
   highlights.json       # opcional: derivado de events.ndjson
   sources/system.mov    # audio de la compu independiente (misma señal que screen.mov:a:0)
   sources/mic.mov       # micrófono original sin procesar: la entrada de la voz, o todas (1.5)
-  sources/mic-2.mov     # opcional: segmento siguiente si cambió el dispositivo/formato
+  sources/mic-2.mov     # opcional: segmento siguiente si cambió el dispositivo/formato (sin aviso si es el mismo micrófono)
 ```
 
 | Archivo | Rol sugerido en Clipper | Notas |

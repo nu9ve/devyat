@@ -196,7 +196,7 @@ public struct SessionManifest: Codable, Sendable {
     public static let sessionOrigin = "sessionEpoch"
     public var schemaVersion = SessionManifest.currentSchemaVersion
     public var producer = CaptureNames.producer
-    public var producerVersion = "0.5.3"
+    public var producerVersion = "0.5.4"
     public var screenAudio: ScreenAudioAttachment?
     public var sessionID: UUID
     public var createdAt: Date

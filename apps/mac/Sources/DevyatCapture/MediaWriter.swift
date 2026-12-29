@@ -365,9 +365,12 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
         guard segments < Self.maximumAudioSegments else {
             degrade(kind, reason: "Cambió demasiadas veces el formato \(Self.of(kind)); se cerró la pista."); return
         }
+        // The same rate and channels in another packing is the same device: macOS may hand the first packet over as the
+        // interface stores it and the rest packed. The file still needs its own segment, but nobody has to look at it.
+        let sameDevice = audio[kind]?.matchesDevice(of: sample) ?? false
         if let previous = audio[kind] { closeAudio(kind, at: previous.lastEndPTS ?? hostPTS) }
         let track = manifest.addSegment(of: kind)
-        report("Cambió el formato \(Self.of(kind)) (¿otro dispositivo?). Continúa en \(track.relativePath).")
+        if !sameDevice { report("Cambió el formato \(Self.of(kind)) (¿otro dispositivo?). Continúa en \(track.relativePath).") }
         do {
             audio[kind] = try AudioWriter(kind: kind, trackID: track.id,
                 url: sessionURL.appendingPathComponent(track.relativePath), firstSample: sample, epoch: epoch, queue: queue,
@@ -880,6 +883,13 @@ private final class AudioWriter: @unchecked Sendable {
         writer.add(input)
         guard writer.startWriting() else { throw writer.error ?? RecorderError.capture("No se pudo iniciar \(trackID).") }
         writer.startSession(atSourceTime: epoch)
+    }
+
+    /// Whether `sample` has the rate and the channels of this file's device, however its bytes are packed.
+    func matchesDevice(of sample: CMSampleBuffer) -> Bool {
+        guard let mine = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
+              let other = sample.formatDescription.flatMap({ CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee }) else { return false }
+        return mine.mSampleRate == other.mSampleRate && mine.mChannelsPerFrame == other.mChannelsPerFrame
     }
 
     func append(_ sample: CMSampleBuffer, hostPTS: CMTime, peak: Float) throws {
