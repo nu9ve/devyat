@@ -28,8 +28,8 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 - *Devyat* is Russian for nine.
 - The app and its documentation are in Spanish.
-- There is no download yet: you build it.
-- There is a Windows 11 version too, with [a few differences](docs/windows-parity.md). It builds and passes its tests since the app was renamed on December 28, 2026, but nobody has recorded with it yet.
+- **For Windows 11 there is a [first download](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.11)** (0.7.0), with [a few differences](docs/windows-parity.md) from the Mac. It has no public signature yet, so Windows warns you: the page says what to do.
+- There is no download for the Mac yet: you build it.
 
 ## Build it
 

@@ -27,8 +27,8 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 > **En desarrollo temprano · 0.5.5.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
 
 - *Devyat* es nueve en ruso.
-- Todavía no hay descarga: se compila.
-- También hay una versión para Windows 11, con [algunas diferencias](docs/windows-parity.md). Compila y pasa sus pruebas desde que la app cambió de nombre, el 28 de diciembre de 2026, pero nadie ha grabado con ella todavía.
+- **Para Windows 11 ya hay una [primera descarga](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.11)** (0.7.0), con [algunas diferencias](docs/windows-parity.md) frente a la Mac. Todavía no tiene una firma pública, así que Windows avisa: la página dice qué hacer.
+- Para la Mac todavía no hay descarga: se compila.
 
 ## Compilarla
 
