@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">devyat</h1>
 <p align="center">Graba tu pantalla. Quédate con archivos listos para editar.<br>Un grabador discreto que vive en la barra de menús.</p>
-<p align="center"><a href="README.md">English</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Estado</a> · <a href="docs/desarrollo.md">Compilarla</a> · Hecho por <a href="https://nu9ve.xyz">nu9ve</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Estado</a> · <a href="https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13">Descargar para Windows</a> · <a href="docs/desarrollo.md">Compilarla</a> · Hecho por <a href="https://nu9ve.xyz">nu9ve</a></p>
 
 Pulsa un atajo, haz lo tuyo y púlsalo otra vez. **devyat** deja una carpeta con tu pantalla, tu voz y el sonido de la computadora en archivos separados que empiezan en el mismo instante. Los arrastras a cualquier editor y quedan alineados.
 
@@ -15,7 +15,7 @@ Tus grabaciones se quedan en tu computadora, y funciona sin cuenta.
 - **El sonido que elijas.** Todo lo que suena, sólo algunas apps o todo menos algunas. Sin instalar un controlador de audio virtual.
 - **Pantalla, ventana o región,** con hasta tres pantallas más a la vez.
 - **Teclas y clics, si los quieres.** Un registro opcional de atajos, clics y copias, a tiempo con el video, para hacer zooms y rótulos después. Sólo el preset Tutorial lo trae encendido.
-- **Notas de voz.** Un toque graba una nota, también mientras grabas. En la Mac se vuelve texto mientras hablas, con macOS 26.
+- **Notas de voz.** Un toque graba una nota, también mientras grabas. En la Mac se vuelve texto mientras hablas, con macOS 26; en Windows, al guardarla, con un modelo que corre en tu computadora.
 - **Una escena en vivo.** Tu pantalla y tu cámara en una ventana que puedes compartir en Zoom, Meet u OBS.
 - **A mano.** Empieza, detén, marca un momento o cambia de escena desde un controlador MIDI, y pon tus luces Hue al salir al aire.
 - **Difícil de perder.** Los archivos se escriben por partes mientras grabas. Si algo se corta, devyat encuentra la sesión y un comando recupera lo que se pueda leer.
@@ -27,8 +27,12 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 > **En desarrollo temprano · 0.5.5.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
 
 - *Devyat* es nueve en ruso.
-- Todavía no hay descarga: se compila.
-- También hay una versión para Windows 11, con [algunas diferencias](docs/windows-parity.md). Se instala y abre, pero no está lista para compartirse: pasar las notas de voz a texto todavía es muy lento en un equipo modesto.
+- Para la Mac todavía no hay descarga: se compila.
+- Para Windows 11 sí hay, con [algunas diferencias](docs/windows-parity.md).
+
+## Descargar
+
+[Descarga devyat para Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13), para Windows 11 de 64 bits. Todavía no tiene una firma pública: Windows avisa (**Más información → Ejecutar de todas formas**) y, la primera vez, el instalador pide confiar en el certificado de nu9ve, con permiso de administrador. La página de la descarga explica cada paso y cómo contarnos qué pasó.
 
 ## Compilarla
 

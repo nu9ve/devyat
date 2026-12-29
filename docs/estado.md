@@ -8,7 +8,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 | --- | --- | --- |
 | Versión | 0.5.5 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | Todavía no. El `.dmg` de la 0.5.1 (Apple Silicon) está firmado y notarizado, sin publicar | Todavía no. El Setup de la 0.7.0 está firmado como `CN=nu9ve.xyz`, sin publicar |
+| Descarga | Todavía no. El `.dmg` de la 0.5.1 (Apple Silicon) está firmado y notarizado, sin publicar | [0.7.0.13](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13), firmada como `CN=nu9ve.xyz`, sin firma pública |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
@@ -43,7 +43,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
 
-**Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`). Con ese arreglo se actualizó de verdad, hoy a la 0.7.0.12, y las notas de voz reciben su texto. **No se publica para Windows hasta que la transcripción de las notas funcione bien.** **El agente se actualiza solo** al abrir devyat, desde el 0.26.0: en la primera apertura de la 0.7.0.12 no ocurrió, sin causa conocida, aunque el relevo sale bien en una carpeta de prueba. Desde la 0.7.0.13, si falla lo intenta otra vez a los 10 segundos, al minuto y a los 5 minutos, y anota el motivo en `Preferencias\agent-offer.log`. El botón de las licencias de terceros las abre en el Bloc de notas.
+**Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`). Con ese arreglo se actualizó de verdad, hoy a la 0.7.0.13, y las notas de voz reciben su texto. **El agente se actualiza solo** al abrir devyat, desde el 0.26.0: en la primera apertura de la 0.7.0.12 no ocurrió, sin causa conocida, aunque el relevo sale bien en una carpeta de prueba. Desde la 0.7.0.13, si falla lo intenta otra vez a los 10 segundos, al minuto y a los 5 minutos, y anota el motivo en `Preferencias\agent-offer.log`. El botón de las licencias de terceros las abre en el Bloc de notas.
 
 **Falta comprobar:** grabar con ella desde el cambio de nombre, y ver lo que copia de Stalker; grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
 

@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">devyat</h1>
 <p align="center">Record your screen. Get files ready to edit.<br>A quiet recorder that lives in your menu bar.</p>
-<p align="center"><a href="README.es.md">Español</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Status</a> · <a href="docs/desarrollo.md">Build it</a> · Made by <a href="https://nu9ve.xyz">nu9ve</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Status</a> · <a href="https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13">Download for Windows</a> · <a href="docs/desarrollo.md">Build it</a> · Made by <a href="https://nu9ve.xyz">nu9ve</a></p>
 
 Press a shortcut, do your thing, press it again. **devyat** leaves a folder with your screen, your voice and your computer's sound as separate files that all start at the same instant. Drop them in any editor and they line up.
 
@@ -15,7 +15,7 @@ Your recordings stay on your computer, and it works without an account.
 - **The sound you choose.** Record everything that plays, only some apps, or everything except some. No virtual audio driver to install.
 - **Screen, window or region,** with up to three more displays at once.
 - **Keys and clicks, if you want them.** An optional log of shortcuts, clicks and copies, in time with the video, for zooms and captions later. Only the Tutorial preset starts with it on.
-- **Voice notes.** A tap records a note, even while you are recording. On the Mac it turns into text as you speak, with macOS 26.
+- **Voice notes.** A tap records a note, even while you are recording. On the Mac it turns into text as you speak, with macOS 26; on Windows, once it is saved, with a model that runs on your PC.
 - **A live scene.** Your screen and camera composed in a window you can share in Zoom, Meet or OBS.
 - **Your hands on it.** Start, stop, mark a moment or change scene from a MIDI controller, and set your Hue lights when you go on air.
 - **Hard to lose.** Files are written in short pieces as you record. If something is cut off, devyat finds the session and a command recovers what can be read.
@@ -28,8 +28,12 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 - *Devyat* is Russian for nine.
 - The app and its documentation are in Spanish.
-- There is no download yet: you build it.
-- There is a Windows 11 version too, with [a few differences](docs/windows-parity.md). It installs and opens, but it is not ready to share: turning voice notes into text is still too slow on a modest PC.
+- There is no Mac download yet: you build it.
+- For Windows 11 there is one, with [a few differences](docs/windows-parity.md).
+
+## Download
+
+[Download devyat for Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13), for Windows 11, 64-bit. It has no public signature yet: Windows warns (**More info → Run anyway**), and the first time the installer, in Spanish, asks you to trust nu9ve's certificate, which needs an administrator. The release explains each step and how to tell us what happened.
 
 ## Build it
 
