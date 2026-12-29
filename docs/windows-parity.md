@@ -51,7 +51,7 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | Notas de Navi y de otros dispositivos en Recientes | `devyat-suite/notes/others` | **De más:** la Mac todavía no las muestra. Sólo se leen; las de otro equipo llegan sin audio |
 | Notas en una biblioteca de red (`\\equipo\carpeta`) | `nu9ve-items` | Igual |
 | Una nota cortada se termina al volver a abrir | `devyat-suite/notes/finish` | Igual |
-| Transcripción | `devyat-suite/speech`, `devyat-engine/notes/speech`, `SpeechPart` | **Distinta:** al guardar, con el modelo del agente (`speech_v1`) que se instala con un botón en Notas; nunca en vivo. Las que se quedaron sin texto lo reciben también. Una nota ya guardada en la que no se oyó voz se conserva; la Mac, que lo sabe al momento, la descarta |
+| Transcripción | `devyat-suite/speech`, `devyat-engine/notes/speech`, `SpeechPart` | **Distinta:** al guardar, con el modelo que el agente elige según el equipo (`speech_v1`) y que se instala con un botón en Notas; nunca en vivo. Las que se quedaron sin texto lo reciben también. Una nota ya guardada en la que no se oyó voz se conserva; la Mac, que lo sabe al momento, la descarta |
 | Clasificar | `devyat-suite/router` | Igual |
 | Notas por MCP, con permiso y deshacer | `devyat-suite/mcp`, `NotesPage` | Igual; la lista se actualiza sola |
 | **En vivo y sistema** | | |

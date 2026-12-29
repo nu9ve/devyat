@@ -76,6 +76,8 @@ scripts/nu9ve_release.py
 # enlaza, con el catálogo de modelos, y las acciones largas con que se sigue una descarga o una transcripción.
 rust/nu9ve-surface
 rust/nu9ve-speech
+# Desde el agente 0.25: el catálogo, el almacén y la elección del modelo según el equipo.
+rust/nu9ve-model-store
 rust/nu9ve-transcript
 rust/nu9ve-progress
 contracts/nu9ve-speech-v1.md
