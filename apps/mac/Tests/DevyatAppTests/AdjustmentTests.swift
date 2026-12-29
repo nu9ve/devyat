@@ -1,5 +1,6 @@
 import AppKit
-import DevyatCore
+import AVFoundation
+@testable import DevyatCore
 import Foundation
 import Nu9veControls
 import Nu9veFormat
@@ -151,8 +152,9 @@ import Testing
         return window
     }
 
-    private func key(_ code: UInt16, _ characters: String, _ flags: NSEvent.ModifierFlags = [], in window: NSWindow) throws {
-        for type in [NSEvent.EventType.keyDown, .keyUp] {
+    private func key(_ code: UInt16, _ characters: String, _ flags: NSEvent.ModifierFlags = [],
+                     types: [NSEvent.EventType] = [.keyDown, .keyUp], in window: NSWindow) throws {
+        for type in types {
             window.sendEvent(try #require(NSEvent.keyEvent(
                 with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters,
@@ -204,19 +206,135 @@ import Testing
         #expect(shown.value == 3 && shown.gestures.isEmpty)
     }
 
-    /// A row that goes away or is turned off halfway (a recording starts) ends its gesture.
-    @Test func aRowThatGoesEndsItsGesture() async throws {
+    /// A row that goes away or is turned off with an arrow still down (a recording starts) ends its gesture.
+    @Test(arguments: [true, false]) func aRowThatGoesEndsItsGesture(_ goes: Bool) async throws {
         let shown = Shown()
         let window = window(Page(shown: shown), width: 420, height: 160)
         defer { window.close() }
         try await Task.sleep(for: .milliseconds(100))
-        shown.enabled = false
-        #expect(try await eventually { shown.gestures.last == false })
-        shown.enabled = true
-        try await Task.sleep(for: .milliseconds(50))
-        shown.gestures = []
-        shown.present = false
-        #expect(try await eventually { shown.gestures.last == false })
+        window.makeFirstResponder(try #require(Self.views(window.contentView!, NSTextField.self).first { $0.isEditable }))
+        try await Task.sleep(for: .milliseconds(100))
+        try key(Self.up.0, Self.up.1, [.function, .numericPad], types: [.keyDown], in: window)
+        #expect(try await eventually { shown.gestures == [true] })
+        if goes { shown.present = false } else { shown.enabled = false }
+        #expect(try await eventually { shown.gestures == [true, false] }, "\(shown.gestures)")
+        #expect(shown.value == 3.5)
+    }
+
+    // MARK: The cut of a sample
+
+    private func cut(_ total: Double, url: URL = URL(fileURLWithPath: "/nowhere/largo.wav")) -> SamplesModel.PendingCut {
+        SamplesModel.PendingCut(url: url, probe: .init(duration: total, channels: 1, sampleRate: 8000))
+    }
+
+    @Test func theTimesOfACutReadAndAreWritten() {
+        var cut = cut(3725.4)
+        #expect(cut.start == 0 && cut.kept == 30)
+        #expect(cut.startSpec.text(3725.1) == "1:02:05.10" && cut.durationSpec.text(5.5) == "0:05.50")
+        #expect(cut.startSpec.parsed("1:05") == 65 && cut.startSpec.parsed("1:02:05") == 3725 && cut.startSpec.parsed("90") == 90)
+        #expect(cut.startSpec.parsed("1:75") == nil && cut.durationSpec.parsed("45") == 30 && cut.durationSpec.parsed("0") == 0.1)
+        cut.start = 62.5678
+        cut.kept = 5.5432
+        #expect(cut.start == 62.6 && cut.kept == 5.5, "tenths, as always")
+    }
+
+    /// Past the end, the figure is what is saved; back from it, what was asked for returns.
+    @Test func aCutPastTheEndSaysWhatIsSaved() {
+        var cut = cut(95.37)
+        cut.start = 90
+        #expect(abs(cut.kept - 5.37) < 1e-9 && cut.durationSpec.max == cut.kept && cut.durationSpec.isDefault(cut.kept))
+        #expect(cut.durationSpec.parsed("30") == cut.kept)
+        cut.start = 10
+        #expect(cut.kept == 30)
+        cut.start = 90
+        cut.kept = cut.durationSpec.stepped(cut.kept, count: -1)
+        #expect(abs(cut.kept - 5.3) < 1e-9)
+        cut.start = 10
+        #expect(abs(cut.kept - 5.3) < 1e-9, "what the person chose stays")
+    }
+
+    /// No file leaves a range empty, nor a cut the library would refuse.
+    @Test func noFileLeavesARangeEmpty() {
+        for total in [30.0006, 30.01, 30.1, 30.15, 30.2, 33.3, 35.7, 40.1, 95.37, 3600] + (0..<200).map({ 30.1 + Double($0) / 10 }) {
+            var cut = cut(total)
+            #expect(cut.startSpec.isValid && cut.durationSpec.isValid, "\(total)")
+            cut.start = .greatestFiniteMagnitude / 100
+            #expect(cut.start == cut.startSpec.max && total - cut.start <= 0.21, "\(total)")
+            #expect(cut.durationSpec.isValid && cut.kept >= SampleLibrary.minDuration && cut.start + cut.kept <= total + 1e-9, "\(total)")
+            #expect(cut.durationSpec.position(of: cut.kept).isFinite, "\(total)")
+        }
+    }
+
+    /// The library takes the shortest and latest cut of a real file.
+    @Test func theLatestCutIsSaved() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("devyat-cut-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("largo.wav")
+        do {
+            let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 8000, channels: 1))
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 8000 * 33 + 2400))
+            buffer.frameLength = buffer.frameCapacity
+            try AVAudioFile(forWriting: url, settings: format.settings).write(from: buffer)
+        }
+        let samples = SamplesModel(libraryPath: { folder.path })
+        samples.add([url])
+        #expect(samples.pendingCut != nil)
+        samples.pendingCut?.start = 1000
+        let kept = try #require(samples.pendingCut?.kept)
+        samples.confirmCut()
+        #expect(try await eventually { samples.samples.count == 1 }, "\(samples.problem ?? "")")
+        #expect(abs((samples.samples.first?.duration ?? 0) - kept) < 0.001)
+    }
+
+    @Test func returnAndEscAreTheFiguresWhileWriting() async throws {
+        let samples = SamplesModel(libraryPath: { "/nowhere" })
+        samples.pendingCut = cut(95.37)
+        let window = window(CutSheet(samples: samples), width: 420, height: 260)
+        defer { window.close() }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!(window.firstResponder is NSTextView), "it opens with Return on Guardar corte")
+        let fields = Self.views(window.contentView!, NSTextField.self).filter(\.isEditable)
+        #expect(fields.count == 2)
+        let from = try #require(fields.first { $0.stringValue == "0:00.00" })
+
+        func write(_ text: String) async throws {
+            window.makeFirstResponder(from)
+            try await Task.sleep(for: .milliseconds(100))
+            let editor = try #require(window.firstResponder as? NSTextView)
+            editor.selectAll(nil)
+            editor.insertText(text, replacementRange: editor.selectedRange())
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try await write("1:05")
+        try press(36, "\r", in: window)
+        #expect(try await eventually { samples.pendingCut?.start == 65 && !(window.firstResponder is NSTextView) })
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(samples.pendingCut != nil, "the cut is not saved")
+
+        try await write("0:20")
+        try press(53, "\u{1B}", in: window)
+        #expect(try await eventually { !(window.firstResponder is NSTextView) })
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(samples.pendingCut?.start == 65, "dropped, and the sheet stays")
+
+        // Out of the figure, both keys are the sheet's again.
+        try press(53, "\u{1B}", in: window)
+        #expect(try await eventually { samples.pendingCut == nil })
+        samples.pendingCut = cut(95.37)
+        try await Task.sleep(for: .milliseconds(200))
+        try press(36, "\r", in: window)
+        #expect(try await eventually { samples.pendingCut == nil && samples.problem != nil }, "it tried to save")
+    }
+
+    /// As the application gives a key to its window: first as a shortcut, then to who has the keyboard.
+    private func press(_ code: UInt16, _ characters: String, in window: NSWindow) throws {
+        let down = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters,
+            isARepeat: false, keyCode: code))
+        if window.performKeyEquivalent(with: down) { return }
+        try key(code, characters, in: window)
     }
 
     // MARK: How they look
@@ -287,6 +405,14 @@ import Testing
     @Observable final class Look {
         var palette: DevyatPalette
         init(_ palette: DevyatPalette) { self.palette = palette }
+    }
+
+    @Test(arguments: ThemeSkin.allCases) func theCutIsWholeInEverySkin(_ skin: ThemeSkin) async throws {
+        let samples = SamplesModel(libraryPath: { "/nowhere" })
+        samples.pendingCut = cut(36_005.5)
+        samples.pendingCut?.start = 36_000
+        try await whole(Worn(palette: palette(skin, dark: false), content: CutSheet(samples: samples)),
+                        width: 420, height: 260, count: 2, longest: "1:02:05.50", "\(skin) corte")
     }
 
     /// Another color of the theme reaches a slider that is already on screen.

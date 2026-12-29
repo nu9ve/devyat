@@ -34,20 +34,17 @@ enum Adjustment {
 }
 
 /// A row of a form with its name, the slider and the figure. The value changes live; `editing` says when a gesture
-/// starts and ends, and also ends it if the row goes away or is turned off halfway.
+/// starts and ends, also if the row goes away or is turned off halfway.
 struct AdjustmentRow: View {
     let spec: ParamSpec
     @Binding var value: Double
     var fieldWidth: CGFloat = 56
     let editing: (Bool) -> Void
-    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         LabeledContent(spec.label) {
             Nu9veSliderRow(value: $value, spec: spec, labelWidth: nil, fieldWidth: fieldWidth, editing: editing)
         }
-        .onChange(of: enabled) { _, now in if !now { editing(false) } }
-        .onDisappear { editing(false) }
     }
 }
 

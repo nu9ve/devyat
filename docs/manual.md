@@ -124,7 +124,11 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
 - **Deslizadores:** la ganancia de voz, el PiP y los volúmenes de los sonidos se arrastran o se escriben en su cifra.
   Con el foco en uno, las flechas lo mueven un paso, con ⇧ cuatro y con ⌥ una décima; ⌥ también afina al arrastrar. El
   doble clic en el deslizador lo devuelve a su valor de fábrica, y la rueda lo mueve si el puntero ya reposaba sobre él.
-  La ganancia y el PiP se aplican mientras los mueves y se guardan una vez, al terminar.
+  Todos se aplican mientras los mueves y se guardan una vez, al terminar.
+- **Samples:** un audio de más de 30 s pide un corte. «Desde» y «Duración» se arrastran o se escriben como `1:05`,
+  `1:02:05` o `90`, y van de décima en décima (⇧ con las flechas, de segundo en segundo). La duración nunca pasa del
+  final del archivo: la cifra es lo que se guarda. Mientras escribes, Return toma la cifra y Esc la descarta; fuera de
+  ella, Return guarda el corte y Esc cierra la hoja.
 - **Cámara:** Configuración → Cámara muestra la escena en vivo tal como sale (pantalla, cámara y PiP), con
   las mismas fuentes que la ventana de escena y sólo mientras la página está a la vista. Ahí se elige la
   cámara (la de las capas sin `uniqueID`), el espejo, y la forma del PiP: rectángulo, esquinas redondeadas o

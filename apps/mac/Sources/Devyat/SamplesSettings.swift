@@ -1,6 +1,8 @@
 import AppKit
 import AVFoundation
 import NuMacShell
+import Nu9veControls
+import Nu9veFormat
 import Nu9vePeriod
 import DevyatCore
 import SwiftUI
@@ -27,9 +29,39 @@ final class SamplesModel: ObservableObject {
     struct PendingCut: Identifiable {
         let url: URL
         let probe: SampleLibrary.Probe
-        var start: Double = 0
-        var duration: Double = SampleLibrary.maxDuration
+        /// In tenths, never so late that less than the shortest cut is left.
+        var start: Double = 0 { didSet { start = min(max(0, Self.tenths(start)), latestStart) } }
+        /// What was asked for, which may go past the end of the file.
+        private(set) var duration: Double = SampleLibrary.maxDuration
         var id: String { url.path }
+
+        /// What is saved: what was asked for, up to the end of the file. Moving the start back gives it back.
+        var kept: Double {
+            get { min(duration, available) }
+            set { duration = min(max(SampleLibrary.minDuration, Self.tenths(newValue)), SampleLibrary.maxDuration) }
+        }
+
+        private var latestStart: Double {
+            max(0, ((probe.duration - SampleLibrary.minDuration - 1e-6) * 10).rounded(.down) / 10)
+        }
+        private var available: Double { min(SampleLibrary.maxDuration, probe.duration - start) }
+        private static func tenths(_ seconds: Double) -> Double { (seconds * 10).rounded() / 10 }
+
+        init(url: URL, probe: SampleLibrary.Probe) {
+            self.url = url
+            self.probe = probe
+        }
+
+        /// As the suite's controls take them (nu9ve-controls-v1 §3): a tenth a step, a second with ⇧.
+        var startSpec: ParamSpec {
+            ParamSpec(id: "sample.start", label: "Desde", min: 0, max: latestStart, step: 0.1, defaultValue: 0,
+                      largeSteps: 10, format: .timecode)
+        }
+        /// Ends where the file does, so the figure is always what is saved.
+        var durationSpec: ParamSpec {
+            ParamSpec(id: "sample.duration", label: "Duración", min: SampleLibrary.minDuration, max: available, step: 0.1,
+                      defaultValue: available, largeSteps: 10, format: .timecode)
+        }
     }
 
     /// The session library, read each time: changing it in Biblioteca moves where new samples go.
@@ -84,7 +116,7 @@ final class SamplesModel: ObservableObject {
     func confirmCut() {
         guard let pending = pendingCut else { return }
         pendingCut = nil
-        copy(pending.url, cut: (pending.start, pending.duration))
+        copy(pending.url, cut: (pending.start, pending.kept))
     }
 
     func cancelCut() {
@@ -250,42 +282,44 @@ struct SamplesSettings: View {
 }
 
 /// The cut of a file longer than 30 s: where it starts and how long it lasts.
-private struct CutSheet: View {
+///
+/// Return and Esc belong to a figure while someone writes in it: the first one takes or drops what was typed and leaves
+/// it, and only the next one saves the cut or closes the sheet.
+struct CutSheet: View {
     @ObservedObject var samples: SamplesModel
     @Environment(\.devyatPalette) private var palette
+    @FocusState private var writing: Bool
 
     var body: some View {
         if let pending = samples.pendingCut {
-            let total = pending.probe.duration
             VStack(alignment: .leading, spacing: 14) {
                 Text("Elegir un corte").font(.headline)
-                Text("«\(pending.url.lastPathComponent)» dura \(SamplesSettings.time(total)). devyat guarda sólo un corte de hasta 30 s.")
+                Text("«\(pending.url.lastPathComponent)» dura \(SamplesSettings.time(pending.probe.duration)). devyat guarda sólo un corte de hasta 30 s.")
                     .fixedSize(horizontal: false, vertical: true)
-                LabeledContent("Desde") {
-                    HStack {
-                        Slider(value: binding(\.start), in: 0...max(0, total - SampleLibrary.minDuration))
-                        Text(SamplesSettings.time(pending.start)).monospacedDigit().frame(width: 64, alignment: .trailing)
-                    }
-                }
-                LabeledContent("Duración") {
-                    HStack {
-                        Slider(value: binding(\.duration), in: SampleLibrary.minDuration...SampleLibrary.maxDuration)
-                        Text(SamplesSettings.time(min(pending.duration, total - pending.start))).monospacedDigit().frame(width: 64, alignment: .trailing)
-                    }
-                }
-                Text("Si el corte pasa del final, termina en el final.").font(.caption).foregroundStyle(palette.muted)
+                row(pending.startSpec, \.start)
+                row(pending.durationSpec, \.kept)
+                Text("La duración llega, como mucho, hasta el final del archivo.").font(.caption).foregroundStyle(palette.muted)
                 HStack {
                     Spacer()
-                    Button("Cancelar", role: .cancel) { samples.cancelCut() }.keyboardShortcut(.cancelAction)
-                    Button("Guardar corte") { samples.confirmCut() }.keyboardShortcut(.defaultAction)
+                    Button("Cancelar", role: .cancel) { samples.cancelCut() }.keyboardShortcut(writing ? nil : .cancelAction)
+                    Button("Guardar corte") { samples.confirmCut() }.keyboardShortcut(writing ? nil : .defaultAction)
                 }
             }
             .padding(20).frame(width: 420)
+            // The window gives the keyboard to the first figure: Return would not save until it is left.
+            .onAppear { DispatchQueue.main.async { writing = false } }
         }
     }
 
-    private func binding(_ key: WritableKeyPath<SamplesModel.PendingCut, Double>) -> Binding<Double> {
-        Binding(get: { samples.pendingCut?[keyPath: key] ?? 0 },
-                set: { value in samples.pendingCut?[keyPath: key] = (value * 10).rounded() / 10 })
+    private func row(_ spec: ParamSpec, _ key: WritableKeyPath<SamplesModel.PendingCut, Double>) -> some View {
+        let value = Binding(get: { samples.pendingCut?[keyPath: key] ?? spec.defaultValue },
+                            set: { samples.pendingCut?[keyPath: key] = $0 })
+        return HStack(spacing: 10) {
+            Text(spec.label).frame(width: 64, alignment: .leading).accessibilityHidden(true)
+            Nu9veSlider(value: value, spec: spec)
+            Nu9veNumberField(value: value, spec: spec).frame(width: 84)
+                .focused($writing)
+                .onSubmit { writing = false }
+        }
     }
 }
