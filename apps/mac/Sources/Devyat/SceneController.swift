@@ -94,15 +94,18 @@ final class SceneController: ObservableObject {
         // Live on screen now; written once the sliders rest.
         document = edited
         window?.sceneChanged()
-        saveTask?.cancel()
-        saveTask = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
-            self?.writeDocument()
-        }
+        saves.changed()
         onChange?()
     }
 
-    private var saveTask: Task<Void, Never>?
+    /// `scenes.json`, once the page rests.
+    private lazy var saves = SettledSave(after: .milliseconds(400)) { [weak self] in self?.writeDocument() }
+
+    /// A slider of the PiP is moving: it shows live and is saved once, when it ends.
+    func adjusting(_ now: Bool) { saves.editing(now) }
+
+    /// devyat quits: what was waiting is written now.
+    func flushEdits() { saves.flush() }
 
     private func writeDocument() {
         do {

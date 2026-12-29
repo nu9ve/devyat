@@ -31,6 +31,7 @@ extension AppSounds {
 /// Configuración › Apariencia, after the skin (§7). «Mientras se graba» is in Grabación, with the rest of what happens
 /// while recording. No notifications channel (devyat's carry no theme sound) and no haptics: it has none.
 struct SoundSettingsSection: View {
+    var sounds = DevyatSounds.shared
     @Environment(\.devyatPalette) private var palette
 
     var body: some View {
@@ -38,7 +39,7 @@ struct SoundSettingsSection: View {
             Text("Sonidos").font(.headline)
             Text("Suenan con la voz del skin: la burbuja de nota al entrar y al reventar, Grabar antes de empezar y la sesión guardada después de terminar (nunca dentro del video), y las páginas de Configuración. «Mientras se graba» está en Grabación.")
                 .font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
-            SoundSettingsRows(sounds: DevyatSounds.shared, appName: "devyat", channels: [.interface, .alerts],
+            SoundSettingsRows(sounds: sounds, appName: "devyat", channels: [.interface, .alerts],
                               rows: [.whilePlaying])
         }
     }

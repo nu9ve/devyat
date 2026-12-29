@@ -40,6 +40,8 @@ let package = Package(
         ]),
         .executableTarget(name: "Devyat", dependencies: [
             "DevyatCore", "DevyatCapture", "Nu9veScene",
+            .product(name: "Nu9veControls", package: "swift"),
+            .product(name: "Nu9veFormat", package: "swift"),
             .product(name: "Nu9veAccount", package: "swift"),
             .product(name: "Nu9veAgentOffer", package: "swift"),
             .product(name: "Nu9veJSON", package: "swift"),
@@ -86,6 +88,8 @@ let package = Package(
         ]),
         .testTarget(name: "DevyatAppTests", dependencies: [
             "Devyat", "DevyatCore", "Nu9veScene",
+            .product(name: "Nu9veControls", package: "swift"),
+            .product(name: "Nu9veFormat", package: "swift"),
             .product(name: "Nu9veAgentOffer", package: "swift"),
             .product(name: "Nu9veMIDI", package: "swift"),
             .product(name: "Nu9veSound", package: "swift"),

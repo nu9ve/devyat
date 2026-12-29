@@ -1,5 +1,6 @@
 @preconcurrency import AVFoundation
 import AppKit
+import Nu9veFormat
 import Nu9veScene
 import Nu9vePeriod
 import DevyatCore
@@ -117,12 +118,12 @@ struct CameraSettings: View {
                     Image(systemName: "circle").help("Círculo").tag(Shape.circle)
                 }
                 .pickerStyle(.segmented)
-                slider("Tamaño", value: pip.rect.width, in: 0.12...0.5) { width in editPiP { Self.resize(&$0, width: width, aspect: aspect) } }
+                slider(Adjustment.pipSize, value: pip.rect.width) { width in editPiP { Self.resize(&$0, width: width, aspect: aspect) } }
                 if Self.shape(of: pip) == .rounded {
-                    slider("Esquinas", value: pip.radius, in: 0.02...0.5) { value in editPiP { $0.radius = value } }
+                    slider(Adjustment.pipCorners, value: pip.radius) { value in editPiP { $0.radius = value } }
                 }
-                slider("Borde suave", value: pip.feather, in: SceneLayer.featherRange) { value in editPiP { $0.feather = value } }
-                slider("Sombra", value: pip.shadow, in: SceneLayer.shadowRange) { value in editPiP { $0.shadow = value } }
+                slider(Adjustment.pipFeather, value: pip.feather) { value in editPiP { $0.feather = value } }
+                slider(Adjustment.pipShadow, value: pip.shadow) { value in editPiP { $0.shadow = value } }
                 LabeledContent("Esquina") {
                     IconButton("Pasar el PiP a la esquina siguiente", systemImage: "arrow.clockwise.square") {
                         model.perform(DevyatAction.nextPiPCorner.id, source: .panel)
@@ -142,10 +143,8 @@ struct CameraSettings: View {
         scene.editLayers(where: { $0.role == .pip }, change)
     }
 
-    private func slider(_ title: String, value: Double, in range: ClosedRange<Double>, set: @escaping (Double) -> Void) -> some View {
-        LabeledContent(title) {
-            Slider(value: Binding(get: { value }, set: set), in: range).frame(maxWidth: 150)
-        }
+    private func slider(_ spec: ParamSpec, value: Double, set: @escaping (Double) -> Void) -> some View {
+        AdjustmentRow(spec: spec, value: Adjustment.percent(Binding(get: { value }, set: set)), editing: scene.adjusting)
     }
 
     static func shape(of layer: SceneLayer) -> Shape {

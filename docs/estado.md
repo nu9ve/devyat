@@ -13,7 +13,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 ## Mac
 
-**Con pruebas automáticas:** el formato de la sesión, el origen común de todos los archivos, la voz, los eventos de teclado y mouse, el cambio de proyecto, las notas y su clasificación, el servidor MCP, y la lectura de lo que dejó Stalker.
+**Con pruebas automáticas:** el formato de la sesión, el origen común de todos los archivos, la voz, los eventos de teclado y mouse, el cambio de proyecto, las notas y su clasificación, el servidor MCP, la lectura de lo que dejó Stalker, y los deslizadores de Configuración: sus límites, que guardan una vez por gesto, el teclado en su cifra y que caben enteros en los cinco skins.
 
 **Visto en una Mac con Apple Silicon:** grabaciones cortas, con una nota de voz a la mitad, notas sueltas, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
 
@@ -31,6 +31,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 - detener la grabación con una nota abierta: la nota siguió sin perder ni repetir audio en grabaciones de prueba (0.5.5); falta con voz de verdad, y con un micrófono que no se deje abrir o que se desconecte en ese momento;
 - que un toque corto de ⌘⇧8 con la app ocupada no cuente como tecla sostenida, con el teclado de verdad (0.5.3);
 - una nota mientras se graba con sólo la burbuja, o sólo la transición, en el video; las dos juntas ya se vieron;
+- los deslizadores nuevos de Configuración (ganancia de voz, PiP y volúmenes) con ratón, trackpad y VoiceOver;
 - VoiceOver en Controles;
 - una Mac con Intel: el `.dmg` es sólo para Apple Silicon.
 

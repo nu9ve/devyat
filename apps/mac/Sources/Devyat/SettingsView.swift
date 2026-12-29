@@ -421,12 +421,7 @@ struct SettingsView: View {
                     Text("Automático al detener").tag(VoiceLevelMode.auto)
                 }
                 if model.preset.voice.level == .manual {
-                    LabeledContent("Ganancia") {
-                        HStack {
-                            Slider(value: field(\.voice.gainDB), in: VoiceProcessing.gainRange, step: 0.5)
-                            Text(String(format: "%+.1f dB", model.preset.voice.gainDB)).monospacedDigit().frame(width: 64, alignment: .trailing)
-                        }
-                    }
+                    AdjustmentRow(spec: Adjustment.voiceGain, value: field(\.voice.gainDB), fieldWidth: 72, editing: model.adjusting)
                 }
                 if model.preset.voice.level == .auto {
                     Stepper(String(format: "Habla objetivo: %.0f dBFS", model.preset.voice.targetDB),

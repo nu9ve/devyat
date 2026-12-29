@@ -100,7 +100,8 @@ final class AppModel: ObservableObject {
     private var pendingSessionID = UUID()
     private let notifier = SessionNotifier()
     private var healthTask: Task<Void, Never>?
-    private var saveTask: Task<Void, Never>?
+    /// `presets.json`, once the page rests.
+    private lazy var saves = SettledSave(after: .milliseconds(350)) { [weak self] in self?.persist() }
     private var stopTask: Task<Void, Never>?
     /// Whether the last stop ended in a failure: its sound is `error`, not `success`.
     private var stopFailed = false
@@ -797,7 +798,7 @@ final class AppModel: ObservableObject {
         sceneLog = nil; midiLog = nil; markerCount = 0
         microphoneReceived = false; systemAudioReceived = false; microphoneLevel = 0; systemLevel = 0
         pendingCaptureFailure = nil
-        saveTask?.cancel()
+        saves.cancel()
         do {
             let project = sessionProject.flatMap { (try? $0.validate()) == nil ? nil : $0 }
             if let project { library.lastProject = project; library.lastCountry = project.country }
@@ -1139,15 +1140,12 @@ final class AppModel: ObservableObject {
         } catch { errorMessage = error.localizedDescription }
     }
 
-    func flushPreferences() { saveTask?.cancel(); persist() }
+    func flushPreferences() { saves.cancel(); persist(); scene.flushEdits() }
 
-    private func scheduleSave() {
-        saveTask?.cancel()
-        saveTask = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
-            self?.persist()
-        }
-    }
+    /// A slider of the preset is moving: it applies live and is saved once, when it ends.
+    func adjusting(_ now: Bool) { saves.editing(now) }
+
+    private func scheduleSave() { saves.changed() }
 
     private func persist() {
         guard persistenceAvailable else { return }

@@ -121,6 +121,10 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   Escena, Luces, Controles, Samples) y Sistema (Almacenamiento con nüün dentro, Inicio, Apariencia). Las
   páginas con algo en vivo van en dos columnas (opciones a la izquierda, vista previa o medidores a la
   derecha) y las explicaciones están en el ⓘ de cada sección.
+- **Deslizadores:** la ganancia de voz, el PiP y los volúmenes de los sonidos se arrastran o se escriben en su cifra.
+  Con el foco en uno, las flechas lo mueven un paso, con ⇧ cuatro y con ⌥ una décima; ⌥ también afina al arrastrar. El
+  doble clic en el deslizador lo devuelve a su valor de fábrica, y la rueda lo mueve si el puntero ya reposaba sobre él.
+  La ganancia y el PiP se aplican mientras los mueves y se guardan una vez, al terminar.
 - **Cámara:** Configuración → Cámara muestra la escena en vivo tal como sale (pantalla, cámara y PiP), con
   las mismas fuentes que la ventana de escena y sólo mientras la página está a la vista. Ahí se elige la
   cámara (la de las capas sin `uniqueID`), el espejo, y la forma del PiP: rectángulo, esquinas redondeadas o
@@ -253,6 +257,7 @@ tiene), **Entrada** (“Entrada 1 · mono” para un micrófono en la entrada 1)
 
 Con **Probar 3 s** devyat mide tu voz y sugiere la ganancia; “Usar como
 ganancia fija” la aplica. El limitador evita picos por encima de -1 dBFS.
+La ganancia fija va de −12 a +36 dB, de medio en medio.
 La ganancia de entrada de la interfaz sigue siendo lo primero: digital sube
 también el ruido.
 
