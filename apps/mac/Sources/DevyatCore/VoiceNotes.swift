@@ -100,6 +100,13 @@ public struct VoiceNote: Identifiable, Equatable, Sendable {
     public var trigger: String? = nil
     /// The element's `tags`: the router's (`tipo:tarea`, `app:curado`…) and any other.
     public var tags: [String] = []
+
+    public init(id: String, created: Date, text: String?, language: String?, duration: Double, folder: URL, audio: URL?,
+                transcribed: Bool, session: String?, typed: Bool = false, trigger: String? = nil, tags: [String] = []) {
+        self.id = id; self.created = created; self.text = text; self.language = language; self.duration = duration
+        self.folder = folder; self.audio = audio; self.transcribed = transcribed; self.session = session
+        self.typed = typed; self.trigger = trigger; self.tags = tags
+    }
 }
 
 /// Writes and reads devyat's notes: its folder of nu9ve-items-v1 and `<library>/Notes/<id>/`.

@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// devyat lives in the menu bar and has no window of its own to come back to. Opened in front, as from Finder,
     /// Spotlight or the suite page's `suite.app.open` (surface §12.2: «as when opened from the Dock»), it shows
-    /// Settings. Opened hidden (`open -g -j`, to receive an action, §12.3) or at login, nothing.
+    /// Settings; before anything was recorded, its panel. Opened hidden (`open -g -j`, to receive an action, §12.3) or at login, nothing.
     /// - Launching, macOS does not activate a menu bar app even in front: what tells them apart is that `-j` launches
     ///   it hidden (`isHidden`, measured on macOS 26.5).
     /// - Opened again while it runs, LaunchServices activates it in front and not with `-g`.
@@ -45,8 +45,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             guard let self else { return }
             let front = !NSApp.isHidden && (!needsActive || NSApp.isActive)
-            self.launchLog.info("\(reason, privacy: .public): \(front ? "al frente, Configuración" : "oculta, nada", privacy: .public) (activa \(NSApp.isActive), escondida \(NSApp.isHidden))")
-            if front, !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) }) { self.settings.show() }
+            self.launchLog.info("\(reason, privacy: .public): \(front ? "al frente" : "oculta, nada", privacy: .public) (activa \(NSApp.isActive), escondida \(NSApp.isHidden))")
+            if front, !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) }) {
+                // The first time, the panel with the first steps; Settings would be a wall of options.
+                if self.model.isNew { self.statusItem?.present() } else { self.settings.show() }
+            }
             // Opened hidden (by the suite page, for an action): it tells the agent and leaves the page (surface §12.3).
             if !front, !needsActive, NSApp.isHidden { self.model.controller.startedHidden() }
         }
@@ -60,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        if DevyatScreens.start(model: model) { return }
         // Registry §10: where devyat is installed, so the agent can open it from the suite page. Off the main
         // thread: it reads the app's own signature.
         Task.detached(priority: .utility) {
@@ -72,7 +76,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DevyatSounds.attach()
         AppMenu.install(about: #selector(showAbout), settings: #selector(showSettings), scene: #selector(toggleScene), target: self)
         statusItem = StatusItemController(model: model,
-                                          openSettings: { [weak self] in self?.settings.show() },
+                                          openSettings: { [weak self] page in
+                                              if let page { ThemeStore.defaults.set(page, forKey: "settingsSection") }
+                                              self?.settings.show()
+                                          },
                                           openAbout: { [weak self] in self?.about.show() })
         recordingOverlay = RecordingOverlay(model: model)
         noteBubble = NoteBubble(notes: model.notes) { [weak self] in self?.model.state == .recording }
@@ -89,16 +96,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
            ProcessInfo.processInfo.environment["DEVYAT_QA_OPEN"] == nil {
             showIfOpenedInFront("abierta", needsActive: false)
         }
-        // QA only (macos-app-v1 §10): `DEVYAT_QA_OPEN=settings|about|scene` opens that window at launch, `note|record` starts one,
+        // QA only (macos-app-v1 §10): `DEVYAT_QA_OPEN=settings|panel|about|scene` opens that window at launch, `note|record` starts one,
         // so a QA run can be inspected without clicking the menu bar item.
         if DevyatPaths.current.qaRoot != nil {
             switch ProcessInfo.processInfo.environment["DEVYAT_QA_OPEN"] {
             case "settings": settings.show()
             case "about": about.show()
+            case "panel": statusItem?.present()
             case "scene": model.scene.openWindow()
             // To see the overlays without pressing a key: a note (its bubble) or a recording (its clock).
             case "note": model.notes.perform(argument: NoteMode.toggle.rawValue, value: nil, trigger: "hotkey")
             case "record": model.toggleRecording()
+            // Five seconds and the session saved, to see the panel tell it.
+            case "record-short":
+                model.toggleRecording()
+                Task { @MainActor [weak self] in
+                    for _ in 0..<60 where self?.model.state != .recording { try? await Task.sleep(for: .milliseconds(250)) }
+                    try? await Task.sleep(for: .seconds(5))
+                    if self?.model.state == .recording { self?.model.toggleRecording() }
+                }
             // A note in the middle of a recording, and the recording stopped after it (to see a note in the video).
             // `record-note-after`: the recording stops first, and the note goes on alone.
             case let option? where option.hasPrefix("record-note"):
@@ -192,16 +208,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private lazy var panel: MenuPanel = MenuPanel(content: RecorderMenu(model: model, openSettings: { [weak self] in
-        self?.panel.dismiss()
-        self?.openSettings()
-    }))
+    private lazy var panel: MenuPanel = {
+        let panel = MenuPanel(content: RecorderMenu(model: model, openSettings: { [weak self] page in
+            self?.panel.dismiss()
+            self?.openSettings(page)
+        }, close: { [weak self] in self?.panel.dismiss() }, pickRegion: { [weak self] in
+            self?.panel.dismiss()
+            self?.model.pickRegion { self?.present() }
+        }))
+        // The permissions send the person to System Settings and back: the panel waits there.
+        panel.staysOpen = { [weak self] in self?.model.panelFace == .setup }
+        panel.onDismiss = { [weak self] in self?.model.panelClosed() }
+        return panel
+    }()
     private let model: AppModel
-    private let openSettings: () -> Void
+    private let openSettings: (String?) -> Void
     private let openAbout: () -> Void
     private var observation: AnyCancellable?
+    private var wasBusy = false
 
-    init(model: AppModel, openSettings: @escaping () -> Void, openAbout: @escaping () -> Void) {
+    init(model: AppModel, openSettings: @escaping (String?) -> Void, openAbout: @escaping () -> Void) {
         self.model = model; self.openSettings = openSettings; self.openAbout = openAbout
         super.init()
         if let button = item.button {
@@ -211,6 +237,7 @@ final class StatusItemController: NSObject {
             button.imagePosition = .imageLeading
         }
         model.statusItemFrame = { [weak self] in self?.globalFrame() }
+        model.presentPanel = { [weak self] in self?.present(takingKeyboard: false) }
         // objectWillChange fires before the value changes; refresh on the next turn.
         observation = model.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { self?.refresh() }
@@ -230,12 +257,16 @@ final class StatusItemController: NSObject {
     }
 
     private func togglePopover() {
-        guard let button = item.button else { return }
-        if panel.isVisible { panel.dismiss(); return }
+        if panel.isVisible { panel.dismiss() } else { present() }
+    }
+
+    /// The panel under the icon; without the keyboard when devyat shows it by itself, so nobody's typing is cut.
+    func present(takingKeyboard: Bool = true) {
+        guard let button = item.button, let window = button.window, !panel.isVisible else { return }
+        model.refreshPermissions()
         model.refreshMicrophones()
-        NSApp.activate()
-        guard let window = button.window else { return }
-        panel.present(below: window.convertToScreen(button.convert(button.bounds, to: nil)))
+        if takingKeyboard { NSApp.activate() }
+        panel.present(below: window.convertToScreen(button.convert(button.bounds, to: nil)), takingKeyboard: takingKeyboard)
     }
 
     private func showMenu() {
@@ -244,7 +275,7 @@ final class StatusItemController: NSObject {
         switch model.state {
         case .recording: title = "Detener y guardar"
         case .countdown: title = "Cancelar cuenta regresiva"
-        default: title = "Iniciar grabación"
+        default: title = "Grabar"
         }
         let toggle = NSMenuItem(title: title, action: #selector(toggleRecording), keyEquivalent: "9")
         toggle.keyEquivalentModifierMask = [.command, .shift]
@@ -252,6 +283,7 @@ final class StatusItemController: NSObject {
         menu.addItem(toggle)
         if model.state == .recording {
             let count = model.markerCount
+            menu.addItem(NSMenuItem(title: "Ver la grabación", action: #selector(showRecording), keyEquivalent: ""))
             menu.addItem(NSMenuItem(title: count > 0 ? "Poner marcador (\(count))" : "Poner marcador", action: #selector(addMarker), keyEquivalent: ""))
         }
         menu.addItem(.separator())
@@ -333,14 +365,17 @@ final class StatusItemController: NSObject {
         model.perform(DevyatAction.selectScene.id, argument: sender.representedObject as? String, source: .menu)
     }
     @objc private func togglePiP() { model.perform(DevyatAction.togglePiP.id, source: .menu) }
-    @objc private func settings() { openSettings() }
+    @objc private func settings() { openSettings(nil) }
+    @objc private func showRecording() { present() }
     @objc private func about() { openAbout() }
     @objc private func revealSession() { model.revealSession() }
     @objc private func quit() { NSApp.terminate(nil) }
 
     private func refresh() {
         guard let button = item.button else { return }
-        if model.state != .idle && panel.isVisible { panel.dismiss() }
+        // It steps aside when a recording begins; opened during one, it stays.
+        if model.isBusy, !wasBusy, panel.isVisible { panel.dismiss() }
+        wasBusy = model.isBusy
         let symbol: String
         var tint: NSColor?
         var title = ""
@@ -402,9 +437,12 @@ final class StatusItemController: NSObject {
 final class MenuPanel: NSPanel {
     private var anchorTop: CGFloat = 0
     private var outsideClicks: Any?
+    /// While it says so, only Esc, its own button or the icon close it.
+    var staysOpen: () -> Bool = { false }
+    var onDismiss: () -> Void = {}
 
     init<Content: View>(content: Content) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 340, height: 400), styleMask: [.borderless, .nonactivatingPanel],
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 360, height: 400), styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: true)
         isOpaque = false
         backgroundColor = .clear
@@ -424,7 +462,7 @@ final class MenuPanel: NSPanel {
             MainActor.assumeIsolated { self?.pinTop() }
         }
         NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: self, queue: .main) { @Sendable [weak self] _ in
-            MainActor.assumeIsolated { self?.dismiss() }
+            MainActor.assumeIsolated { if let self, !self.staysOpen() { self.dismiss() } }
         }
     }
 
@@ -432,7 +470,7 @@ final class MenuPanel: NSPanel {
 
     override func cancelOperation(_ sender: Any?) { dismiss() }
 
-    func present(below buttonFrame: NSRect) {
+    func present(below buttonFrame: NSRect, takingKeyboard: Bool = true) {
         let screen = NSScreen.screens.first { $0.frame.intersects(buttonFrame) } ?? NSScreen.main
         let size = contentViewController?.preferredContentSize ?? frame.size
         var origin = NSPoint(x: buttonFrame.midX - size.width / 2, y: buttonFrame.minY - 6 - size.height)
@@ -441,9 +479,11 @@ final class MenuPanel: NSPanel {
         }
         anchorTop = buttonFrame.minY - 6
         setFrame(NSRect(origin: origin, size: size), display: false)
-        makeKeyAndOrderFront(nil)
+        if takingKeyboard { makeKeyAndOrderFront(nil) } else { orderFrontRegardless() }
+        // No control starts with the focus ring; Tab still enters.
+        DispatchQueue.main.async { [weak self] in self?.makeFirstResponder(nil) }
         outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            MainActor.assumeIsolated { self?.dismiss() }
+            MainActor.assumeIsolated { if let self, !self.staysOpen() { self.dismiss() } }
         }
     }
 
@@ -452,6 +492,7 @@ final class MenuPanel: NSPanel {
         if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
         outsideClicks = nil
         orderOut(nil)
+        onDismiss()
     }
 
     private func pinTop() {
@@ -471,28 +512,30 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     init(model: AppModel) { self.model = model }
 
+    private func makeWindow() -> ShellWindow {
+        let window = ShellWindow(contentRect: NSRect(x: 0, y: 0, width: 920, height: 620),
+                                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                                 backing: .buffered, defer: false)
+        // The title stays for Mission Control and the Window menu; the bar shows who it is (§1).
+        window.title = Self.title
+        window.contentViewController = NSHostingController(rootView: SkinnedWindow(title: Self.title) {
+            SettingsView(model: model)
+        }.modifier(DevyatAppearance()))
+        window.setContentSize(NSSize(width: 920, height: 620))
+        window.contentMinSize = NSSize(width: 760, height: 520)
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.tabbingMode = .disallowed
+        window.delegate = self
+        window.center()
+        // Restores the frame the user left (macos-app-v1 §2); the centered default stays otherwise.
+        // QA keeps its own frame: it never writes production preferences (macos-app-v1 §10).
+        window.setFrameAutosaveName(DevyatPaths.current.qaRoot == nil ? "DevyatSettings.v2" : "DevyatSettings.v2.qa")
+        return window
+    }
+
     func show() {
-        if window == nil {
-            let window = ShellWindow(contentRect: NSRect(x: 0, y: 0, width: 920, height: 620),
-                                     styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-                                     backing: .buffered, defer: false)
-            // The title stays for Mission Control and the Window menu; the bar shows who it is (§1).
-            window.title = Self.title
-            window.contentViewController = NSHostingController(rootView: SkinnedWindow(title: Self.title) {
-                SettingsView(model: model)
-            }.modifier(DevyatAppearance()))
-            window.setContentSize(NSSize(width: 920, height: 620))
-            window.contentMinSize = NSSize(width: 760, height: 520)
-            window.isReleasedWhenClosed = false
-            window.isRestorable = false
-            window.tabbingMode = .disallowed
-            window.delegate = self
-            window.center()
-            // Restores the frame the user left (macos-app-v1 §2); the centered default stays otherwise.
-            // QA keeps its own frame: it never writes production preferences (macos-app-v1 §10).
-            window.setFrameAutosaveName(DevyatPaths.current.qaRoot == nil ? "DevyatSettings.v2" : "DevyatSettings.v2.qa")
-            self.window = window
-        }
+        if window == nil { window = makeWindow() }
         let wasOnScreen = window?.isVisible == true
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)

@@ -40,7 +40,7 @@ public sealed partial class SettingsWindow : Window
     readonly Grid root = new();
     readonly PeriodWindowBar bar = new() { Title = "devyat" };
     readonly TextBlock clock = UI.Text("", TextRole.Muted, 12);
-    readonly NuButton record = UI.Button("Iniciar grabación", prominent: true);
+    readonly NuButton record = UI.Button("Grabar", prominent: true);
     readonly Border sidebarHost = new() { BorderThickness = new Thickness(0, 0, 1, 0) };
     readonly StackPanel sidebar = new() { Spacing = 2, Padding = new Thickness(10) };
     readonly StackPanel messages = new() { Spacing = 6 };

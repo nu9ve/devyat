@@ -185,6 +185,10 @@ public struct LibrarySpace: Equatable, Sendable {
     public var availableBytes: Int64
     public var estimatedMinutes: Int?
 
+    public init(availableBytes: Int64, estimatedMinutes: Int?) {
+        self.availableBytes = availableBytes; self.estimatedMinutes = estimatedMinutes
+    }
+
     /// Below this many minutes (or 2 GiB) devyat asks before recording.
     public static let warningMinutes = 30
     public var isLow: Bool { (estimatedMinutes.map { $0 < Self.warningMinutes } ?? false) || availableBytes < 2_147_483_648 }

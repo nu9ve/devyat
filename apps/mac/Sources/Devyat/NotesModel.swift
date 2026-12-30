@@ -122,6 +122,12 @@ final class NotesModel: ObservableObject {
         }
     }
 
+    /// Sample notes for a screen of the catalog (Screens.swift).
+    func show(_ sample: [VoiceNote]) {
+        precondition(DevyatScreens.isRunning)
+        recent = sample
+    }
+
     // MARK: - The command
 
     /// `notes.capture` from a control or the menu (`NoteCommand.decide`).

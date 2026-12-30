@@ -100,7 +100,7 @@ sealed class PanelView
         error.ActionInvoked += (_, _) => services.Host.RetryNow();
         notice.Closed += (_, _) => Dismiss(isError: false);
         reset = UI.Button("Restablecer presets conservando copia", () => services.Run(client => client.LibraryResetPresetsAsync()));
-        start = Wide(UI.Button("Iniciar grabación", () => shell.TogglePrimary(ActionSources.Panel), prominent: true));
+        start = Wide(UI.Button("Grabar", () => shell.TogglePrimary(ActionSources.Panel), prominent: true));
         stop = Wide(UI.Button("Detener y guardar", () => shell.TogglePrimary(ActionSources.Panel), destructive: true));
         marker = Wide(UI.Button("Poner marcador", () => services.Run(client => client.MarkerAddAsync(ActionSources.Panel))));
         space.TextWrapping = TextWrapping.NoWrap;

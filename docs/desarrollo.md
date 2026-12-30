@@ -89,6 +89,20 @@ Con la app instalada:
 En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.devyat.qa`, y
 `DEVYAT_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`); `record-note-after` detiene primero la grabación y la nota sigue 3 s más. En Windows sirven los mismos dos, y el video es `screen.mp4`.
 
+`DEVYAT_QA_OPEN=panel` abre el panel de la barra, y `record-short` graba cinco segundos con el preset elegido y guarda; sólo en la Mac.
+
+**Capturas:** [`screens.json`](../screens.json) es el catálogo de pantallas (contrato `nu9ve-screens-v1` del core); las que llevan `product` son las del sitio. Con el checkout del core:
+
+```sh
+python3 ../core/scripts/nu9ve_screens.py check
+python3 ../core/scripts/nu9ve_screens.py capture --app dist/devyat.app   # deja todo en .nu9ve-screens/, fuera de git
+```
+
+La app las muestra con `--qa-screens` ([`Screens.swift`](../apps/mac/Sources/Devyat/Screens.swift)): sus vistas de verdad sobre un
+escritorio dibujado, con datos de muestra. Exige `DEVYAT_QA_ROOT`, no lee dispositivos ni la pantalla, y guarda el tema en esa
+carpeta. En Windows falta: `devyat.exe` todavía no atiende `--qa-screens`, así que `panel` y `region` están en el catálogo sin
+captura.
+
 **Luces en QA:** devyat busca al agente en el registro
 `<raíz>/Library/Application Support/nu9ve/engines`. Si allí no hay un agente con
 `lights_v1`, la sección Luces queda oculta. Para usar un agente de prueba que ya

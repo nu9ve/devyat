@@ -1,0 +1,145 @@
+{
+  "contract": "nu9ve-screens/1",
+  "app": "devyat",
+  "name": "devyat",
+  "themes": [
+    {
+      "id": "glass",
+      "name": "Cristal",
+      "modes": ["light", "dark"]
+    },
+    {
+      "id": "classicMac",
+      "name": "Mac clásica",
+      "modes": ["light", "dark"]
+    },
+    {
+      "id": "win9x",
+      "name": "Win 9x",
+      "modes": ["light", "dark"]
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "modes": ["dark"]
+    },
+    {
+      "id": "gothic",
+      "name": "Gótico",
+      "modes": ["dark"]
+    }
+  ],
+  "reference": {
+    "theme": "glass",
+    "mode": "light"
+  },
+  "qa": {
+    "env": {
+      "TZ": "America/Mexico_City",
+      "DEVYAT_QA_ROOT": "{root}/home",
+      "HOME": "{root}/home",
+      "CFFIXED_USER_HOME": "{root}/home",
+      "NUUN_ENGINE": "{root}/sin-nuun",
+      "NU9VE_RECORDING_DIR": "{root}/recording",
+      "NU9VE_ENGINES_DIR": "{root}/engines",
+      "NU9VE_INSTALLED_DIR": "{root}/installed"
+    },
+    "args": ["-AppleLanguages", "(es)", "-AppleLocale", "es_MX"]
+  },
+  "screens": [
+    {
+      "id": "choose",
+      "name": "Elegir qué se graba",
+      "importance": "main",
+      "platforms": ["macos"],
+      "files": {
+        "macos": ["apps/mac/Sources/Devyat/Panel.swift", "apps/mac/Sources/Devyat/Appearance.swift", "apps/mac/Sources/DevyatCore/PanelFace.swift", "apps/mac/Sources/Devyat/ScreenStage.swift"]
+      },
+      "real_window": true,
+      "use": ["reference", "product"]
+    },
+    {
+      "id": "recording",
+      "name": "Grabación en curso",
+      "importance": "main",
+      "platforms": ["macos"],
+      "files": {
+        "macos": ["apps/mac/Sources/Devyat/Panel.swift", "apps/mac/Sources/Devyat/Appearance.swift", "apps/mac/Sources/DevyatCore/PanelFace.swift", "apps/mac/Sources/Devyat/ScreenStage.swift"]
+      },
+      "real_window": true,
+      "use": ["reference", "product"],
+      "parent": "choose"
+    },
+    {
+      "id": "note",
+      "name": "Nota de voz sin cortar la grabación",
+      "importance": "main",
+      "platforms": ["macos"],
+      "files": {
+        "macos": ["apps/mac/Sources/Devyat/Overlays.swift", "apps/mac/Sources/Devyat/OverlayTheme.swift", "apps/mac/Sources/Devyat/Waveform.swift", "apps/mac/Sources/Devyat/ScreenStage.swift"]
+      },
+      "real_window": true,
+      "use": ["reference", "product"],
+      "parent": "recording"
+    },
+    {
+      "id": "saved",
+      "name": "Sesión guardada",
+      "importance": "main",
+      "platforms": ["macos"],
+      "files": {
+        "macos": ["apps/mac/Sources/Devyat/Panel.swift", "apps/mac/Sources/Devyat/Appearance.swift", "apps/mac/Sources/DevyatCore/PanelFace.swift", "apps/mac/Sources/DevyatCore/SessionSummary.swift", "apps/mac/Sources/Devyat/ScreenStage.swift"]
+      },
+      "real_window": true,
+      "use": ["reference", "product"],
+      "parent": "recording"
+    },
+    {
+      "id": "camera",
+      "name": "Recuadro de la cámara",
+      "importance": "secondary",
+      "platforms": ["macos"],
+      "files": {
+        "macos": ["apps/mac/Sources/Devyat/Overlays.swift", "apps/mac/Sources/Devyat/OverlayTheme.swift", "apps/mac/Sources/DevyatCore/CameraGuide.swift", "apps/mac/Sources/Devyat/ScreenStage.swift"]
+      },
+      "real_window": true,
+      "use": ["reference"],
+      "parent": "recording"
+    },
+    {
+      "id": "setup",
+      "name": "Permisos",
+      "importance": "secondary",
+      "platforms": ["macos"],
+      "files": {
+        "macos": ["apps/mac/Sources/Devyat/Panel.swift", "apps/mac/Sources/Devyat/Appearance.swift", "apps/mac/Sources/DevyatCore/PanelFace.swift", "apps/mac/Sources/Devyat/ScreenStage.swift"]
+      },
+      "real_window": true,
+      "use": ["reference"],
+      "parent": "choose"
+    },
+    {
+      "id": "panel",
+      "name": "Panel junto al reloj",
+      "importance": "main",
+      "platforms": ["windows"],
+      "files": {
+        "windows": ["apps/windows/Devyat/Panel/*.cs"]
+      },
+      "real_window": true,
+      "use": ["reference", "product"]
+    },
+    {
+      "id": "region",
+      "name": "Elegir una región",
+      "parent": "panel",
+      "importance": "main",
+      "platforms": ["windows"],
+      "files": {
+        "windows": ["apps/windows/Devyat/Overlays/Region/*.cs"]
+      },
+      "real_window": true,
+      "use": ["reference", "product"]
+    }
+  ]
+}

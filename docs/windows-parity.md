@@ -60,7 +60,8 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | Luces de la casa y «En el aire» | `devyat-engine/lights`, `LightsPage` | Igual |
 | Samples | `devyat-suite/samples`, `SamplesPage` | Igual: WAV, M4A, AIFF y CAF. AIFF, CAF y los cortes se guardan en WAV; quitar uno lo manda a la Papelera de reciclaje |
 | Sonidos de la interfaz | `Devyat/Platform/Sounds` | Igual: el paquete sale de `nu9ve-sound-export` en el PC, con las voces de los skins. Los sonidos salen centrados y con su duración natural; en la Mac, uno sostenido dura lo que el gesto. **Falta que alguien lo escuche** |
-| Ícono, menú, panel, avisos y Apariencia | `Devyat/Platform`, `Panel`, `Settings` | Igual, junto al reloj en vez de la barra de menús. Windows no deja escribir junto al ícono: el tiempo va en su texto al pasar el mouse y en el recuadro flotante |
+| Panel, una cosa a la vez | `Panel/PanelView.cs` | **Falta:** en Windows sigue todo en una columna. Hay que llevar el selector de pantalla, ventana o región, el aviso de lo que falta antes de grabar con su arreglo, la vista de la grabación y el resumen de la sesión guardada. Los permisos no aplican: Windows no los pide |
+| Ícono, menú, avisos y Apariencia | `Devyat/Platform`, `Panel`, `Settings` | Igual, junto al reloj en vez de la barra de menús. Windows no deja escribir junto al ícono: el tiempo va en su texto al pasar el mouse y en el recuadro flotante |
 | Inicio con el sistema, `devyat://` | `Devyat/Platform`, el paquete | Igual |
 | Cuenta y oferta del agente | `AccountPage`, piezas del core | Igual |
 | Señal de grabación para la suite | `devyat-suite/signal` | Igual, con reloj `qpc`. En reposo no hay archivo: la app y la consola lo comparten |

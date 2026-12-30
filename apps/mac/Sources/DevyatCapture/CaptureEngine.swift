@@ -10,6 +10,11 @@ public struct SourceChoice: Identifiable, Sendable {
     public var displayUUID: String?
     public var applicationBundleID: String?
     public var windowTitle: String?
+
+    public init(id: String, label: String, displayUUID: String? = nil, applicationBundleID: String? = nil, windowTitle: String? = nil) {
+        self.id = id; self.label = label; self.displayUUID = displayUUID
+        self.applicationBundleID = applicationBundleID; self.windowTitle = windowTitle
+    }
 }
 
 public struct AudioDeviceChoice: Identifiable, Sendable {
@@ -18,6 +23,10 @@ public struct AudioDeviceChoice: Identifiable, Sendable {
     /// Input channels the device exposes (0 when unknown), e.g. 6 for a Komplete Audio 6.
     public var inputChannels: Int
     public var sampleRate: Double?
+
+    public init(id: String, name: String, inputChannels: Int = 0, sampleRate: Double? = nil) {
+        self.id = id; self.name = name; self.inputChannels = inputChannels; self.sampleRate = sampleRate
+    }
 }
 
 public struct AppChoice: Identifiable, Sendable, Hashable {
@@ -108,6 +117,17 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
 
     public static func requestScreenPermission() -> Bool { CGRequestScreenCaptureAccess() }
 
+    /// Whether devyat may use the microphone; nil when macOS has not asked yet.
+    public static var microphonePermission: Bool? {
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized: true
+        case .notDetermined: nil
+        default: false
+        }
+    }
+
+    public static func requestMicrophonePermission() async -> Bool { await AVCaptureDevice.requestAccess(for: .audio) }
+
     public static func microphones() -> [AudioDeviceChoice] {
         AVCaptureDevice.DiscoverySession(deviceTypes: [.microphone, .external], mediaType: .audio, position: .unspecified)
             .devices.map { AudioDeviceChoice(id: $0.uniqueID, name: $0.localizedName, inputChannels: inputChannelCount(uid: $0.uniqueID),
@@ -147,7 +167,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
     }
 
     public static func sources(mode: CaptureMode) async throws -> [SourceChoice] {
-        guard hasScreenPermission else { throw RecorderError.capture("Activa el permiso de grabación de pantalla y vuelve a cargar las fuentes.") }
+        guard hasScreenPermission else { throw RecorderError.blocked(.screenPermission, "devyat necesita permiso para grabar la pantalla.") }
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         if mode == .window {
             return content.windows.compactMap { window in
@@ -167,7 +187,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
     }
 
     public static func preview(preset: RecordingPreset) async throws -> SourcePreview {
-        guard hasScreenPermission else { throw RecorderError.capture("Autoriza la grabación de pantalla para ver la vista previa.") }
+        guard hasScreenPermission else { throw RecorderError.blocked(.screenPermission, "La vista previa necesita el permiso de grabación de pantalla.") }
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
         let resolution = try resolve(preset: preset, content: content, forPreview: true)
         guard let primary = resolution.screens.first else { throw RecorderError.capture("No hay fuente para la vista previa.") }
@@ -203,7 +223,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
         try project?.validate()
         guard Self.hasScreenPermission else {
             _ = Self.requestScreenPermission()
-            throw RecorderError.capture("Autoriza devyat en Privacidad → Grabación de pantalla. Si macOS lo solicita, cierra y vuelve a abrir la app.")
+            throw RecorderError.blocked(.screenPermission, "devyat necesita permiso para grabar la pantalla.")
         }
         if preset.microphoneEnabled {
             let authorized: Bool
@@ -212,10 +232,10 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
             case .notDetermined: authorized = await AVCaptureDevice.requestAccess(for: .audio)
             default: authorized = false
             }
-            guard authorized else { throw RecorderError.capture("El micrófono está activado en el preset, pero falta su permiso.") }
+            guard authorized else { throw RecorderError.blocked(.microphonePermission, "devyat no tiene permiso para usar el micrófono.") }
             if let deviceID = preset.microphoneDeviceID {
                 guard Self.microphones().contains(where: { $0.id == deviceID }) else {
-                    throw RecorderError.capture("El micrófono guardado no está conectado. Selecciona otro explícitamente.")
+                    throw RecorderError.blocked(.microphoneMissing, "El micrófono elegido no está conectado.")
                 }
             }
         }
@@ -421,7 +441,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
         func display(for uuid: String?) throws -> SCDisplay {
             guard let uuid else { return mainDisplay }
             guard let match = content.displays.first(where: { displayUUID($0.displayID) == uuid }) else {
-                throw RecorderError.capture("Una pantalla del preset no está conectada. Selecciona otra explícitamente.")
+                throw RecorderError.blocked(.sourceMissing, "Una de las pantallas elegidas no está conectada. Elige otra.")
             }
             return match
         }
@@ -430,7 +450,7 @@ public final class CaptureEngine: NSObject, SCStreamDelegate {
         if preset.captureMode == .window {
             let matches = content.windows.filter { $0.owningApplication?.bundleIdentifier == preset.windowApplicationBundleID && $0.title == preset.windowTitle }
             guard matches.count == 1, let window = matches.first else {
-                throw RecorderError.capture("La ventana guardada no está disponible o es ambigua. Selecciona una ventana nuevamente.")
+                throw RecorderError.blocked(.sourceMissing, "No se encontró la ventana elegida: se cerró, cambió de título o hay dos iguales. Elígela otra vez.")
             }
             let filter = SCContentFilter(desktopIndependentWindow: window)
             let scale = Double(filter.pointPixelScale)

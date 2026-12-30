@@ -59,12 +59,10 @@ public final class AudioMonitor: NSObject, AVCaptureAudioDataOutputSampleBufferD
         let voice = preset.voice
         queue.sync { self.voice = voice; processor = nil; micRate = 0 }
         if preset.microphoneEnabled {
-            var authorized = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
-            if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
-                authorized = await AVCaptureDevice.requestAccess(for: .audio)
-            }
+            // It never asks for the permission: the page that shows the meters offers it with a button.
+            let authorized = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
             let device = preset.microphoneDeviceID.flatMap(AVCaptureDevice.init(uniqueID:)) ?? AVCaptureDevice.default(for: .audio)
-            if !authorized { notes.append("Sin permiso de micrófono.") }
+            if !authorized {}
             else if let device, let input = try? AVCaptureDeviceInput(device: device) {
                 let session = AVCaptureSession()
                 let output = AVCaptureAudioDataOutput()

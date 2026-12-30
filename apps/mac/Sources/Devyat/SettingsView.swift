@@ -78,7 +78,7 @@ struct SettingsView: View {
                 page.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if let message = model.errorMessage {
-                Nu9veBanner(.danger, message: message, onClose: { model.errorMessage = nil })
+                Nu9veBanner(.danger, message: message, actions: model.remedies, onClose: { model.errorMessage = nil })
                     .padding(.horizontal, 12).padding(.vertical, 8)
             }
         }
@@ -171,10 +171,12 @@ struct SettingsView: View {
             // Live while recording: notes are taken during a session.
             NotesSettings(notes: model.notes)
         case "recording":
-            TwoColumnPage(sideWidth: 320) { presets; screen; canvases } side: { previewSection }
+            TwoColumnPage(sideWidth: 320) { presets; screen; whileRecording; cameraGuide; canvases } side: { previewSection }
                 .disabled(model.isBusy)
         case "audio":
             TwoColumnPage { computerAudio; microphone } side: { monitor }
+                .onAppear { model.audioPage(visible: true) }
+                .onDisappear { model.audioPage(visible: false) }
                 .disabled(model.isBusy)
         default:
             Form {
@@ -218,8 +220,8 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: model.preset.captureMode) { _, _ in Task { await model.refreshSources() } }
-            if !CaptureEngine.hasScreenPermission {
-                Button("Permitir grabación de pantalla…") { model.requestPermission() }
+            if !model.screenPermission {
+                Nu9veBanner(.info, message: "Falta el permiso de grabación de pantalla.", action: Nu9veInlineAction("Permitir…") { model.requestPermission() })
             }
             Picker(model.preset.captureMode == .window ? "Ventana" : "Pantalla", selection: Binding(get: { model.selectedSourceID }, set: { model.chooseSource($0) })) {
                 Text(model.preset.captureMode == .window ? "Seleccionar ventana…" : "Pantalla principal").tag("__default")
@@ -246,6 +248,20 @@ struct SettingsView: View {
                         set: { model.toggleAdditionalDisplay(display.displayUUID ?? "", enabled: $0) }))
                 }
             }
+        } header: {
+            SectionHeader("Qué se graba", info: "La región va en puntos desde la esquina superior izquierda de la pantalla elegida. Cada pantalla adicional es otro archivo (screen-2.mov…) con el mismo reloj y cuesta otro encode por hardware. Una ventana o pantalla nueva aparece al actualizar.") {
+                IconButton(model.refreshing ? "Cargando…" : "Actualizar pantallas, ventanas, apps y micrófonos", systemImage: "arrow.clockwise") {
+                    Task { await model.refreshSources() }
+                }.disabled(model.refreshing)
+            }
+        }
+    }
+
+    private var whileRecording: some View {
+        Section("Al grabar") {
+            Picker("Cuenta regresiva", selection: field(\.countdownSeconds)) {
+                ForEach(RecordingPreset.countdownChoices, id: \.self) { Text($0 == 0 ? "Sin cuenta" : "\($0) s").tag($0) }
+            }
             Toggle("Mostrar cursor", isOn: field(\.showsCursor))
             Toggle(isOn: field(\.showsMouseClicks)) {
                 HStack(spacing: 6) {
@@ -256,19 +272,22 @@ struct SettingsView: View {
                     }
                 }
             }
-            Picker("Cuenta regresiva", selection: field(\.countdownSeconds)) {
-                ForEach(RecordingPreset.countdownChoices, id: \.self) { Text($0 == 0 ? "Sin cuenta" : "\($0) s").tag($0) }
-            }
             WhileRecordingSoundPicker()
             Picker(selection: $recordingOverlay) {
                 ForEach(RecordingOverlayMode.allCases, id: \.rawValue) { Text($0.title).tag($0.rawValue) }
             } label: {
                 HStack(spacing: 6) {
-                    Text("En la pantalla que grabas")
+                    Text("Se ve al grabar")
                     Nu9veInfoButton(verbatim: "Nada de esto sale en el video: devyat deja fuera sus propias ventanas al grabar, y los clics sobre ellas no van a events.ndjson. El recuadro es donde Clipper pondrá la cámara en multicam, con sus mismas medidas: arrástralo o mándalo a una esquina con la cuadrícula, y elige su proporción y tamaño de un clic mientras grabas. Con otro layout (la cámara a un lado, al centro, sólo pantalla…) se ve una tarjeta con el dibujo de cómo quedará. Cada cambio, ya asentado, queda en scene.ndjson (pip_layout) para que Clipper empiece así, y la próxima grabación empieza igual. Con «Ventana» sólo se muestra el tiempo.")
                 }
             }
-            if recordingOverlay == RecordingOverlayMode.guide.rawValue {
+        }
+    }
+
+    /// Where Clipper will put the camera: only with the guide on screen.
+    @ViewBuilder private var cameraGuide: some View {
+        if recordingOverlay == RecordingOverlayMode.guide.rawValue {
+            Section {
                 Picker("Cuadro de la edición", selection: guideField(\.canvas)) {
                     ForEach(CameraGuide.Canvas.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -292,12 +311,8 @@ struct SettingsView: View {
                         Text("Derecha").tag(guideField(\.corner).wrappedValue.isLeft ? .topRight : guideField(\.corner).wrappedValue)
                     }
                 }
-            }
-        } header: {
-            SectionHeader("Pantalla", info: "La región va en puntos desde la esquina superior izquierda de la pantalla elegida. Cada pantalla adicional es otro archivo (screen-2.mov…) con el mismo reloj y cuesta otro encode por hardware. Una ventana o pantalla nueva aparece al actualizar.") {
-                IconButton(model.refreshing ? "Cargando…" : "Actualizar pantallas, ventanas, apps y micrófonos", systemImage: "arrow.clockwise") {
-                    Task { await model.refreshSources() }
-                }.disabled(model.refreshing)
+            } header: {
+                SectionHeader("Recuadro de la cámara", info: "devyat no graba la cámara: el recuadro marca dónde la pondrá Clipper, para no tapar nada con lo que muestras.")
             }
         }
     }
@@ -445,6 +460,10 @@ struct SettingsView: View {
             LevelRow(title: "Voz", level: model.monitorLevels.microphone,
                      detail: model.preset.microphoneEnabled ? (model.preset.voice.level == .auto ? "sin auto" : "como mic.wav") : "apagado")
             LevelRow(title: "Computadora", level: model.monitorLevels.system, detail: model.preset.systemAudioEnabled ? nil : "apagado")
+            if model.preset.microphoneEnabled, model.microphonePermission != true {
+                Nu9veBanner(.info, message: "Falta el permiso del micrófono.",
+                            action: Nu9veInlineAction(model.microphonePermission == nil ? "Permitir…" : "Abrir Ajustes") { model.requestMicrophonePermission() })
+            }
             ForEach(model.monitorNotes, id: \.self) { Nu9veBanner(.warning, message: $0) }
             Button(model.testingAudio ? "Probando…" : "Probar 3 s y escuchar") { model.runAudioTest() }
                 .disabled(model.testingAudio || model.isBusy)

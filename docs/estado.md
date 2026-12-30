@@ -13,14 +13,17 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 ## Mac
 
-**Con pruebas automáticas:** el formato de la sesión, el origen común de todos los archivos, la voz, los eventos de teclado y mouse, el cambio de proyecto, las notas y su clasificación, el servidor MCP, la lectura de lo que dejó Stalker, y los deslizadores de Configuración: sus límites, que guardan una vez por gesto, el teclado en su cifra, los tiempos del corte de un sample y que caben enteros en los cinco skins.
+**Con pruebas automáticas:** el formato de la sesión, el origen común de todos los archivos, la voz, los eventos de teclado y mouse, el cambio de proyecto, las notas y su clasificación, el servidor MCP, la lectura de lo que dejó Stalker, y los deslizadores de Configuración: sus límites, que guardan una vez por gesto, el teclado en su cifra, los tiempos del corte de un sample y que caben enteros en los cinco skins. También qué muestra el panel, qué se avisa antes de grabar y el resumen de la sesión.
 
 **Visto en una Mac con Apple Silicon:** grabaciones cortas, con una nota de voz a la mitad, notas sueltas, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
 
 **El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto con un disco de prueba: arrastrar, instalar, reemplazar la copia anterior, abrirla y expulsarse solo.
 
+**El panel nuevo, todavía sin versión publicada:** muestra una cosa a la vez (permisos, qué se graba, la grabación y la sesión guardada), con los errores junto a su arreglo. Visto con datos de muestra en los cinco temas, claro y oscuro, y con una build de desarrollo que grabó una ventana de prueba, sin voz ni sonido: el resumen apareció solo al terminar, y con la ventana cerrada avisó sin crear nada.
+
 **Falta comprobar:**
 
+- el panel con la app instalada: dar los permisos desde cero, «Volver a abrir devyat», elegir una región desde él, abrirlo durante una grabación y recorrerlo con VoiceOver;
 - el instalador con VoiceOver y con devyat grabando, y la descarga abierta en otra Mac;
 - grabaciones de una y dos horas, y su exportación completa;
 - diez minutos en silencio, y un micrófono que cambia a mitad de la grabación;
@@ -48,6 +51,8 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 **Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
 
 **Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`). Con ese arreglo se actualizó de verdad, hoy a la 0.7.0.13: graba bien la pantalla, y las notas de voz reciben su texto. **El agente se actualiza solo** al abrir devyat, desde el 0.26.0: en la primera apertura de la 0.7.0.12 no ocurrió, sin causa conocida, aunque el relevo sale bien en una carpeta de prueba. Desde la 0.7.0.13, si falla lo intenta otra vez a los 10 segundos, al minuto y a los 5 minutos, y anota el motivo en `Preferencias\agent-offer.log`. El botón de las licencias de terceros las abre en el Bloc de notas. **Desde la 0.7.0.14, los programas llevan dentro el runtime de Visual C++:** antes, en un Windows recién instalado, la ventana podía abrir sin motor, así que no grababa, y las notas se quedaban sin texto. Está comprobado en los archivos del paquete; falta verla en un Windows recién instalado.
+
+**Todavía sin el panel nuevo de la Mac:** en Windows sólo cambió el nombre del botón, «Grabar», y falta verlo compilado en un PC. Qué falta llevar está en la [paridad](windows-parity.md).
 
 **Falta comprobar:** ver lo que copia de Stalker; grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
 

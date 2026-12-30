@@ -26,46 +26,15 @@ enum NoteRow {
     }
 }
 
-/// The notes in the menu bar panel: take one, the last ones, and what happened to the last.
-struct NotesSection: View {
-    @ObservedObject var notes: NotesModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Button {
-                    notes.perform(argument: NoteMode.toggle.rawValue, value: nil, trigger: "menu")
-                } label: {
-                    Label(notes.isCapturing ? "Terminar nota" : "Nota de voz", systemImage: notes.isCapturing ? "stop.circle.fill" : "mic.circle")
-                }
-                .disabled(notes.phase == .saving || notes.store == nil)
-                .tint(notes.isCapturing ? .red : nil)
-                Spacer()
-                Text("⌘⇧8: toca o mantén").font(.caption).foregroundStyle(.secondary)
-            }
-            if notes.isCapturing {
-                Text(notes.live.isEmpty ? (NotesModel.transcriptionAvailable ? "Escuchando…" : "Grabando sin transcripción (macOS 26)") : "«\(NotesModel.excerpt(notes.live, 160))»")
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(3)
-            } else if let status = notes.status {
-                Text(status).font(.caption).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
-            }
-            ForEach(notes.recent.prefix(3)) { note in
-                NoteLine(note: note, notes: notes, compact: true)
-            }
-        }
-    }
-}
-
 struct NoteLine: View {
     let note: VoiceNote
     @ObservedObject var notes: NotesModel
-    var compact = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(note.text ?? (notes.transcribing.contains(note.id) ? "Transcribiendo…" : note.transcribed ? "Sin texto" : "Sin transcripción"))
-                    .lineLimit(compact ? 1 : 3).foregroundStyle(note.text == nil ? .secondary : .primary)
+                    .lineLimit(3).foregroundStyle(note.text == nil ? .secondary : .primary)
                 Text(meta).font(.caption2).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
@@ -74,7 +43,7 @@ struct NoteLine: View {
             Button { NoteRow.confirmDelete(note) { notes.delete(note) } } label: { Image(systemName: "trash") }
                 .buttonStyle(.borderless).help("Borrar la nota")
         }
-        .font(compact ? .caption : .callout)
+        .font(.callout)
     }
 
     private var meta: String {

@@ -46,14 +46,14 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
   nüün; por MCP, `note_list` filtra por `tag`.
 - **Proyecto y país opcionales, cuando lo sepas:** grabar nunca pide nada.
   El proyecto se escribe antes, **durante** la grabación (se aplica al
-  detener, sin interrumpir) o **después** con “Poner proyecto a la última
-  sesión…”. Con proyecto la carpeta toma el nombre del archivo de media de
+  detener, sin interrumpir) o **después**, desde el resumen de la sesión
+  (“Ponerle proyecto…”; “Última sesión” en el panel lo vuelve a abrir). Con proyecto la carpeta toma el nombre del archivo de media de
   n-creator-utils (`26OCT24-195850_DEVYAT_03-48_MX-PROYECTO[].devyat`) y el
   manifest guarda `project`. “Sugerencias” ofrece el último proyecto de
   devyat y los proyectos de n-creator-utils (importaciones de SD); nunca se
   aplica uno solo. Sin proyecto todo funciona como antes.
-- **Biblioteca con espacio a la vista:** el panel muestra el espacio libre y
-  los minutos aproximados con el preset; con menos de 30 min (o 2 GB) pide
+- **Biblioteca con espacio a la vista:** el panel dice cuánto cabe con el preset, en
+  minutos u horas, y al pasar el mouse, el espacio libre; con menos de 30 min (o 2 GB) pide
   confirmación antes de grabar.
 - **Archivo y liberación con nüün:** consulta copias verificadas con `media captures`.
   Para retirar originales abre nüün, cuyo plan revisa dependencias y reenlace de
@@ -176,13 +176,14 @@ descarga la borras tú.
 
 ## Permisos
 
-Nada se
-pide ni se graba al abrir la app. Los permisos aparecen al necesitarlos:
+macOS no pregunta nada al abrir la app, y nada se graba. Mientras falta el permiso de la pantalla, el panel
+muestra los dos que importan, pantalla y micrófono, cada uno con su botón, y espera ahí mientras vas a Ajustes. macOS
+aplica el de la pantalla al volver a abrir la app: «Volver a abrir devyat» lo hace. Los demás aparecen al necesitarlos:
 
 | Permiso | Cuándo |
 | --- | --- |
-| Grabación de pantalla | Al grabar o al abrir la vista previa |
-| Micrófono | Si el preset graba micrófono |
+| Grabación de pantalla | Al pulsar «Permitir» en el panel o en Configuración |
+| Micrófono | Al pulsar «Permitir», o al empezar una grabación con voz o una nota |
 | Grabación de audio del sistema | Si eliges “sólo estas apps” o “todo excepto” |
 | Monitoreo de entrada | Si activas el registro de teclado |
 | Cámara | Al abrir una escena con cámara |
@@ -212,24 +213,30 @@ La app se llamó así hasta el 28 de diciembre de 2026. Al abrir devyat por prim
 
 ### Flujo
 
-1. Clic en el ícono → elegir preset, audio y micrófono → **Iniciar** (o ⌘⇧9).
-   El panel se cierra solo; el ícono muestra el reloj. Opcional: cuenta
-   regresiva de 3/5/10 s.
-2. Grabar. Si algo se degrada (por ejemplo, el micrófono deja de llegar), el
+El panel de la barra muestra una cosa a la vez: los permisos, qué se graba, la grabación o la sesión guardada. La
+primera vez que abres devyat aparece solo; después, abrirla desde Finder enseña Configuración.
+
+1. Clic en el ícono → elegir pantalla, ventana o región, tu voz y lo que suena → **Grabar** (o ⌘⇧9).
+   El panel se cierra solo; el ícono muestra el reloj. El preset está arriba a la derecha. Opcional: cuenta
+   regresiva de 3/5/10 s. Si falta algo (un permiso, la ventana, el micrófono elegido), el panel lo dice antes de
+   empezar, con el botón que lo arregla, también cuando grabas con el atajo.
+2. Grabar. Clic derecho → **Ver la grabación** abre el panel con el tiempo, los niveles, la nota de voz, el
+   marcador y el proyecto. Si algo se degrada (por ejemplo, el micrófono deja de llegar), el
    ícono cambia a ⚠︎ y el aviso aparece en el menú; la pantalla sigue grabando.
 3. Detener con ⌘⇧9 o un clic en el ícono. Llega una notificación “Grabación
-   guardada”; al hacer clic se abre la carpeta.
+   guardada”; al hacer clic se abre la carpeta. El panel dice cuánto duró, qué hay en cada archivo y la muestra en
+   Finder; tras la primera grabación, o si algo salió mal, aparece solo.
 
 Con un controlador MIDI, lo mismo desde el aparato. Con poco espacio, el primer
 «grabar» parpadea en naranja y un segundo, antes de 4 s, graba: un diálogo
 quedaría escondido detrás de la app con la que se está transmitiendo.
 
-**Configuración…** (⌘,) abre una ventana con barra lateral: Grabación (presets,
-fuente, región, pantallas extra y vistas), Audio (computadora, micrófono y
+**Configuración…** (⌘,) abre una ventana con barra lateral: Grabación (preset, qué
+se graba, qué pasa al grabar, el recuadro de la cámara y las vistas), Audio (computadora, micrófono y
 monitor), Teclado y mouse, Video, Controles, Escena, Luces (con el agente 0.4.0), Biblioteca, nüün y Apariencia. Recuerda la
 sección y el marco. Arriba, en una sola fila junto a los botones de ventana (`macos-app-v1` §1),
-la identidad, el estado y «Iniciar grabación»; con un skin de barra propia, esa fila va debajo. Los monitores y la vista previa sólo corren mientras esa
-ventana está abierta.
+la identidad, el estado y «Grabar»; con un skin de barra propia, esa fila va debajo. La vista previa sólo corre mientras esa
+ventana está abierta, y los monitores, sólo en la página Audio: ninguna otra abre el micrófono.
 
 **Apariencia «Девять»** («nueve» en ruso, de ahí devyat):
 tema de la suite (`Nu9veTheme`) en Configuración, «Acerca de» y el panel de la

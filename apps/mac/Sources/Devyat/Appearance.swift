@@ -13,9 +13,9 @@ import DevyatCore
 // MARK: - Stored choice
 
 /// Where the theme is stored: the app's defaults, or a separate domain in QA mode so a QA run
-/// never touches production preferences (macos-app-v1 §10).
+/// never touches production preferences (macos-app-v1 §10). A catalog capture has its own, empty each time.
 enum ThemeStore {
-    nonisolated(unsafe) static let defaults: UserDefaults = DevyatPaths.current.qaRoot == nil
+    nonisolated(unsafe) static let defaults: UserDefaults = DevyatScreens.isRunning ? DevyatScreens.defaults : DevyatPaths.current.qaRoot == nil
         ? .standard : (UserDefaults(suiteName: "app.nu9ve.devyat.qa") ?? .standard)
     /// The whole Apariencia (theme §4), one record. Reading it the first time moves the loose keys of build 23.
     static let key = DevyatAppearanceRecord.key
@@ -177,13 +177,13 @@ struct DevyatButtonStyle: ButtonStyle {
     var prominent = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let small = size == .small || size == .mini
+        let small = size == .small || size == .mini, large = size == .large
         let pressed = configuration.isPressed
         let destructive = configuration.role == .destructive
         let shape = palette.control
         let label = configuration.label
             .fontWeight(prominent ? .semibold : .regular)
-            .padding(.horizontal, small ? 8 : 11).padding(.vertical, small ? 3 : 5)
+            .padding(.horizontal, small ? 8 : large ? 14 : 11).padding(.vertical, small ? 3 : large ? 10 : 5)
             .contentShape(shape)
         return Group {
             switch palette.skin {
@@ -216,8 +216,15 @@ struct DevyatButtonStyle: ButtonStyle {
             case .glass:
                 label
                     .foregroundStyle(destructive ? palette.danger : (prominent ? palette.onAccent : palette.ink))
-                    .background(prominent ? palette.accent : (pressed ? palette.raised : palette.surface.opacity(0.75)), in: shape)
-                    .overlay(shape.stroke(palette.line.opacity(prominent ? 0.9 : 0.5), lineWidth: 1))
+                    .background {
+                        shape.fill(prominent ? palette.accent : (pressed ? palette.raised : palette.dark ? palette.ink.opacity(0.1) : palette.surface.opacity(0.75)))
+                        // Light from above gives the main button its body, instead of an outline.
+                        if prominent {
+                            shape.fill(LinearGradient(colors: [.white.opacity(0.22), .clear, .black.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                        }
+                    }
+                    .overlay { if !prominent { shape.stroke(palette.line.opacity(0.5), lineWidth: 1) } }
+                    .shadow(color: .black.opacity(prominent ? 0.18 : 0), radius: 3, y: 1)
                     .opacity(pressed ? 0.8 : 1)
             }
         }
@@ -233,7 +240,14 @@ struct PanelSurface: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: palette.skin == .glass ? 12 : palette.skin.panelRadius)
         switch palette.skin {
         case .glass:
-            content.background(.regularMaterial, in: shape).clipShape(shape)
+            // The theme's canvas tints the glass, so the text keeps its contrast over any screen, and the light from
+            // above gives it an edge.
+            content
+                .background(LinearGradient(colors: [palette.surface.opacity(0.75), palette.canvas.opacity(0.65)], startPoint: .top, endPoint: .bottom), in: shape)
+                .background(.regularMaterial, in: shape)
+                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(palette.dark ? 0.22 : 0.7), .white.opacity(0.02)],
+                                                           startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                .clipShape(shape)
         case .win9x:
             content.background(palette.canvas).overlay(Win9xBevel()).clipShape(shape)
         case .classicMac:

@@ -155,7 +155,7 @@ public sealed class DevyatState : INotifyPropertyChanged
     {
         RecordingPhase.Recording => "Detener y guardar",
         RecordingPhase.Countdown => $"Cancelar ({Recording.Countdown})",
-        RecordingPhase.Idle => Preset.CountdownSeconds > 0 ? $"Grabar en {Preset.CountdownSeconds} s" : "Iniciar grabación",
+        RecordingPhase.Idle => Preset.CountdownSeconds > 0 ? $"Grabar en {Preset.CountdownSeconds} s" : "Grabar",
         _ => PhaseText,
     };
 
@@ -164,7 +164,7 @@ public sealed class DevyatState : INotifyPropertyChanged
     {
         RecordingPhase.Recording => "Detener y guardar",
         RecordingPhase.Countdown => "Cancelar cuenta regresiva",
-        _ => "Iniciar grabación",
+        _ => "Grabar",
     };
     public string MarkerMenuText => Recording.Markers > 0 ? $"Poner marcador ({Recording.Markers})" : "Poner marcador";
     public bool CanToggleNote => IsConnected && Notes.Phase != NotePhase.Saving;

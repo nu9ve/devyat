@@ -46,7 +46,7 @@ cd devyat
 zsh scripts/install.sh    # builds it, puts it in ~/Applications and opens it
 ```
 
-Then press ⌘⇧9 to start and again to stop. macOS asks for each permission the first time it is needed, never when the app opens. Recordings go to `~/Movies/devyat`.
+Click the icon in the menu bar, choose a screen, a window or a region, and record. ⌘⇧9 also starts, and stops. macOS asks for each permission the first time it is needed, never when the app opens. Recordings go to `~/Movies/devyat`.
 
 For Windows, see [its build steps](docs/desarrollo.md#windows).
 

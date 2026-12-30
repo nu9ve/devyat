@@ -270,7 +270,7 @@ public struct RecordingPreset: Codable, Equatable, Identifiable, Sendable {
         if captureMode == .window && requireTarget {
             guard let app = windowApplicationBundleID, !app.isEmpty,
                   let title = windowTitle, !title.isEmpty else {
-                throw RecorderError.invalidConfiguration("Selecciona una ventana antes de grabar.")
+                throw RecorderError.blocked(.sourceMissing, "Elige qué ventana grabar.")
             }
         }
         guard additionalDisplayUUIDs.count <= 3, Set(additionalDisplayUUIDs).count == additionalDisplayUUIDs.count,
@@ -298,7 +298,18 @@ public enum MicrophonePurpose: String, Codable, CaseIterable, Sendable {
     case voice, syncReference
 }
 
+/// What keeps a recording from starting that the person can fix, so the message comes with its way out.
+public enum RecordingObstacle: Equatable, Sendable {
+    case screenPermission, microphonePermission
+    /// The preset's microphone is not connected.
+    case microphoneMissing
+    /// No window was chosen, or the window or display of the preset is not there.
+    case sourceMissing
+}
+
 public enum RecorderError: LocalizedError, Sendable {
+    /// The recording did not start, and nothing was written.
+    case blocked(RecordingObstacle, String)
     case invalidConfiguration(String)
     case storage(String)
     case capture(String)
@@ -309,9 +320,11 @@ public enum RecorderError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .invalidConfiguration(let message), .storage(let message), .capture(let message),
-             .renamedNotDurable(let message): message
+             .renamedNotDurable(let message), .blocked(_, let message): message
         }
     }
+
+    public var obstacle: RecordingObstacle? { if case .blocked(let obstacle, _) = self { obstacle } else { nil } }
 }
 
 public enum VideoGeometry {

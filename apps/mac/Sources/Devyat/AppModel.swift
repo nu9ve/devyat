@@ -4,6 +4,7 @@ import CoreMedia
 import Nu9veAccount
 import Nu9veAgentOffer
 import Nu9veMIDI
+import Nu9vePeriod
 import NuMacShell
 import SwiftUI
 import ServiceManagement
@@ -25,8 +26,24 @@ final class AppModel: ObservableObject {
             DevyatSounds.shared.recording = state != .idle
         }
     }
-    @Published var errorMessage: String?
+    @Published var errorMessage: String? { didSet { obstacle = nil } }
+    /// What the error is about when the person can fix it here: the panel and Settings put its button next to it.
+    @Published private(set) var obstacle: RecordingObstacle?
     @Published var notice: String?
+    @Published private(set) var screenPermission = true
+    /// nil when macOS has not asked yet.
+    @Published private(set) var microphonePermission: Bool?
+    /// The screen permission was asked for from here: macOS applies it when devyat opens again.
+    @Published private(set) var askedScreenPermission = false
+    /// The last session, as the panel tells it.
+    @Published private(set) var lastSummary: SessionSummary?
+    /// It was just saved and the panel has not shown it yet.
+    @Published private(set) var unseenSession = false
+    /// Puts the menu bar panel in sight (StatusItemController), without taking the keyboard.
+    var presentPanel: (() -> Void)?
+    var panelFace: PanelFace { PanelFace(busy: isBusy, screenPermission: screenPermission, unseenSession: unseenSession) }
+    /// Nothing recorded nor noted yet: devyat introduces itself with the panel.
+    var isNew: Bool { library.lastSessionPath == nil && notes.recent.isEmpty }
     @Published private(set) var elapsed: Double = 0
     @Published private(set) var countdownRemaining = 0
     @Published private(set) var liveIssues: [String] = []
@@ -179,9 +196,13 @@ final class AppModel: ObservableObject {
             if let manifest = try? AtomicJSON.read(SessionManifest.self, from: url.appendingPathComponent("manifest.json")),
                (try? manifest.validate()) != nil {
                 lastSession = url
+                lastSummary = SessionSummary(manifest, at: url)
                 if manifest.status == .completed { lastFinished = FinishedSession(manifest: manifest, url: url) }
             }
         }
+        // A catalog capture (Screens.swift) shows only its own sample data: no agent, no nüün, no devices.
+        guard !DevyatScreens.isRunning else { return }
+        refreshPermissions()
         refreshRecovery()
         connectNotes()
         connectController()
@@ -494,7 +515,7 @@ final class AppModel: ObservableObject {
 
     func selectPreset(_ id: UUID) {
         guard !isBusy else { return }
-        library.selectedPresetID = id; sources = []; scheduleSave()
+        library.selectedPresetID = id; sources = []; errorMessage = nil; scheduleSave()
         restartMonitor(); schedulePreview()
         if settingsVisible { Task { await refreshSources() } }
     }
@@ -535,6 +556,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshSpace() {
+        guard !DevyatScreens.isRunning else { return }
         let choices = CaptureEngine.microphones()
         let selected = choices.first { $0.id == preset.microphoneDeviceID }
         let channels = selected?.inputChannels ?? choices.map(\.inputChannels).max() ?? 2
@@ -544,7 +566,7 @@ final class AppModel: ObservableObject {
     }
 
     static func display(_ path: String) -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let home = Self.paths.home.path
         return path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
     }
 
@@ -577,6 +599,7 @@ final class AppModel: ObservableObject {
 
     /// Cheap and read-only; refreshed at most every 5 minutes when the panel opens.
     func loadProjectSuggestions() {
+        guard !DevyatScreens.isRunning else { return }
         if let projectsLoadedAt, Date().timeIntervalSince(projectsLoadedAt) < 300 { return }
         projectsLoadedAt = Date()
         integrationCapabilities = nil
@@ -609,21 +632,49 @@ final class AppModel: ObservableObject {
     // MARK: - Sources and preview
 
     func refreshSources() async {
-        guard !isBusy, !refreshing else { return }
+        guard !isBusy, !refreshing, !DevyatScreens.isRunning else { return }
         refreshing = true
-        let mode = preset.captureMode
         defer { refreshing = false }
+        refreshPermissions()
         microphones = CaptureEngine.microphones()
         runningApps = CaptureEngine.runningApplications()
+        // Without the permission there is nothing to list, and it is not an error: the page offers it.
+        guard screenPermission else { sources = []; displays = []; return }
         do {
-            let choices = try await CaptureEngine.sources(mode: mode)
-            if preset.captureMode == mode { sources = choices }
-            displays = mode == .window ? try await CaptureEngine.sources(mode: .display) : choices
-        } catch { errorMessage = error.localizedDescription }
+            // Again when the mode changed while they were being read, so the list is always the chosen one's.
+            var mode: CaptureMode
+            repeat {
+                mode = preset.captureMode
+                let choices = try await CaptureEngine.sources(mode: mode)
+                if preset.captureMode == mode { sources = choices }
+                displays = mode == .window ? try await CaptureEngine.sources(mode: .display) : choices
+            } while preset.captureMode != mode
+        } catch { fail(error) }
+    }
+
+    /// An error on screen, with what to do about it when it is known.
+    private func fail(_ error: Error) {
+        errorMessage = error.localizedDescription
+        obstacle = (error as? RecorderError)?.obstacle
+    }
+
+    func refreshPermissions() {
+        guard !DevyatScreens.isRunning else { return }
+        let screen = CaptureEngine.hasScreenPermission, microphone = CaptureEngine.microphonePermission
+        if screenPermission != screen { screenPermission = screen }
+        if microphonePermission != microphone { microphonePermission = microphone }
+    }
+
+    /// What to record, from the panel: its windows or displays are read at once.
+    func chooseMode(_ mode: CaptureMode) {
+        guard !isBusy, preset.captureMode != mode else { return }
+        preset.captureMode = mode
+        sources = []; errorMessage = nil
+        Task { await refreshSources() }
     }
 
     func refreshMicrophones() {
-        guard !isBusy else { return }
+        guard !isBusy, !DevyatScreens.isRunning else { return }
         microphones = CaptureEngine.microphones()
     }
 
@@ -636,6 +687,7 @@ final class AppModel: ObservableObject {
             preset = current; return
         }
         guard let choice = sources.first(where: { $0.id == id }) else { return }
+        if obstacle == .sourceMissing { errorMessage = nil }
         var current = preset
         if current.captureMode == .window {
             current.windowApplicationBundleID = choice.applicationBundleID
@@ -686,10 +738,12 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func pickRegion() {
+    /// - Parameter then: once a region was drawn or the choice cancelled.
+    func pickRegion(then: (() -> Void)? = nil) {
         guard !isBusy, let screen = CaptureEngine.targetScreen(for: preset) else { return }
         let current = preset.captureMode == .region ? preset.region : nil
         RegionSelector.select(on: screen, initial: current.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) }) { [weak self] rect in
+            defer { then?() }
             guard let self, let rect else { return }
             var updated = self.preset
             updated.captureMode = .region
@@ -735,8 +789,17 @@ final class AppModel: ObservableObject {
     ///   controller's second press); otherwise a dialog asks.
     func beginRecording(lowSpaceConfirmed: Bool = false) {
         guard state == .idle, persistenceAvailable else { return }
+        errorMessage = nil; unseenSession = false
         if let project = sessionProject {
-            do { try project.validate() } catch { errorMessage = error.localizedDescription; return }
+            do { try project.validate() } catch { errorMessage = error.localizedDescription; showProblem(); return }
+        }
+        // Before the countdown: what is missing is said at once, with its button.
+        refreshPermissions()
+        if let missing = preset.obstacle(screen: screenPermission, microphone: microphonePermission,
+                                         connected: preset.microphoneDeviceID == nil ? nil : CaptureEngine.microphones().map(\.id)) {
+            fail(RecorderError.blocked(missing, missing.message))
+            showProblem()
+            return
         }
         refreshSpace()
         if let space, space.isLow, !lowSpaceConfirmed, !confirmLowSpace(space) { return }
@@ -761,6 +824,30 @@ final class AppModel: ObservableObject {
             }
             guard let self, self.state == .countdown else { return }
             await self.start()
+        }
+    }
+
+    /// A recording can be asked for with a key or a pad, with nothing of devyat on screen: what stopped it is shown.
+    private func showProblem() {
+        guard !settingsVisible else { return }
+        DispatchQueue.main.async { [weak self] in self?.presentPanel?() }
+    }
+
+    /// The ways out of what stopped the recording, the main one first.
+    var remedies: [Nu9veInlineAction] {
+        switch obstacle {
+        case .screenPermission: [Nu9veInlineAction("Permitir…") { self.requestPermission() }]
+        case .microphonePermission:
+            [Nu9veInlineAction("Abrir Ajustes") { self.openMicrophoneSettings() }, Nu9veInlineAction("Grabar sin voz") {
+                self.preset.microphoneEnabled = false
+                self.beginRecording()
+            }]
+        case .microphoneMissing:
+            [Nu9veInlineAction("Usar el del sistema") {
+                self.preset.microphoneDeviceID = nil
+                self.errorMessage = nil
+            }]
+        case .sourceMissing, nil: []
         }
     }
 
@@ -828,8 +915,10 @@ final class AppModel: ObservableObject {
                 }
             }
         } catch {
-            state = .idle; errorMessage = error.localizedDescription; refreshRecovery(); restartMonitor()
+            state = .idle; refreshRecovery(); restartMonitor()
+            fail(error)
             signal.idle()
+            showProblem()
         }
     }
 
@@ -846,6 +935,7 @@ final class AppModel: ObservableObject {
         state = .stopping; healthTask?.cancel(); healthTask = nil
         // Before the engine finalizes and may rename the folder.
         let markers = markerCount
+        let isFirst = lastSummary == nil
         sceneLog?.close(); sceneLog = nil
         controller.recordRaw(false)
         midiLog?.close(); midiLog = nil
@@ -866,13 +956,14 @@ final class AppModel: ObservableObject {
                 self.lastSession = finished.url
                 self.library.lastSessionPath = finished.url.path; self.scheduleSave()
                 self.lastFinished = result.status == .completed ? finished : nil
+                self.lastSummary = SessionSummary(result, at: finished.url, markers: markers)
+                self.unseenSession = true
                 if let recent = LibraryPointer.RecentSession(result, at: finished.url) { self.publishLibrary(recent: recent) }
                 if let failure = result.failure { self.errorMessage = failure; self.stopFailed = true }
-                self.notice = Self.summary(of: result) + (markers > 0 ? "\n\(SceneEventLog.fileName): \(markers) marcador\(markers == 1 ? "" : "es")." : "")
                 if let url = self.lastSession {
                     if self.library.revealAfterRecording { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                     self.notifier.sessionSaved(at: url, failed: result.failure != nil,
-                        detail: result.failure ?? "\(Self.duration(result)) · screen.mov\(result.outputs?.voice.map { " + \($0)" } ?? "")")
+                        detail: result.failure ?? self.lastSummary.map { "\($0.clock) · \($0.contents)" } ?? "")
                 }
             } catch {
                 self.errorMessage = "No se pudo finalizar la sesión. Se conservaron los archivos parciales. \(error.localizedDescription)"
@@ -882,29 +973,22 @@ final class AppModel: ObservableObject {
         stopTask = task
         await task.value
         stopTask = nil
+        // The first one is shown, so it is known where it went; so is any that ended badly.
+        if isFirst || stopFailed { showProblem() }
         // After the capture closed and the signal went idle: the end never lands in the video.
         // Nor in a note that goes on: its microphone would hear it.
         if !notes.isCapturing { DevyatSounds.shared.play(.recordingSaved(failed: stopFailed)) }
     }
 
-    private static func summary(of result: SessionManifest) -> String {
-        var lines: [String] = []
-        switch result.screenAudio?.state {
-        case .embedded: lines.append("screen.mov: pantalla + audio de la computadora.")
-        case .notRequested: lines.append("screen.mov: sólo pantalla (audio de la computadora apagado).")
-        default: break
-        }
-        if let voice = result.outputs?.voice { lines.append("\(voice): voz alineada al t=0 de screen.mov.") }
-        if let count = result.outputs?.eventCount { lines.append("events.ndjson: \(count) eventos de teclado/mouse.") }
-        if result.tracks(of: .screen).count > 1 { lines.append("\(result.tracks(of: .screen).count) pantallas grabadas.") }
-        lines.append(contentsOf: result.warnings)
-        return lines.isEmpty ? "Sesión guardada." : lines.joined(separator: "\n")
+    /// The panel closed: the session it had just told is no longer news.
+    func panelClosed() {
+        if !isBusy, unseenSession { unseenSession = false }
     }
 
-    private static func duration(_ result: SessionManifest) -> String {
-        let seconds = Int(result.duration?.seconds ?? 0)
-        return String(format: "%d:%02d", seconds / 60, seconds % 60)
-    }
+    /// «Última sesión»: the panel tells it again, with its files and its project.
+    func tellLastSession() { if lastSummary == nil { revealSession() } else { unseenSession = true } }
+
+    func recordAnother() { unseenSession = false; errorMessage = nil }
 
     func revealSession() {
         if let lastSession { NSWorkspace.shared.activateFileViewerSelecting([lastSession]) }
@@ -912,7 +996,33 @@ final class AppModel: ObservableObject {
 
     func revealRecovery() { NSWorkspace.shared.activateFileViewerSelecting(unfinishedSessions) }
 
+    /// macOS asks the first time; after that, only its Settings can change it.
+    func requestMicrophonePermission() {
+        guard CaptureEngine.microphonePermission == nil else { openMicrophoneSettings(); return }
+        Task {
+            _ = await CaptureEngine.requestMicrophonePermission()
+            refreshPermissions(); restartMonitor()
+        }
+    }
+
+    func openMicrophoneSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") { NSWorkspace.shared.open(url) }
+    }
+
+    /// macOS gives the screen permission to an app when it opens: this closes devyat and opens it again.
+    func relaunch() {
+        let app = Bundle.main.bundleURL
+        guard app.pathExtension == "app", !Self.paths.isQA else { NSApp.terminate(nil); return }
+        let wait = Process()
+        wait.executableURL = URL(fileURLWithPath: "/bin/sh")
+        wait.arguments = ["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; open \"$1\"",
+                          String(ProcessInfo.processInfo.processIdentifier), app.path]
+        do { try wait.run() } catch { errorMessage = "Cierra devyat y vuelve a abrirla para usar el permiso."; return }
+        NSApp.terminate(nil)
+    }
+
     func requestPermission() {
+        askedScreenPermission = true
         if !CaptureEngine.requestScreenPermission(),
            let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
             NSWorkspace.shared.open(url)
@@ -961,6 +1071,7 @@ final class AppModel: ObservableObject {
             switch result {
             case .success(let (newURL, manifest)):
                 lastFinished = FinishedSession(manifest: manifest, url: newURL); lastSession = newURL
+                lastSummary = SessionSummary(manifest, at: newURL)
                 library.lastSessionPath = newURL.path
                 library.lastProject = project; library.lastCountry = project.country; scheduleSave()
                 notice = "Sesión renombrada: \(newURL.lastPathComponent)"; errorMessage = nil
@@ -1099,13 +1210,20 @@ final class AppModel: ObservableObject {
         return String(format: "pico %.0f dBFS%@", db, db > -1 ? " (¡satura!)" : "")
     }
 
+    /// The meters listen only while their page is in sight: no other one opens the microphone.
+    func audioPage(visible: Bool) {
+        audioPageVisible = visible
+        if visible { restartMonitor() } else { listeningLive = false; stopMonitor() }
+    }
+    private var audioPageVisible = false
+
     private func restartMonitor() {
         listeningLive = false
-        guard settingsVisible, state == .idle else { return }
+        guard settingsVisible, audioPageVisible, state == .idle, !DevyatScreens.isRunning else { return }
         monitorTask?.cancel()
         monitorTask = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-            guard let self, self.settingsVisible, self.state == .idle else { return }
+            guard let self, self.settingsVisible, self.audioPageVisible, self.state == .idle else { return }
             self.monitor?.stop()
             let monitor = AudioMonitor { levels in Task { @MainActor [weak self] in self?.monitorLevels = levels } }
             self.monitor = monitor
@@ -1162,5 +1280,45 @@ final class AppModel: ObservableObject {
             }
         }
         catch { errorMessage = "No se pudo revisar el destino: \(error.localizedDescription)" }
+    }
+}
+
+// MARK: - Sample data
+
+extension AppModel {
+    /// What a screen of the catalog shows (nu9ve-screens-v1), written here and never read from this Mac.
+    struct Sample {
+        var state = RecordingState.idle
+        var elapsed: Double = 0
+        var voice: Float = 0
+        var system: Float = 0
+        var markers = 0
+        var microphones: [AudioDeviceChoice] = []
+        var apps: [AppChoice] = []
+        var sources: [SourceChoice] = []
+        var space: LibrarySpace?
+        var preview: SourcePreview?
+        var preset = RecordingPreset()
+        var project = ""
+        var summary: SessionSummary?
+        var note: VoiceNote?
+        var screenPermission = true
+    }
+
+    func show(_ sample: Sample) {
+        precondition(DevyatScreens.isRunning)
+        saves.cancel(); state = sample.state; elapsed = sample.elapsed; markerCount = sample.markers
+        microphoneLevel = sample.voice; systemLevel = sample.system
+        microphoneReceived = sample.voice > 0; systemAudioReceived = sample.system > 0
+        lastSession = sample.summary?.folder
+        lastSummary = sample.summary; unseenSession = sample.summary != nil && sample.state == .idle
+        screenPermission = sample.screenPermission; microphonePermission = sample.screenPermission ? true : nil
+        library.presets = [sample.preset]; library.selectedPresetID = sample.preset.id
+        projectName = sample.project; projectCountry = sample.project.isEmpty ? "" : "MX"
+        notes.show(sample.note.map { [$0] } ?? [])
+        microphones = sample.microphones; runningApps = sample.apps
+        sources = sample.sources; displays = sample.sources
+        space = sample.space; preview = sample.preview
+        errorMessage = nil; notice = nil
     }
 }

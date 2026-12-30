@@ -608,7 +608,7 @@ private struct RecordingClockView: View {
 /// The dashed frame where the camera goes in Clipper, the clock inside, and its controls. For a layout that is not a
 /// PiP, a card in the corner with a small picture of the render instead: those leave the screen whole (or shrink
 /// it), so a frame over it would only get in the way.
-private struct CameraGuideView: View {
+struct CameraGuideView: View {
     @ObservedObject var state: RecordingClockState
     @State private var shown = false
     private let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -1254,7 +1254,7 @@ private final class BackdropView: NSView {
     override func mouseDown(with event: NSEvent) { onClick() }
 }
 
-private struct NoteBubbleView: View {
+struct NoteBubbleView: View {
     @ObservedObject var state: NoteBubbleState
     @State private var ringScale: CGFloat = 1
     @State private var ringOpacity: Double = 0
