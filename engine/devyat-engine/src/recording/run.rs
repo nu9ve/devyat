@@ -185,6 +185,8 @@ impl Engine {
     }
 
     fn close_session(self: &Arc<Self>, session: &Arc<dyn Session>) {
+        // It ends when it was asked to, however long the followers take.
+        session.seal();
         for follower in self.followers() {
             follower.ending(self, session);
         }
@@ -241,9 +243,12 @@ impl Engine {
             }
         });
         self.publish_signal();
-        // With the capture closed and the signal at rest: the end never lands in the video.
-        self.shared
-            .update(|state| state.sound(SoundMoment::saved(has_failed)));
+        // With the capture closed and the signal at rest: the end never lands in the video. Nor in a note that goes
+        // on: its microphone would hear it.
+        if !self.is_taking_note() {
+            self.shared
+                .update(|state| state.sound(SoundMoment::saved(has_failed)));
+        }
         self.restart_monitor();
     }
 

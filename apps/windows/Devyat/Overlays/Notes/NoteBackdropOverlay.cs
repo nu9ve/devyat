@@ -24,7 +24,8 @@ internal sealed class NoteBackdropOverlay : IDisposable
     DisplayCapture? live;
     OverlayDisplay? display;
     NoteBackdrop kind;
-    bool isLeaving, isInVideo;
+    bool isLeaving;
+    NoteInVideo inVideo;
     /// <summary>Which showing this is: what was started by one before no longer counts.</summary>
     int turn;
 
@@ -44,6 +45,8 @@ internal sealed class NoteBackdropOverlay : IDisposable
     }
 
     public event Action? Clicked;
+    /// <summary>It is over the screen, and over what was there.</summary>
+    public event Action? Covered;
 
     public bool IsShown => window.IsShown && !isLeaving;
 
@@ -51,12 +54,12 @@ internal sealed class NoteBackdropOverlay : IDisposable
     /// Covers <paramref name="on"/> with it. Ends when the bubble may rise: at once, or as the wave leaves its place.
     /// </summary>
     /// <param name="center">The bubble's middle, in pixels of the display.</param>
-    public async Task ShowAsync(OverlayDisplay on, PointD center, NoteBackdrop what, bool isCapturing, bool belongsInVideo)
+    public async Task ShowAsync(OverlayDisplay on, PointD center, NoteBackdrop what, bool isCapturing, NoteInVideo inVideo)
     {
         HideNow();
         var mine = turn;
         if (what == NoteBackdrop.None) return;
-        (display, isInVideo) = (on, belongsInVideo);
+        (display, this.inVideo) = (on, inVideo);
         window.Place(on.Frame.Pixels);
         root.RequestedTheme = OverlayUi.Theme.ElementTheme;
         kind = what;
@@ -76,11 +79,12 @@ internal sealed class NoteBackdropOverlay : IDisposable
         root.Background = isVeil ? new SolidColorBrush(OverlayUi.Theme.Brush("canvas").Color) { Opacity = VeilOpacity } : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         var hasWave = painter is { HasWave: true };
         OverlayAnimation.SetOpacity(root, hasWave ? 1 : 0);
-        if (!window.TryShow(isCapturing, belongsInVideo))
+        if (!window.TryShow(isCapturing, inVideo.Sweep))
         {
             HideNow();
             return;
         }
+        Covered?.Invoke();
         // A window that is captured would be behind itself: only the picture there is.
         if (window.Shield != CaptureShield.Excluded && live is not null) StopLive();
         if (!hasWave)
@@ -92,6 +96,16 @@ internal sealed class NoteBackdropOverlay : IDisposable
         var run = new SweepRun(painter!.Style, SweepDirection.Reveal, center, on.Frame.Pixels.Size, on.Frame.Scale);
         painter.Play(run, () => { });
         await Task.Delay(TimeSpan.FromSeconds(run.BubbleDelay));
+    }
+
+    /// <summary>A recording began or ended during the note, or what goes into its video is another.</summary>
+    public void Follow(bool isCapturing, NoteInVideo inVideo)
+    {
+        if (!IsShown) return;
+        // From here on the pictures of the screen would have the note: the last one stays.
+        if (inVideo.IsPictured) StopLive();
+        this.inVideo = inVideo;
+        if (!window.TryShow(isCapturing, inVideo.Sweep)) HideNow();
     }
 
     /// <summary>The first picture, and the wave ready to paint. False when it cannot be done in time.</summary>
@@ -170,7 +184,7 @@ internal sealed class NoteBackdropOverlay : IDisposable
             return;
         }
         var mine = turn;
-        if (kind == NoteBackdrop.Still && !isInVideo && window.Shield == CaptureShield.Excluded)
+        if (live is null && !inVideo.IsPictured && window.Shield == CaptureShield.Excluded)
         {
             // What was behind can have changed: the wave uncovers the screen of now.
             var first = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

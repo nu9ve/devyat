@@ -6,6 +6,7 @@ use devyat_capture::recorder::NoteVoice;
 use devyat_session::{Result, VoiceProcessing};
 use devyat_voice::notes::{MicProblem, check};
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Instant;
 
 /// Opens an input for one note. [`WindowsMicrophone`] is the real one; the tests bring their own.
@@ -19,6 +20,14 @@ pub trait Microphone: Send + Sync {
         device_id: Option<&str>,
         on_voice: NoteVoice,
     ) -> Result<Box<dyn Listening>>;
+
+    /// Opens an input for a note that has the one of a session, which is closing. When it returns, the note hears it
+    /// alone. When it fails, the note still has the one of the session.
+    fn take_over(
+        &self,
+        taker: Arc<NoteTaker>,
+        device_id: Option<&str>,
+    ) -> Result<Box<dyn Listening>>;
 }
 
 /// An open one. It stays in the thread that opened it.
@@ -27,6 +36,10 @@ pub trait Listening {
     fn input_name(&self) -> Option<String>;
     /// What is wrong with it now.
     fn problem(&self) -> Option<MicProblem>;
+    /// The note, when it is the one of the session, for the input that takes over.
+    fn of_session(&self) -> Option<Arc<NoteTaker>> {
+        None
+    }
     /// Closes the capture, with everything that came.
     fn finish(self: Box<Self>) -> NoteTaken;
 }
@@ -43,6 +56,14 @@ impl Microphone for WindowsMicrophone {
     ) -> Result<Box<dyn Listening>> {
         let microphone = NoteMicrophone::start(folder, voice, device_id, on_voice)?;
         Ok(Box::new(microphone))
+    }
+
+    fn take_over(
+        &self,
+        taker: Arc<NoteTaker>,
+        device_id: Option<&str>,
+    ) -> Result<Box<dyn Listening>> {
+        Ok(Box::new(NoteMicrophone::take_over(taker, device_id)?))
     }
 }
 
@@ -62,7 +83,7 @@ impl Listening for NoteMicrophone {
 
 /// The one of the session, which the recording has open.
 pub(super) struct OfSession {
-    pub taker: NoteTaker,
+    pub taker: Arc<NoteTaker>,
     pub began: Instant,
 }
 
@@ -75,6 +96,10 @@ impl Listening for OfSession {
         let peak_db = self.taker.taken().peak_db;
         check(peak_db, self.began.elapsed().as_secs_f64())
             .map(|kind| MicProblem { kind, input: None })
+    }
+
+    fn of_session(&self) -> Option<Arc<NoteTaker>> {
+        Some(Arc::clone(&self.taker))
     }
 
     fn finish(self: Box<Self>) -> NoteTaken {

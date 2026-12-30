@@ -67,9 +67,8 @@ impl Session {
             || self.sources().any(|source| source.has_received())
     }
 
-    /// The computer sleeps, or slept since `end`. The files are closed there: the clock goes on during the
-    /// sleep, and without this they would fill with silence and a still picture.
-    pub fn suspended(&self, end: i64) {
+    /// Nothing after `end` reaches a file. An end already fixed stays.
+    pub fn seal(&self, end: i64) {
         let end = self.gate.close(end);
         for source in self.sources() {
             source.seal(end);
@@ -77,6 +76,12 @@ impl Session {
         for movie in &self.movies {
             movie.writer.seal(end);
         }
+    }
+
+    /// The computer sleeps, or slept since `end`. The files are closed there: the clock goes on during the
+    /// sleep, and without this they would fill with silence and a still picture.
+    pub fn suspended(&self, end: i64) {
+        self.seal(end);
         self.reporter.fail(Error::new(
             code::SUSPENDED,
             "El equipo se suspendió mientras grababa. Se conserva lo grabado hasta ese momento.",

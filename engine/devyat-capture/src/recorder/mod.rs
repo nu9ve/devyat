@@ -218,8 +218,14 @@ impl Recorder {
         Ok(())
     }
 
-    /// Ends the session now and closes it. `trim` is the icon that the person clicked to stop, whose click is
-    /// not part of the recording.
+    /// Fixes the end of the session, which [`Recorder::stop`] closes. What comes after is in none of its files, and
+    /// the microphone still feeds a note, which has until then to open its own.
+    pub fn seal(&self) {
+        self.session.seal(crate::clock::now());
+    }
+
+    /// Ends the session now, or where it was sealed, and closes it. `trim` is the icon that the person clicked to
+    /// stop, whose click is not part of the recording.
     ///
     /// It always saves what there is, and fails only when the folder itself is gone. Asked again, or from two
     /// places at once, it answers the same.

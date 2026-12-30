@@ -1,14 +1,18 @@
 //! A voice note, from buffers made by hand to its `audio.m4a`.
 #![cfg(windows)]
 
+use devyat_capture::audio::devices::InputChoice;
 use devyat_capture::audio::m4a::{NOTE_AUDIO, render_note};
-use devyat_capture::audio::note::{NoteTaken, NoteTaker};
+use devyat_capture::audio::microphone::MicrophoneCapture;
+use devyat_capture::audio::note::{NoteMicrophone, NoteTaken, NoteTaker};
 use devyat_capture::audio::{AudioBuffer, AudioFormat, AudioSink};
 use devyat_capture::clock::TICKS_PER_SECOND;
 use devyat_session::{RecordingPreset, VoiceProcessing};
 use devyat_voice::NoteAnalysis;
 use std::path::Path;
 use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 const RATE: u32 = 44_100;
 
@@ -86,6 +90,44 @@ fn a_note_without_sound_leaves_no_capture() {
     let folder = tempfile::tempdir().unwrap();
     assert_eq!(take(folder.path(), |_| {}), NoteTaken::default());
     assert!(!NoteAnalysis::has_capture(folder.path()));
+}
+
+/// The same input three times: for a whole note, for the session that closes and for the note that outlives it. The
+/// second note has to be, sample by sample, a piece of the first one.
+#[test]
+#[ignore = "usa el micrófono"]
+fn a_note_that_outlives_its_session_loses_and_repeats_nothing() {
+    let (whole_folder, folder) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let start = |folder: &Path| {
+        let heard = Arc::new(Mutex::new(Vec::<f32>::new()));
+        let list = Arc::clone(&heard);
+        let taker = NoteTaker::start(folder, voice(), move |voice, _| {
+            list.lock().unwrap().extend_from_slice(voice);
+        });
+        (Arc::new(taker.unwrap()), heard)
+    };
+    let wait = |ms| std::thread::sleep(Duration::from_millis(ms));
+    let (whole, all) = start(whole_folder.path());
+    let whole_input = MicrophoneCapture::start(InputChoice::Default, whole.clone()).unwrap();
+    wait(300);
+    let (note, heard) = start(folder.path());
+    let session = MicrophoneCapture::start(InputChoice::Default, note.clone()).unwrap();
+    wait(1_500);
+    let opening = std::time::Instant::now();
+    let own = NoteMicrophone::take_over(note, None).unwrap();
+    println!("{}: {:?}", own.input_name(), opening.elapsed());
+    session.stop();
+    wait(1_500);
+    let taken = own.finish();
+    wait(300);
+    whole_input.stop();
+    whole.finish();
+    assert_eq!(taken.failure, None);
+    let (all, heard) = (all.lock().unwrap(), heard.lock().unwrap());
+    assert!(taken.duration_s > 2.9, "{}", taken.duration_s);
+    assert!(heard.iter().any(|sample| *sample != 0.0), "no llega señal");
+    let is_piece = all.windows(heard.len()).any(|piece| piece == &heard[..]);
+    assert!(is_piece, "{} de {}", heard.len(), all.len());
 }
 
 #[test]

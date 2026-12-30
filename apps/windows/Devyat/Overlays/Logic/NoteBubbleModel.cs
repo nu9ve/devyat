@@ -75,8 +75,8 @@ internal sealed record NoteWords(NoteStage Stage, string Title, string Transcrip
                 _ => notes.GetsText ? inSession ? "El texto llega cuando termine la grabación" : "La transcripción llega en un momento" : "Guardada con las notas de la biblioteca",
             },
             problem, stage == NoteStage.Listening ? notes.InputName : null,
-            // The microphone of a session is the recording's.
-            !inSession && problem?.HasInputs == true, isUnsaved);
+            // The microphone of a session is the recording's, and a note that outlived one is offered none.
+            !inSession && problem?.HasInputs == true && notes.Inputs.Count > 0, isUnsaved);
     }
 
     /// <summary>How long the last word stays: a microphone to fix, until a click or a while.</summary>
@@ -137,17 +137,28 @@ internal enum NoteBackdrop
     Live,
 }
 
+/// <summary>What of the note goes into the video that is being recorded. On the screen it is always whole.</summary>
+/// <param name="Sweep">The wave and the softened screen.</param>
+internal readonly record struct NoteInVideo(bool Bubble, bool Sweep)
+{
+    public static NoteInVideo Of(EngineSettings settings, bool isCapturing) =>
+        isCapturing ? new(settings.NotesBubbleInVideo, settings.NotesSweepInVideo) : default;
+
+    /// <summary>Whatever pictures the screen now, the note's own glass too, has some of the note in it.</summary>
+    public bool IsPictured => Bubble || Sweep;
+}
+
 internal static class NoteBackdropPlan
 {
     /// <summary>
-    /// While it records there is nothing behind, so what is recorded stays in view, unless the note is meant for the
-    /// video: then its windows are in every picture of the screen, so what is behind has to be one from before them.
+    /// With some of the note in the video, what is behind has to be a picture from before it: a later one would have the
+    /// note behind itself.
     /// </summary>
     /// <param name="hasEffects">Windows' transparency and animations are on, without high contrast or energy saver.</param>
-    public static NoteBackdrop For(EngineSettings settings, bool isCapturing, bool hasEffects)
+    public static NoteBackdrop For(EngineSettings settings, NoteInVideo inVideo, bool hasEffects)
     {
-        if (!settings.NotesBlur || (isCapturing && !settings.NotesInVideo)) return NoteBackdrop.None;
+        if (!settings.NotesBlur) return NoteBackdrop.None;
         if (!hasEffects) return NoteBackdrop.Veil;
-        return settings.NotesLiveBackground && !isCapturing ? NoteBackdrop.Live : NoteBackdrop.Still;
+        return settings.NotesLiveBackground && !inVideo.IsPictured ? NoteBackdrop.Live : NoteBackdrop.Still;
     }
 }

@@ -14,7 +14,7 @@ namespace Devyat.Overlays;
 /// <summary>
 /// The bubble of a voice note, and the screen behind it. A click anywhere on them ends the note. It rises out of the wave
 /// that softens the screen, says what it hears, and goes with another wave; each skin has its own way in. While the screen
-/// is recorded there is only the bubble, out of the video, unless the person wants the note in it.
+/// is recorded it looks the same, and the bubble and the wave go into the video or stay out of it, each by itself.
 /// </summary>
 internal sealed class NoteBubbleOverlay : IDisposable
 {
@@ -55,6 +55,7 @@ internal sealed class NoteBubbleOverlay : IDisposable
         this.services = services;
         backdrop = new(services);
         backdrop.Clicked += OnClick;
+        backdrop.Covered += () => CoversScreen?.Invoke();
         flourish.HorizontalAlignment = HorizontalAlignment.Center;
         flourish.VerticalAlignment = VerticalAlignment.Center;
         window.Content = new Grid { Children = { flourish, bubble } };
@@ -84,9 +85,11 @@ internal sealed class NoteBubbleOverlay : IDisposable
         }
     }
 
+    /// <summary>The screen behind the note is covered: what has to stay in view goes over it, and then the bubble.</summary>
+    public event Action? CoversScreen;
+
     bool IsCapturing => OverlayCapture.IsCapturing(services.State.Phase);
-    /// <summary>The note is wanted in the video, and there is one being recorded.</summary>
-    bool IsInVideo => IsCapturing && services.State.Settings.NotesInVideo;
+    NoteInVideo InVideo => NoteInVideo.Of(services.State.Settings, IsCapturing);
 
     /// <summary>The state of the notes, the recording or the settings changed.</summary>
     public void Refresh()
@@ -113,14 +116,14 @@ internal sealed class NoteBubbleOverlay : IDisposable
         }
         if (!isOpen || isLeaving || !hasArrived) return;
         // A recording can start or end during a note.
-        if (backdrop.IsShown && IsCapturing && !IsInVideo) backdrop.HideNow();
+        backdrop.Follow(IsCapturing, InVideo);
         Reveal();
     }
 
     /// <summary>On screen, if it may; and only then it listens to the levels.</summary>
     bool Reveal()
     {
-        if (!window.TryShow(IsCapturing, IsInVideo))
+        if (!window.TryShow(IsCapturing, InVideo.Bubble))
         {
             levels?.Dispose();
             levels = null;
@@ -164,9 +167,9 @@ internal sealed class NoteBubbleOverlay : IDisposable
         clock.Start();
 
         var look = OverlayUi.Look;
-        var plan = NoteBackdropPlan.For(services.State.Settings, IsCapturing, HasEffects);
+        var plan = NoteBackdropPlan.For(services.State.Settings, InVideo, HasEffects);
         var frame = window.Frame;
-        try { await backdrop.ShowAsync(on, Middle(on, frame), plan, IsCapturing, IsInVideo); }
+        try { await backdrop.ShowAsync(on, Middle(on, frame), plan, IsCapturing, InVideo); }
         // The glass is a decoration: the note does not wait for it.
         catch (Exception error) when (error is System.Runtime.InteropServices.COMException or InvalidOperationException) { backdrop.HideNow(); }
         if (mine != turn || !isOpen || isLeaving) return;
@@ -181,6 +184,8 @@ internal sealed class NoteBubbleOverlay : IDisposable
     void Arrive(BubbleMotion motion)
     {
         hasArrived = true;
+        // Whatever changed while the backdrop got ready.
+        backdrop.Follow(IsCapturing, InVideo);
         window.SetClickThrough(false);
         window.SetShape(null);
         OverlayAnimation.SetScale(bubble, motion.From);

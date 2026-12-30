@@ -24,7 +24,8 @@ fn without_a_file_every_setting_has_its_default() {
             "notes_bubble": true,
             "notes_blur": true,
             "notes_live_background": true,
-            "notes_in_video": false,
+            "notes_bubble_in_video": true,
+            "notes_sweep_in_video": true,
             "notes_trim": true,
             "notes_topics": [],
             "agents_notes_text": false,
@@ -64,6 +65,20 @@ fn a_change_keeps_the_rest_of_the_file() {
     assert_eq!(settings.overlay(), Overlay::Camera);
     assert!(read().get("overlay").is_none());
     assert_eq!(Settings::open(file).values(), settings.values());
+}
+
+#[test]
+fn who_chose_the_whole_note_in_the_video_keeps_it_in_its_two_parts() {
+    let root = tempdir().unwrap();
+    let file = root.path().join("settings.json");
+    fs::write(&file, r#"{"notes_in_video": false}"#).unwrap();
+    let mut settings = Settings::open(file);
+    let both = |settings: &Settings| {
+        [Flag::NotesBubbleInVideo, Flag::NotesSweepInVideo].map(|flag| settings.is_on(flag))
+    };
+    assert_eq!(both(&settings), [false, false]);
+    settings.set("notes_bubble_in_video", &json!(true)).unwrap();
+    assert_eq!(both(&settings), [true, false]);
 }
 
 #[test]

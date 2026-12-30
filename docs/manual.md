@@ -310,6 +310,9 @@ ajustes; «iniciar con Windows» se enciende otra vez en Configuración.
 - Las notas pasan a texto **después de guardarlas**, con un modelo que corre en esta computadora. Se instala una vez
   con un botón en Configuración › Notas de voz, que dice cuánto pesa; antes de eso guardan sólo su audio, y al
   instalarlo se transcriben también ésas. En la Mac el texto sale mientras hablas.
+- Si la burbuja o la transición de una nota quedan en el video, lo de atrás se queda quieto mientras hablas, y la
+  ola de salida parte de cómo estaba la pantalla al empezar la nota. Con las dos apagadas en Configuración › Notas de
+  voz, sigue en movimiento.
 - Con el controlador compartido por el agente de la suite no se escribe `midi.ndjson`.
 - Poner proyecto a una sesión ya grabada espera a que nüün lo permita en Windows.
 - Los campos de contraseña que Windows reconoce no se registran. **Una terminal no avisa**

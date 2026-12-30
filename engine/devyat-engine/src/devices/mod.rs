@@ -45,6 +45,8 @@ pub trait Session: Send + Sync {
     fn start_note(&self, folder: &Path, on_voice: NoteVoice) -> Result<NoteTaker>;
     /// The project it closes with.
     fn set_project(&self, project: Option<SessionProject>) -> Result<()>;
+    /// Its end is now, though its microphone still feeds a note until it closes.
+    fn seal(&self);
     /// Closes the session, once. It takes the time that the files take.
     fn stop(&self, trim: Option<PixelRect>) -> Result<FinishedSession>;
 }

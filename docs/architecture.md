@@ -68,7 +68,8 @@ La nota usa el micrófono de la sesión. Al detener, la sesión se sella en ese
 instante y, antes de soltar el micrófono, la nota abre el suyo
 (`NoteRecorder.takeOver`): se unen por la hora de cada muestra, sin hueco ni voz
 repetida. Si la sesión murió y ya no entrega audio, a los 2 s lo que falte queda en
-silencio. Si no hay micrófono que abrir, la nota se guarda ahí.
+silencio. Si no hay micrófono que abrir, la nota se guarda ahí. En Windows es igual, en
+`NoteMicrophone::take_over`.
 
 AVAssetWriter intercala inputs y podría retener video si el audio deja de
 llegar. Si el video no está listo y no llegó audio en más de 1 s, se termina el

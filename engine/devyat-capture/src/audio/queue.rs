@@ -26,6 +26,15 @@ impl Block {
     pub fn duration(&self) -> i64 {
         self.format.duration(self.format.frames(self.samples.len()))
     }
+
+    pub fn as_buffer(&self) -> AudioBuffer<'_> {
+        AudioBuffer {
+            samples: &self.samples,
+            format: self.format,
+            ticks: self.ticks,
+            is_discontinuous: false,
+        }
+    }
 }
 
 /// The next thing for the thread to do.
@@ -154,6 +163,24 @@ pub(super) fn before(buffer: AudioBuffer<'_>, limit: i64) -> AudioBuffer<'_> {
     }
 }
 
+/// The part of a buffer that sounds from an instant on.
+pub(super) fn after(buffer: AudioBuffer<'_>, start: i64) -> AudioBuffer<'_> {
+    if buffer.ticks >= start {
+        return buffer;
+    }
+    let rate = i64::from(buffer.format.sample_rate);
+    // To the nearest frame: the ticks of two captures of one sound differ by less than one.
+    let skipped = (start - buffer.ticks).saturating_mul(rate) + TICKS_PER_SECOND / 2;
+    let frames = usize::try_from(skipped / TICKS_PER_SECOND)
+        .unwrap_or(usize::MAX)
+        .min(buffer.frames());
+    AudioBuffer {
+        samples: &buffer.samples[frames * usize::from(buffer.format.channels)..],
+        ticks: buffer.ticks + buffer.format.duration(frames),
+        ..buffer
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -174,6 +201,24 @@ mod tests {
             Work::Block(block) => Some(block.ticks),
             _ => None,
         }
+    }
+
+    #[test]
+    fn a_buffer_is_cut_at_its_start_by_whole_frames() {
+        let buffer = AudioBuffer {
+            samples: &[0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
+            format: AudioFormat {
+                sample_rate: 1_000,
+                channels: 2,
+            },
+            ticks: 50_000,
+            is_discontinuous: false,
+        };
+        assert_eq!(after(buffer, 50_000), buffer);
+        let cut = after(buffer, 60_001);
+        assert_eq!((cut.samples, cut.ticks), (&buffer.samples[2..], 60_000));
+        let nothing = after(buffer, i64::MAX / 10_000);
+        assert_eq!((nothing.samples.len(), nothing.end()), (0, buffer.end()));
     }
 
     #[test]

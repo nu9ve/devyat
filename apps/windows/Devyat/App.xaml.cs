@@ -195,22 +195,28 @@ public partial class App : Application, IShell, ITrayActions
             case "scene": WhenConnected(ToggleSceneWindow); break;
             case "note": WhenConnected(ToggleNote); break;
             case "record": WhenConnected(() => TogglePrimary(ActionSources.Menu)); break;
-            case "record-note": WhenConnected(RecordWithNote); break;
+            case "record-note": WhenConnected(() => RecordWithNote(outlives: false)); break;
+            case "record-note-after": WhenConnected(() => RecordWithNote(outlives: true)); break;
             default: OpenSettings(SettingsPages.Find(asked)?.Key); break;
         }
     }
 
-    /// <summary>A note in the middle of a recording, and the recording stopped after it: to see a note in the video.</summary>
-    async void RecordWithNote()
+    /// <summary>
+    /// A note in the middle of a recording, to see it in the video. Or one that goes on for three seconds after the
+    /// recording stops.
+    /// </summary>
+    async void RecordWithNote(bool outlives)
     {
         TogglePrimary(ActionSources.Menu);
         while (State.Phase != RecordingPhase.Recording) await Task.Delay(200);
         await Task.Delay(1000);
         ToggleNote();
         await Task.Delay(4000);
-        ToggleNote();
+        if (outlives) TogglePrimary(ActionSources.Menu);
+        else ToggleNote();
         await Task.Delay(3000);
-        TogglePrimary(ActionSources.Menu);
+        if (outlives) ToggleNote();
+        else TogglePrimary(ActionSources.Menu);
     }
 
     void WhenConnected(Action action)

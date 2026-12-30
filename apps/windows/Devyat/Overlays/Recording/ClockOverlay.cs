@@ -74,6 +74,9 @@ internal sealed class ClockOverlay : IDisposable
         pill.Update(now);
     }
 
+    /// <summary>Over the softened screen of a note.</summary>
+    public void Raise() => window.Raise();
+
     public void Hide()
     {
         if (!window.IsShown || isLeaving) return;

@@ -30,17 +30,22 @@ pub enum Flag {
     NotesBubble,
     NotesBlur,
     NotesLiveBackground,
-    NotesInVideo,
+    NotesBubbleInVideo,
+    NotesSweepInVideo,
     NotesTrim,
     AgentsNotesText,
 }
 
+/// The one that both `…InVideo` were. Who had chosen it keeps it in both until they choose again.
+const NOTES_IN_VIDEO: &str = "notes_in_video";
+
 impl Flag {
-    const ALL: [Self; 6] = [
+    const ALL: [Self; 7] = [
         Self::NotesBubble,
         Self::NotesBlur,
         Self::NotesLiveBackground,
-        Self::NotesInVideo,
+        Self::NotesBubbleInVideo,
+        Self::NotesSweepInVideo,
         Self::NotesTrim,
         Self::AgentsNotesText,
     ];
@@ -50,14 +55,20 @@ impl Flag {
             Self::NotesBubble => "notes_bubble",
             Self::NotesBlur => "notes_blur",
             Self::NotesLiveBackground => "notes_live_background",
-            Self::NotesInVideo => "notes_in_video",
+            Self::NotesBubbleInVideo => "notes_bubble_in_video",
+            Self::NotesSweepInVideo => "notes_sweep_in_video",
             Self::NotesTrim => "notes_trim",
             Self::AgentsNotesText => "agents_notes_text",
         }
     }
 
+    /// The key it had.
+    fn former_key(self) -> Option<&'static str> {
+        matches!(self, Self::NotesBubbleInVideo | Self::NotesSweepInVideo).then_some(NOTES_IN_VIDEO)
+    }
+
     fn default(self) -> bool {
-        !matches!(self, Self::NotesInVideo | Self::AgentsNotesText)
+        self != Self::AgentsNotesText
     }
 }
 
@@ -173,9 +184,9 @@ impl Settings {
     }
 
     pub fn is_on(&self, flag: Flag) -> bool {
-        self.stored
-            .get(flag.key())
-            .and_then(Value::as_bool)
+        let stored = |key| self.stored.get(key).and_then(Value::as_bool);
+        stored(flag.key())
+            .or_else(|| flag.former_key().and_then(stored))
             .unwrap_or_else(|| flag.default())
     }
 

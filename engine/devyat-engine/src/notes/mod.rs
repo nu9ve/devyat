@@ -78,6 +78,8 @@ struct Inner {
     order: Option<Order>,
     /// The note has, or is about to have, the microphone of the session.
     holds_session: bool,
+    /// It had the microphone of a session that closed, and goes on with its own.
+    outlives_session: bool,
     /// The session is closing: another note does not take its microphone.
     is_session_closing: bool,
     /// The notes this process began. What it could not finish waits for the next start.
@@ -87,12 +89,26 @@ struct Inner {
     last_trigger: Option<&'static str>,
 }
 
+impl Inner {
+    fn began_in_session(&self) -> bool {
+        self.holds_session || self.outlives_session
+    }
+
+    /// The note has no microphone any more.
+    fn let_go(&mut self) {
+        self.holds_session = false;
+        self.outlives_session = false;
+    }
+}
+
 /// What the thread of the note has to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Order {
     Stop,
     /// Throw away what there is and begin again, with the input that was chosen.
     Replace,
+    /// Go on with a microphone of its own: the session closes the one it has.
+    HandOver,
 }
 
 /// An input for the notes that the preset could not keep.
@@ -269,6 +285,11 @@ impl Engine {
         })
     }
 
+    /// Whether a microphone is open for a note.
+    pub(crate) fn is_taking_note(&self) -> bool {
+        lock(&self.notes.inner).view.phase == Phase::Capturing
+    }
+
     /// Ends the note being taken, if any, and returns once it is on disk.
     pub(crate) fn finish_note(&self) {
         self.stop_note();
@@ -284,7 +305,7 @@ impl Engine {
         *lock(&self.notes.level) = None;
         self.change_notes(|inner| {
             inner.order = None;
-            inner.holds_session = false;
+            inner.let_go();
             inner.view.rest();
             change(&mut inner.view);
         });
@@ -316,10 +337,10 @@ impl Engine {
                 "Ese micrófono ya no está conectado.",
             ));
         }
-        if lock(&self.notes.inner).holds_session {
+        if lock(&self.notes.inner).began_in_session() {
             return Err(Failure::new(
                 code::BUSY,
-                "La nota usa el micrófono de la grabación.",
+                "La nota empezó con el micrófono de la grabación: no cambia de entrada.",
             ));
         }
         let (is_kept, replaces) = self.keep_microphone(id);
@@ -374,15 +395,31 @@ impl Follower for WithRecording {
         engine.change_notes(|inner| inner.is_session_closing = false);
     }
 
-    /// A note with its microphone ends here and is saved while the session closes.
+    /// A note with its microphone goes on with its own, unless the engine closes too. Either way, the session waits
+    /// for it to let go.
     fn ending(&self, engine: &Arc<Engine>, _: &Arc<dyn Session>) {
+        let goes_on = !engine.shared.read(|state| state.is_closing);
         let holds = engine.change_notes(|inner| {
             inner.is_session_closing = true;
+            if inner.holds_session
+                && goes_on
+                && inner.view.phase == Phase::Capturing
+                && inner.order.is_none()
+            {
+                inner.order = Some(Order::HandOver);
+            }
             inner.holds_session
         });
-        if holds {
+        if !holds {
+            return;
+        }
+        if !goes_on {
             engine.stop_note();
-            engine.notes.wait_while(LET_GO, |inner| inner.holds_session);
+        }
+        engine.notes.wait_while(LET_GO, |inner| inner.holds_session);
+        // An input that never opens: what was said until here is kept.
+        if lock(&engine.notes.inner).holds_session {
+            engine.stop_note();
         }
     }
 

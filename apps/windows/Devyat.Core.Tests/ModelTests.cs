@@ -107,7 +107,7 @@ public class ModelTests
         Assert.Equal(OverlayMode.Camera, settings.Overlay);
         Assert.Equal(new CameraGuide(), settings.CameraGuide);
         Assert.True(settings is { NotesBubble: true, NotesBlur: true, NotesLiveBackground: true, NotesTrim: true });
-        Assert.False(settings.NotesInVideo);
+        Assert.True(settings is { NotesBubbleInVideo: true, NotesSweepInVideo: true });
         Assert.False(settings.AgentsNotesText);
         Assert.Equal(EngineSettings.KeepPlaying, settings.SoundsWhileRecording);
         Assert.Null(settings.OnAirLook);

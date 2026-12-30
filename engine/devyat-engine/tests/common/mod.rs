@@ -114,6 +114,7 @@ pub struct FakeSession {
     failure: Mutex<Option<String>>,
     pub scene: Mutex<Vec<SceneEvent>>,
     pub trims: Mutex<Vec<Option<PixelRect>>>,
+    pub seals: AtomicUsize,
     project: Mutex<Option<SessionProject>>,
 }
 
@@ -174,6 +175,7 @@ impl Capture for Machine {
             failure: Mutex::default(),
             scene: Mutex::default(),
             trims: Mutex::default(),
+            seals: AtomicUsize::default(),
             project: Mutex::new(options.project.clone()),
         });
         lock(&self.0.sessions).push(Arc::clone(&session));
@@ -263,6 +265,10 @@ impl Session for FakeSession {
     fn set_project(&self, project: Option<SessionProject>) -> Result<()> {
         *lock(&self.project) = project;
         Ok(())
+    }
+
+    fn seal(&self) {
+        self.seals.fetch_add(1, SeqCst);
     }
 
     fn stop(&self, trim: Option<PixelRect>) -> Result<FinishedSession> {

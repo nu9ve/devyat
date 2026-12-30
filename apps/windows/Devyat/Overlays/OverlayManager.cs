@@ -142,6 +142,12 @@ public sealed class OverlayManager : IDisposable
             if (State.IsConnected && State.Settings is { NotesBubble: true, NotesBlur: true }) _ = SweepShader.CodeAsync();
             if (State.Notes.Phase == NotePhase.Idle) return;
             note = new(services);
+            // The time and the guide of the recording stay in view.
+            note.CoversScreen += () =>
+            {
+                clock?.Raise();
+                guide?.Raise();
+            };
         }
         note.Refresh();
     }

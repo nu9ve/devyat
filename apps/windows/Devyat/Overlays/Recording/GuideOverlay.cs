@@ -114,6 +114,9 @@ internal sealed class GuideOverlay : IDisposable
         settle.Stop();
     }
 
+    /// <summary>Over the softened screen of a note.</summary>
+    public void Raise() => window.Raise();
+
     public void Hide()
     {
         if (!window.IsShown || isLeaving) return;

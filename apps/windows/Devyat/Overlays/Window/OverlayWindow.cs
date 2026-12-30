@@ -106,6 +106,12 @@ internal partial class OverlayWindow : Window, IOverlayMessages
         return true;
     }
 
+    /// <summary>Over the ones that were shown after it.</summary>
+    public void Raise()
+    {
+        if (!isClosed && IsShown) OverlayNative.Place(hwnd, bounds);
+    }
+
     /// <summary>The keyboard, for the ones that ask for it.</summary>
     public void TakeFocus()
     {

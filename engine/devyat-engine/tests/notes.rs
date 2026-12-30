@@ -5,7 +5,9 @@ mod common;
 
 use common::{Rig, eventually, lock};
 use devyat_capture::audio::code::NO_MICROPHONE;
-use devyat_capture::audio::note::NoteTaken;
+use devyat_capture::audio::note::{NoteTaken, NoteTaker};
+use devyat_capture::audio::{AudioBuffer, AudioFormat, AudioSink};
+use devyat_capture::clock;
 use devyat_capture::recorder::NoteVoice;
 use devyat_engine::notes::{Listening, Microphone, speech};
 use devyat_session::{Error, Result, VoiceProcessing};
@@ -64,6 +66,48 @@ impl Microphone for Fake {
             taken,
             name: device_id.unwrap_or("Sistema").to_owned(),
         }))
+    }
+
+    /// Two seconds more of the same note.
+    fn take_over(
+        &self,
+        taker: Arc<NoteTaker>,
+        device_id: Option<&str>,
+    ) -> Result<Box<dyn Listening>> {
+        lock(&self.opened).push(device_id.map(str::to_owned));
+        if let Some(error) = lock(&self.error).take() {
+            return Err(error);
+        }
+        let format = AudioFormat {
+            sample_rate: RATE,
+            channels: 1,
+        };
+        let tone: Vec<f32> = (0..RATE * 2)
+            .map(|frame| (frame as f32 * 0.06).sin() * 0.25)
+            .collect();
+        taker.buffer(AudioBuffer {
+            samples: &tone,
+            format,
+            ticks: clock::now(),
+            is_discontinuous: false,
+        });
+        Ok(Box::new(TookOver(taker)))
+    }
+}
+
+struct TookOver(Arc<NoteTaker>);
+
+impl Listening for TookOver {
+    fn input_name(&self) -> Option<String> {
+        Some("Propio".to_owned())
+    }
+
+    fn problem(&self) -> Option<MicProblem> {
+        None
+    }
+
+    fn finish(self: Box<Self>) -> NoteTaken {
+        self.0.finish()
     }
 }
 
@@ -289,8 +333,8 @@ fn a_note_during_a_recording_knows_its_session() {
     rig.stop();
 }
 
-#[test]
-fn the_end_of_a_recording_is_the_end_of_a_note_with_its_microphone() {
+/// A recording with a note that has its microphone.
+fn with_note_of_session() -> (Rig, Arc<Fake>) {
     let (rig, fake) = rig();
     rig.fake.lends_microphone.store(true, SeqCst);
     rig.record();
@@ -300,12 +344,62 @@ fn the_end_of_a_recording_is_the_end_of_a_note_with_its_microphone() {
     });
     assert_eq!(notes(&rig)["input_name"], Value::Null);
     assert_eq!(rig.refused("note_use_input", json!({"id": "mic"})), "busy");
-    rig.stop();
+    (rig, fake)
+}
+
+#[test]
+fn a_note_goes_on_when_the_recording_that_lent_its_microphone_ends() {
+    let (rig, fake) = with_note_of_session();
+    let id = notes(&rig)["id"].clone();
+    rig.ask("recording_stop", json!({}));
+    rig.until("el final", devyat_engine::state::State::is_idle);
+    let now = notes(&rig);
+    assert_eq!(
+        (&now["phase"], &now["id"], &now["input_name"]),
+        (&json!("capturing"), &id, &json!("Propio"))
+    );
+    assert_eq!(*lock(&fake.opened), [None::<String>]);
+    // The session has its end before the note opens its microphone.
+    assert_eq!(lock(&rig.fake.sessions)[0].seals.load(SeqCst), 1);
+    // Its microphone would hear it.
+    assert!(!rig.cues().contains(&"recording_saved".to_owned()));
+    // Another input begins again, and what was said would be lost.
+    assert_eq!(rig.refused("note_use_input", json!({"id": "mic"})), "busy");
+
+    rig.ask("note_stop", json!({}));
     until_over(&rig);
     let all = listed(&rig);
     assert_eq!((all.len(), &all[0]["has_audio"]), (1, &json!(true)));
     assert!(all[0]["session"].is_string());
-    // Its own was never opened.
+    let seconds = all[0]["seconds"].as_f64().unwrap();
+    assert!((3.4..3.7).contains(&seconds), "{seconds}");
+    // The next one is like any other.
+    rig.ask("note_use_input", json!({"id": "mic"}));
+    until_open(&rig);
+}
+
+#[test]
+fn without_a_microphone_of_its_own_the_note_ends_with_the_recording() {
+    let (rig, fake) = with_note_of_session();
+    *lock(&fake.error) = Some(Error::new(NO_MICROPHONE, "No hay ninguno."));
+    rig.stop();
+    rig.until_ended();
+    until_over(&rig);
+    let after = notes(&rig);
+    assert_eq!(
+        after["status"],
+        "La nota terminó con la grabación: no se pudo abrir el micrófono (No hay ninguno)."
+    );
+    assert_eq!(after["flash"], "Nota guardada · 0:02");
+    assert_eq!(listed(&rig)[0]["has_audio"], true);
+}
+
+#[test]
+fn closing_ends_the_recording_and_its_note_together() {
+    let (rig, fake) = with_note_of_session();
+    let rig = rig.again();
+    assert_eq!(listed(&rig).len(), 1);
+    assert_eq!(listed(&rig)[0]["has_audio"], true);
     assert!(lock(&fake.opened).is_empty());
 }
 

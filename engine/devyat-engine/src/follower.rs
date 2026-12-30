@@ -13,7 +13,7 @@ pub trait Follower: Send + Sync {
     /// The session records already.
     fn started(&self, _engine: &Arc<Engine>, _session: &Arc<dyn Session>) {}
 
-    /// It is about to close: a note with its microphone ends here, before the files do.
+    /// It has its last sample and is about to close: a note with its microphone opens its own meanwhile.
     fn ending(&self, _engine: &Arc<Engine>, _session: &Arc<dyn Session>) {}
 
     /// It is closed, well or not, and the microphone is free.

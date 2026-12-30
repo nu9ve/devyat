@@ -1,8 +1,8 @@
 //! The thread of a note: from its folder to its audio.
 
-use super::Order;
 use super::microphone::{Listening, OfSession, others};
 use super::view::Phase;
+use super::{Inner, Order};
 use crate::app::Engine;
 use crate::lock;
 use crate::state::State;
@@ -35,6 +35,15 @@ struct Note {
     /// Where it begins in the clock of its session, if it is of one.
     began_us: Option<i64>,
     listening: Box<dyn Listening>,
+    /// Why it ended without being asked to.
+    cut: Option<String>,
+}
+
+/// What becomes of a note that is over.
+enum After {
+    Save,
+    /// Another begins in its place.
+    Replace,
 }
 
 impl Engine {
@@ -42,10 +51,10 @@ impl Engine {
     /// input halfway.
     pub(super) fn take_notes(self: Arc<Self>) {
         let _reset = ResetOnPanic(&self);
-        while let Some(note) = self.open_note() {
-            match self.watch_note(&note) {
-                Order::Stop => return self.save_note(note),
-                Order::Replace => {
+        while let Some(mut note) = self.open_note() {
+            match self.watch_note(&mut note) {
+                After::Save => return self.save_note(note),
+                After::Replace => {
                     note.listening.finish();
                     // One that stays is only empty: the next start takes it away.
                     let _ = note.store.delete(&note.id);
@@ -117,7 +126,7 @@ impl Engine {
         let of_session = session.and_then(|session| {
             let taker = session.start_note(&folder, self.voice_meter()).ok()?;
             Some(Box::new(OfSession {
-                taker,
+                taker: Arc::new(taker),
                 began: Instant::now(),
             }) as Box<dyn Listening>)
         });
@@ -140,6 +149,7 @@ impl Engine {
                     store,
                     began_us: during.map(|during| during.t_us),
                     listening,
+                    cut: None,
                 })
             }
             Err(error) => {
@@ -180,6 +190,23 @@ impl Engine {
         })
     }
 
+    /// The session is closing: the note goes on with a microphone of its own, and then the session closes its one.
+    fn hand_over(&self, note: &mut Note) -> Result<()> {
+        // One whose session had no microphone has its own already.
+        if let Some(taker) = note.listening.of_session() {
+            let (_, device) = self.note_input();
+            let microphone = Arc::clone(&lock(&self.notes.microphone));
+            note.listening = microphone.take_over(taker, device.as_deref())?;
+        }
+        let name = note.listening.input_name();
+        self.change_notes(|inner| {
+            inner.outlives_session = inner.holds_session;
+            inner.holds_session = false;
+            inner.view.input_name = name;
+        });
+        Ok(())
+    }
+
     /// The voice of the chosen preset and its input, or the one chosen for the notes in its place.
     fn note_input(&self) -> (VoiceProcessing, Option<String>) {
         let (voice, device) = self.shared.read(|state| {
@@ -204,8 +231,8 @@ impl Engine {
         Box::new(move |samples: &[f32], _| *lock(&level) = Some(rms_db(samples)))
     }
 
-    /// Returns when there is something to do with the note, and says meanwhile what is wrong with its microphone.
-    fn watch_note(&self, note: &Note) -> Order {
+    /// Returns when the note is over, and says meanwhile what is wrong with its microphone.
+    fn watch_note(&self, note: &mut Note) -> After {
         let mut last = None;
         loop {
             let problem = note.listening.problem();
@@ -219,15 +246,28 @@ impl Engine {
                 self.change_notes(|inner| inner.view.set_problem(problem, inputs));
             }
             self.notes.wait_while(LOOK, |inner| inner.order.is_none());
-            if let Some(order) = lock(&self.notes.inner).order.take() {
-                return order;
+            let order = lock(&self.notes.inner).order.take();
+            match order {
+                None => {}
+                Some(Order::Stop) => return After::Save,
+                Some(Order::Replace) => return After::Replace,
+                Some(Order::HandOver) => {
+                    if let Err(error) = self.hand_over(note) {
+                        note.cut = Some(format!(
+                            "La nota terminó con la grabación: no se pudo abrir el micrófono ({}).",
+                            error.message.trim_end_matches('.')
+                        ));
+                        self.stop_note();
+                    }
+                }
             }
         }
     }
 
-    /// The inputs that the bubble offers. The microphone of a session is the recording's.
+    /// The inputs that the bubble offers. None to a note that began with the microphone of a session: another one
+    /// begins again, and what was said would be lost.
     fn other_inputs(&self, current: Option<&str>) -> Vec<super::view::Input> {
-        if lock(&self.notes.inner).holds_session {
+        if lock(&self.notes.inner).began_in_session() {
             return Vec::new();
         }
         others(self.devices.microphones().unwrap_or_default(), current)
@@ -240,11 +280,12 @@ impl Engine {
             store,
             began_us,
             listening,
+            cut,
         } = note;
         let input = listening.input_name();
         let taken = listening.finish();
         *lock(&self.notes.level) = None;
-        self.change_notes(|inner| inner.holds_session = false);
+        self.change_notes(Inner::let_go);
         if taken.sample_rate.is_none() {
             let _ = store.delete(&id);
             return self.discard_empty(&taken, input);
@@ -261,7 +302,7 @@ impl Engine {
                             "Nota guardada sin transcripción: el modelo de voz se instala en Configuración › Notas de voz."
                         }
                     };
-                    view.say(flash, Some(status.to_owned()));
+                    view.say(flash, Some(cut.unwrap_or_else(|| status.to_owned())));
                 });
                 let began_us = began_us.map(|began| began + (part.offset_s * 1e6).round() as i64);
                 self.will_hear(&id, began_us);

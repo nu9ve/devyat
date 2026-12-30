@@ -23,6 +23,7 @@ internal static unsafe partial class OverlayNative
 
     const int ExtendedStyle = -20;
     const nint Layered = 0x00080000, Transparent = 0x20, ToolWindow = 0x80, NoActivate = 0x08000000, AppWindowStyle = 0x00040000;
+    const uint LayeredAlpha = 2;
     const uint NoActivateOnMove = 0x10, NoOwnerOrder = 0x200;
     const nint TopMost = -1;
     const uint AffinityNone = 0, AffinityMonitor = 1, AffinityExclude = 0x11;
@@ -74,7 +75,10 @@ internal static unsafe partial class OverlayNative
     public static void Dress(nint hwnd, bool takesFocus)
     {
         var style = (GetWindowLong(hwnd, ExtendedStyle) & ~AppWindowStyle) | ToolWindow;
-        _ = SetWindowLong(hwnd, ExtendedStyle, takesFocus ? style : style | NoActivate);
+        _ = SetWindowLong(hwnd, ExtendedStyle, takesFocus ? style : style | NoActivate | Layered);
+        // Layered from the start. A whole-screen one that is not, and is left out of the capture, takes with it the
+        // window over it that is not left out: the bubble was missing from the video.
+        if (!takesFocus) _ = SetLayeredWindowAttributes(hwnd, 0, 255, LayeredAlpha);
         uint off = 1, none = DwmNoColor, square = DwmSquare;
         _ = DwmSetWindowAttribute(hwnd, DwmTransitionsOff, in off, sizeof(uint));
         _ = DwmSetWindowAttribute(hwnd, DwmBorder, in none, sizeof(uint));
@@ -85,11 +89,11 @@ internal static unsafe partial class OverlayNative
     public static void SetClickThrough(nint hwnd, bool on)
     {
         var style = GetWindowLong(hwnd, ExtendedStyle);
-        // Only a layered window lets it pass; it stays layered, or it would blink with each change.
+        // Only a layered window lets it pass.
         var next = on ? style | Layered | Transparent : style & ~Transparent;
         if (next == style) return;
         _ = SetWindowLong(hwnd, ExtendedStyle, next);
-        if (on) _ = SetLayeredWindowAttributes(hwnd, 0, 255, 2);
+        if (on) _ = SetLayeredWindowAttributes(hwnd, 0, 255, LayeredAlpha);
     }
 
     /// <summary>In physical pixels, over every other window and without activating it.</summary>

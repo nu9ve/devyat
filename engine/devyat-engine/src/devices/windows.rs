@@ -95,6 +95,10 @@ impl Session for Recorder {
         Recorder::set_project(self, project)
     }
 
+    fn seal(&self) {
+        Recorder::seal(self);
+    }
+
     fn stop(&self, trim: Option<PixelRect>) -> Result<FinishedSession> {
         Recorder::stop(self, trim)
     }

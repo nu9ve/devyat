@@ -311,7 +311,8 @@ public sealed record EngineSettings
     public bool NotesBubble { get; init; } = true;
     public bool NotesBlur { get; init; } = true;
     public bool NotesLiveBackground { get; init; } = true;
-    public bool NotesInVideo { get; init; }
+    public bool NotesBubbleInVideo { get; init; } = true;
+    public bool NotesSweepInVideo { get; init; } = true;
     public bool NotesTrim { get; init; } = true;
     public IReadOnlyList<string> NotesTopics { get; init; } = [];
     /// <summary>Whether assistants may read the text of the notes.</summary>
@@ -339,7 +340,8 @@ public static class SettingKeys
     public const string NotesBubble = "notes_bubble";
     public const string NotesBlur = "notes_blur";
     public const string NotesLiveBackground = "notes_live_background";
-    public const string NotesInVideo = "notes_in_video";
+    public const string NotesBubbleInVideo = "notes_bubble_in_video";
+    public const string NotesSweepInVideo = "notes_sweep_in_video";
     public const string NotesTrim = "notes_trim";
     public const string NotesTopics = "notes_topics";
     public const string AgentsNotesText = "agents_notes_text";

@@ -47,7 +47,7 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | Sesiones con copia en nüün | `devyat-suite/nuun/archive`, `StoragePage` | Igual: sólo las muestra |
 | CLI de recuperación | `devyat-engine.exe` | Igual, y suma `record`. `backup` deja un MP4 común. `voice` lee WAV |
 | **Notas de voz** | | |
-| Tocar o mantener, burbuja, fondo, otra entrada, recorte | `devyat-engine/notes`, `Overlays/Notes` | Igual, salvo el fondo desenfocado cuando la nota sale en el video: ahí es un color fijo. **Falta** desde la 0.5.2: la Mac enseña la transición también al grabar, y deja la burbuja y la transición en el video por omisión, cada una con su interruptor; Windows sigue con uno solo para las dos, apagado. Desde la 0.5.5, en la Mac la nota sigue al detener la grabación; en Windows termina con ella |
+| Tocar o mantener, burbuja, fondo, otra entrada, recorte | `devyat-engine/notes`, `Overlays/Notes` | Igual, también al grabar: la burbuja y la transición quedan en el video por omisión, cada una con su interruptor, y la nota sigue al detener la grabación. **Distinta** si algo de la nota va en el video: lo de atrás se queda quieto, y la ola de salida parte de cómo estaba la pantalla al empezar, porque Windows no deja sacar una ventana de una sola captura |
 | Notas de Navi y de otros dispositivos en Recientes | `devyat-suite/notes/others` | **De más:** la Mac todavía no las muestra. Sólo se leen; las de otro equipo llegan sin audio |
 | Notas en una biblioteca de red (`\\equipo\carpeta`) | `nu9ve-items` | Igual |
 | Una nota cortada se termina al volver a abrir | `devyat-suite/notes/finish` | Igual |

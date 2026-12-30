@@ -43,7 +43,8 @@ public sealed class NotesPage : PageBase
     readonly SwitchRow bubble;
     readonly SwitchRow blur;
     readonly SwitchRow live;
-    readonly SwitchRow inVideo;
+    readonly SwitchRow bubbleInVideo;
+    readonly SwitchRow sweepInVideo;
     readonly SwitchRow trim;
     // Notas
     readonly SectionCard notesCard;
@@ -94,17 +95,19 @@ public sealed class NotesPage : PageBase
         blur = Switch("Desenfocar lo de atrás", SettingKeys.NotesBlur, (all, on) => all with { NotesBlur = on });
         live = Switch("Lo de atrás sigue en movimiento", SettingKeys.NotesLiveBackground, (all, on) => all with { NotesLiveBackground = on },
             "Encendido, la pantalla sigue viva bajo el desenfoque mientras hablas. Apagado, se queda quieta desde que empieza la nota: menos cosas que se mueven mientras piensas qué decir. Cómo se ve lo de atrás cambia con el tema de Apariencia.");
-        inVideo = Switch("Mostrar la nota en el video", SettingKeys.NotesInVideo, (all, on) => all with { NotesInVideo = on },
-            "Al grabar la pantalla, una nota enseña sólo su burbuja y queda fuera del video. Encendido, la nota se ve entera y entra en screen.mp4, para enseñar cómo se toma una nota.");
+        bubbleInVideo = Switch("Grabar la burbuja en el video", SettingKeys.NotesBubbleInVideo, (all, on) => all with { NotesBubbleInVideo = on },
+            "Al grabar la pantalla, la nota se ve igual que siempre en tu pantalla. Encendido, su burbuja también queda en screen.mp4. Apagado, queda sólo en tu pantalla.");
+        sweepInVideo = Switch("Grabar la transición en el video", SettingKeys.NotesSweepInVideo, (all, on) => all with { NotesSweepInVideo = on },
+            "Encendido, la ola de entrada y de salida y el desenfoque quedan en screen.mp4. Apagado, el video sigue nítido mientras tú los ves en tu pantalla. Va aparte de la burbuja. Con cualquiera de las dos en el video, lo de atrás se queda quieto mientras hablas.");
         trim = Switch("Quitar el silencio del principio y del final", SettingKeys.NotesTrim, (all, on) => all with { NotesTrim = on },
             "Al guardar, el audio empieza poco antes de la primera palabra y termina poco después de la última, con un margen de 0,2 s. Si el recorte falla, la nota se guarda entera.");
         keys = new ValueRow("Atajo");
         var take = new SectionCard("Tomar una nota",
-            "Graba el micrófono del preset con su entrada, ganancia y limitador. Si devyat está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada. El texto se escribe al guardarla, con un modelo de esta computadora; si estás grabando, cuando termine la grabación. Una nota de menos de 0,7 s o sin señal no se guarda. Si devyat se cierra a mitad de una, se termina al volver a abrirlo. La burbuja aparece en la pantalla del mouse; un clic en ella o en el fondo termina la nota.")
+            "Graba el micrófono del preset con su entrada, ganancia y limitador. Si devyat está grabando, la nota toma la voz de la sesión sin abrir otra captura y queda ligada a su instante; si la grabación termina antes, la nota sigue con su propio micrófono. Al empezar se revisa el micrófono: si no hay, si el del preset no está o si no llega señal, la burbuja lo dice y ofrece otra entrada. El texto se escribe al guardarla, con un modelo de esta computadora; si estás grabando, cuando termine la grabación. Una nota de menos de 0,7 s o sin señal no se guarda. Si devyat se cierra a mitad de una, se termina al volver a abrirlo. La burbuja aparece en la pantalla del mouse; un clic en ella o en el fondo termina la nota.")
             .Add(speech, problem,
                 keys,
                 new ValueRow("Controlador", "«Nota de voz» en Controles, en sus dos formas: alternar o mantener para hablar"),
-                language).Add(inherit).Add(languageProblems).Add(bubble, blur, live, inVideo, trim);
+                language).Add(inherit).Add(languageProblems).Add(bubble, blur, live, bubbleInVideo, sweepInVideo, trim);
 
         noteRows = new(item => item.Note.Id, NoteLine, "Todavía no hay notas.", Glyphs.Note);
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
@@ -209,8 +212,10 @@ public sealed class NotesPage : PageBase
         blur.IsEnabled = settings.NotesBubble;
         live.Set(settings.NotesLiveBackground);
         live.IsEnabled = settings is { NotesBubble: true, NotesBlur: true };
-        inVideo.Set(settings.NotesInVideo);
-        inVideo.IsEnabled = settings.NotesBubble;
+        bubbleInVideo.Set(settings.NotesBubbleInVideo);
+        bubbleInVideo.IsEnabled = settings.NotesBubble;
+        sweepInVideo.Set(settings.NotesSweepInVideo);
+        sweepInVideo.IsEnabled = settings is { NotesBubble: true, NotesBlur: true };
         trim.Set(settings.NotesTrim);
 
         notesCard.Count = notes.Count;
