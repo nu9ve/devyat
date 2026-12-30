@@ -61,7 +61,8 @@ notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
 
 **El instalador de la Mac** va dentro de la app ([`Installer`](../apps/mac/Sources/Devyat/Installer/DevyatInstaller.swift)), sobre
 `Nu9veStage` del core: abierta desde su disco, devyat enseña la caja y se copia sola a Aplicaciones, o adonde ya esté. No
-usa otro programa ni pide contraseña, y arrastrarla sigue sirviendo. El arte y la música son los del Setup de Windows
+usa otro programa ni pide contraseña. El disco lleva sólo la app, sin el enlace a Aplicaciones: arrastrar es una opción dentro
+de la caja, y al salir el disco se expulsa. El arte y la música son los del Setup de Windows
 (`apps/windows/Devyat.Setup/Assets`); `build-app.sh` los copia al bundle, 5,6 MB los dos estilos.
 
 ```sh

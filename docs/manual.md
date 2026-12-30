@@ -167,11 +167,12 @@ Todo lo que hace la app y cómo se usa, con el detalle que no cabe en el [README
 
 ## Instalarla en la Mac
 
-Con el `.dmg` (todavía no hay uno para descargar): abre el disco, abre devyat y elige «Instalar». Se copia a
+Con el `.dmg` (todavía no hay uno para descargar): abre el disco, haz doble clic en devyat y elige «Instalar». Se copia a
 Aplicaciones, o adonde ya la tengas, sin pedir contraseña; la versión anterior se queda hasta que la nueva está completa.
 Puedes elegir entre dos estilos, Moderno y Cartel: cambian la caja, la música y el ícono de la app, que luego se cambia en
-Apariencia. Si devyat está grabando, el instalador espera. M silencia y Esc cierra. También puedes arrastrarla a
-Aplicaciones, como siempre.
+Apariencia. Si devyat está grabando, el instalador espera. M silencia y Esc cierra. Con «Prefiero arrastrar»,
+el ícono y la carpeta salen ahí mismo: suelta uno sobre la otra y se instala igual. Al salir, el disco se expulsa solo; la
+descarga la borras tú.
 
 ## Permisos
 
