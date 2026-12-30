@@ -65,6 +65,10 @@ usa otro programa ni pide contraseña. El disco lleva sólo la app, sin el enlac
 de la caja, y al salir el disco se expulsa. El arte y la música son los del Setup de Windows
 (`apps/windows/Devyat.Setup/Assets`); `build-app.sh` los copia al bundle, 5,6 MB los dos estilos.
 
+Sus textos van en español y en inglés, uno junto al otro, y sale el idioma que habla la app: hoy sólo declara español
+(`CFBundleLocalizations`), así que el inglés espera a que la app se traduzca. La ventana del disco es una imagen y dice las dos
+cosas. Cada estilo enseña su ícono, el que la app va a llevar.
+
 ```sh
 open -n --env DEVYAT_INSTALLER=demo dist/devyat.app        # lo enseña sin instalar nada
 open -n --env DEVYAT_INSTALLER=/ruta/absoluta dist/devyat.app   # instala ahí, para probar

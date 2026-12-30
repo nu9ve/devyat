@@ -39,6 +39,13 @@ struct InstallerTests {
         }
     }
 
+    /// An installer in English promises an app in English: it follows what the app declares.
+    @Test func itSpeaksWhatTheAppDeclares() {
+        for language in StageLanguage.allCases { #expect(DevyatInstaller.spec(Self.art, language: language).language == language) }
+        let signal = [RecordingSignal.Session(app: "devyat", sessionID: "x", state: .recording, captures: ["screen"], epoch: nil)]
+        #expect(DevyatInstaller.wait(for: signal, .en)?.title == "devyat is recording")
+    }
+
     @Test func itWaitsOnlyForADevyatThatRecords() {
         func signal(_ app: String, _ state: RecordingSignal.State) -> [RecordingSignal.Session] {
             [RecordingSignal.Session(app: app, sessionID: UUID().uuidString, state: state, captures: ["screen"], epoch: nil)]
@@ -52,9 +59,9 @@ struct InstallerTests {
     /// `DEVYAT_INSTALLER_PICTURES=<folder>` leaves every page there, to look at them.
     @Test func everyPageIsDrawn() throws {
         let to = ProcessInfo.processInfo.environment["DEVYAT_INSTALLER_PICTURES"].map { URL(fileURLWithPath: $0, isDirectory: true) }
-        for (look, icon) in [("moderno", AppIconStyle.bender), ("cartel", .original)] {
-            for (name, still) in [("inicio", StageInstaller.Still.welcome), ("arrastrar", .drag), ("instalando", .installing(0.6)), ("listo", .done), ("error", .failed("No hay espacio suficiente en el disco."))] {
-                let picture = try #require(StageInstaller.picture(demo, DevyatInstaller.spec(Self.art, first: icon), still))
+        for (look, icon, language) in [("moderno", AppIconStyle.bender, StageLanguage.es), ("cartel", .original, .es), ("moderno-en", .bender, .en), ("cartel-en", .original, .en)] {
+            for (name, still) in [("inicio", StageInstaller.Still.welcome), ("arrastrar", .drag), ("instalando", .installing(0.6)), ("listo", .done), ("error", .failed(language("No hay espacio suficiente en el disco.", "There is not enough space on the disk.")))] {
+                let picture = try #require(StageInstaller.picture(demo, DevyatInstaller.spec(Self.art, first: icon, language: language), still))
                 #expect(picture.width == 1520 && picture.height == 1540)
                 guard let to else { continue }
                 try #require(NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:])).write(to: to.appendingPathComponent("\(look)-\(name).png"))
@@ -110,8 +117,12 @@ private struct DiskWindow: View {
                 }
             }
             Image(decorative: name, scale: 1).resizable().interpolation(.high).frame(width: 366, height: 101).shadow(color: .black.opacity(0.6), radius: 4, x: 1, y: 4).offset(x: 177, y: 22)
-            Text("Doble clic para instalar").font(.system(size: 22, weight: .bold)).foregroundStyle(color(0xF1EFEA))
-                .shadow(color: .black.opacity(0.7), radius: 3, y: 1).frame(width: 720).offset(y: 337)
+            // One picture for everyone, so it says it in both languages.
+            VStack(spacing: 4) {
+                Text("Doble clic para instalar").font(.system(size: 22, weight: .bold)).foregroundStyle(color(0xF1EFEA))
+                Text("Double click to install").font(.system(size: 16, weight: .medium)).foregroundStyle(color(0xFFC27A))
+            }
+            .shadow(color: .black.opacity(0.7), radius: 3, y: 1).frame(width: 720).offset(y: 334)
         }
         .frame(width: 720, height: 440)
     }
