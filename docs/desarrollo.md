@@ -57,7 +57,7 @@ devyat no lo ve. Se borra con `tccutil reset ScreenCapture app.nu9ve.devyat` y s
 ([permisos](manual.md#permisos)). Para distribuir,
 `zsh scripts/release.sh` compila desde un commit limpio, firma con Developer ID,
 notariza y deja el `.dmg` con su manifiesto en `releases/`, sin publicarlo
-(`--check` dice qué falta). Apple ya notarizó así la 0.5.0 y la 0.5.1. La app no está en sandbox.
+(`--check` dice qué falta). Así salió la [0.5.5](https://github.com/nu9ve/devyat/releases/tag/v0.5.5). La app no está en sandbox.
 
 **El instalador de la Mac** va dentro de la app ([`Installer`](../apps/mac/Sources/Devyat/Installer/DevyatInstaller.swift)), sobre
 `Nu9veStage` del core: abierta desde su disco, devyat enseña la caja y se copia sola a Aplicaciones, o adonde ya esté. No

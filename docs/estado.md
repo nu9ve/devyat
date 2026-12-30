@@ -8,7 +8,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 | --- | --- | --- |
 | Versión | 0.5.5 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | Todavía no. El `.dmg` de la 0.5.1 (Apple Silicon) está firmado y notarizado, sin publicar | [0.7.0.14](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14), firmada como `CN=nu9ve.xyz`, sin firma pública |
+| Descarga | [0.5.5](https://github.com/nu9ve/devyat/releases/tag/v0.5.5), sólo para Apple Silicon, firmada y notarizada | [0.7.0.14](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14), firmada como `CN=nu9ve.xyz`, sin firma pública |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
@@ -17,11 +17,11 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Visto en una Mac con Apple Silicon:** grabaciones cortas, con una nota de voz a la mitad, notas sueltas, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
 
-**El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto en un disco de prueba, sin sonido: arrastrar, instalar y expulsarse solo.
+**El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto con un disco de prueba: arrastrar, instalar, reemplazar la copia anterior, abrirla y expulsarse solo.
 
 **Falta comprobar:**
 
-- el instalador con música, con VoiceOver, con devyat grabando y el `.dmg` notarizado descargado en otra Mac;
+- el instalador con VoiceOver y con devyat grabando, y la descarga abierta en otra Mac;
 - grabaciones de una y dos horas, y su exportación completa;
 - diez minutos en silencio, y un micrófono que cambia a mitad de la grabación;
 - un corte a propósito (`kill -9`, disco lleno, pantalla que se desconecta) y recuperar esa sesión;
