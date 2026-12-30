@@ -64,6 +64,18 @@ public class PathsTests
     }
 
     [Fact]
+    public void ThePersonsAgentIsNotToldThatItIsATest()
+    {
+        Assert.Empty(Paths().AgentEnvironment!);
+
+        var qa = Paths((DevyatPaths.QaVariable, @"D:\qa")).AgentEnvironment!;
+        Assert.Equal(@"D:\qa\AppData\Local\nu9ve\agent", qa["NU9VE_AGENT_DIR"]);
+        Assert.Equal(@"D:\qa\AppData\Local\nu9ve\engines", qa["NU9VE_ENGINES_DIR"]);
+        Assert.Equal(@"D:\suite\agent", Paths(("NU9VE_AGENT_DIR", @"D:\suite\agent")).AgentEnvironment!["NU9VE_AGENT_DIR"]);
+        Assert.Null(Paths(("NU9VE_AGENT_DIR", "agent")).AgentEnvironment);
+    }
+
+    [Fact]
     public void WithoutAVideosFolderItIsTheProfiles()
     {
         var environment = new Dictionary<string, string> { ["LOCALAPPDATA"] = Local, ["USERPROFILE"] = @"C:\Users\ana" };

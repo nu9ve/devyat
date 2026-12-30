@@ -26,9 +26,7 @@ sealed class SuiteServices
         Account = new SuiteAccountStore(link is null ? null : new AccountClient(link));
 
         var binary = Path.Combine(AppContext.BaseDirectory, AgentFileName);
-        // A QA run without folders of its own for the agent would reach the person's.
-        if (!File.Exists(binary) || (paths.IsQa && paths.Suite.Agent is null)) return;
-        var environment = paths.Suite.Agent is { } folder ? new Dictionary<string, string> { ["NU9VE_AGENT_DIR"] = folder } : null;
+        if (!File.Exists(binary) || paths.AgentEnvironment is not { } environment) return;
         runner = AgentProcess.Runner(binary, environment);
         Offer = new AgentOffer("devyat", runner,
             // Not Cuenta: the agent devyat carries has no account module.

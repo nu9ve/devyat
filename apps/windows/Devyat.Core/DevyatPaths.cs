@@ -1,3 +1,4 @@
+using Nu9ve.Agent;
 using Nu9ve.Engine;
 
 namespace Devyat.Core;
@@ -7,7 +8,7 @@ namespace Devyat.Core;
 /// absolute, and nothing is read nor written.
 /// </summary>
 public sealed record SuitePaths(string? Engines, string? Installed, string? Recording, string? Items, string? Settings,
-    string? Controllers, string? Lights, string? Agent);
+    string? Controllers, string? Lights);
 
 /// <summary>
 /// Where devyat and the suite keep their files (docs/windows-engine-api.md §2): the only source of these paths in C#,
@@ -34,6 +35,12 @@ public sealed class DevyatPaths
     /// <summary>The default library of then. Its sessions and notes stay there.</summary>
     public string FormerLibrary { get; }
     public SuitePaths Suite { get; }
+    /// <summary>
+    /// For the agent the app carries, on top of the app's own environment. Empty for the person's agent: naming even its
+    /// usual folder tells it that this is a test, and then it neither updates nor starts with Windows. A QA run without
+    /// one of its own gets one inside its root. Null: this run uses none.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? AgentEnvironment { get; }
 
     public bool IsQa => QaRoot is not null;
     public string Presets => Path.Combine(Support, "presets.json");
@@ -71,6 +78,8 @@ public sealed class DevyatPaths
         FormerSupport = Path.Combine(local, "Stalker");
         FormerLibrary = Path.Combine(videos, "Stalker");
         Suite = SuiteFolders(environment, IsQa, Path.Combine(local, "nu9ve"));
+        AgentEnvironment = AgentFolders.Environment(
+            name => environment(name) ?? (IsQa && name == AgentVariable ? Path.Combine(local, "nu9ve", "agent") : null), IsQa);
     }
 
     /// <summary>From the process's environment and the known Videos folder, which may be on another drive.</summary>
@@ -94,8 +103,7 @@ public sealed class DevyatPaths
             Items: Folder("NU9VE_ITEMS_DIR", () => Path.Combine(root, "items")),
             Settings: Folder("NU9VE_SETTINGS_DIR", () => Path.Combine(root, "settings")),
             Controllers: Beside("NU9VE_CONTROLLERS_DIR", "controllers"),
-            Lights: Beside("NU9VE_LIGHTS_DIR", "lights"),
-            Agent: agent);
+            Lights: Beside("NU9VE_LIGHTS_DIR", "lights"));
     }
 
     /// <summary>
