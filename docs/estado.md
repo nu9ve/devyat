@@ -17,7 +17,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Visto en una Mac con Apple Silicon:** grabaciones cortas, con una nota de voz a la mitad, notas sueltas, el controlador (Launchpad Pro) solo y con el agente, y la ventana de escena.
 
-**El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto instalar desde un disco de prueba, sin sonido.
+**El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto en un disco de prueba, sin sonido: arrastrar, instalar y expulsarse solo.
 
 **Falta comprobar:**
 

@@ -72,6 +72,7 @@ DEVYAT_INSTALLER_PICTURES=/carpeta swift test --package-path apps/mac --filter I
 DEVYAT_WRITE_WINDOW=1 swift test --package-path apps/mac --filter InstallerTests                # redibuja la ventana del disco
 ```
 
+Nunca con `DEVYAT_QA_ROOT`: en QA no hay instalador, y la copia del disco abre como la app y pide permisos.
 `DEVYAT_INSTALLER_SILENT=1` lo abre sin sonido, y `--no-install` abre la app desde el disco. Instalar de verdad guarda el
 ícono del estilo elegido; con una ruta de prueba también.
 
