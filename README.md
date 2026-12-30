@@ -34,7 +34,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 **[Download devyat for Mac](https://github.com/nu9ve/devyat/releases/tag/v0.5.5)**, for Apple Silicon (M1 or later) with macOS 15 or later. Signed and notarized by Apple. Open the disk, double-click devyat and choose **Instalar**: the installer is in Spanish.
 
-**[Download devyat for Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14)**, for Windows 11, 64-bit. It has no public signature yet: Windows warns (**More info → Run anyway**), and the first time the installer, in Spanish, asks you to trust nu9ve's certificate, which needs an administrator. The release explains each step and how to tell us what happened.
+**[Download devyat for Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16)**, for Windows 11, 64-bit. It has no public signature yet: Windows warns (**More info → Run anyway**), and the first time the installer, in Spanish, asks you to trust nu9ve's certificate, which needs an administrator. The release explains each step and how to tell us what happened.
 
 ## Build it
 

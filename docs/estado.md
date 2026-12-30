@@ -8,7 +8,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 | --- | --- | --- |
 | Versión | 0.5.5 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | [0.5.5](https://github.com/nu9ve/devyat/releases/tag/v0.5.5), sólo para Apple Silicon, firmada y notarizada | [0.7.0.14](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14), firmada como `CN=nu9ve.xyz`, sin firma pública |
+| Descarga | [0.5.5](https://github.com/nu9ve/devyat/releases/tag/v0.5.5), sólo para Apple Silicon, firmada y notarizada | [0.7.0.16](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16), firmada como `CN=nu9ve.xyz`, sin firma pública |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
@@ -41,9 +41,9 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **La transcripción según el equipo:** con el agente 0.26.1 que trae el paquete, el modelo lo elige el agente por lo que la computadora aguanta, y una nota corta ya no paga por una ventana entera. En un procesador sin AVX2 y con Whisper small, una de 4 segundos tarda unos 12 y una de 16, unos 30 (voz sintética, medido con el agente solo). Con el idioma de las notas en automático se usa el de Windows, que puede no ser el que se habla: falta preguntarlo.
 
-**Una nota mientras se graba, desde la 0.7.0.15 (sin publicar):** la burbuja y la transición se ven siempre en la pantalla y quedan en `screen.mp4` por omisión, cada una con su interruptor en Configuración › Notas de voz; quien había elegido el interruptor único de antes lo conserva en los dos. Al detener la grabación, la nota sigue con su propio micrófono. Visto en grabaciones de prueba: las dos en el video, sólo una, sólo la otra y ninguna; y con un micrófono USB, la nota que cambió de micrófono salió idéntica, muestra por muestra, a otra que grabó todo de corrido. Falta con un micrófono que no se deje abrir o que se desconecte en ese momento, y con uno de otra frecuencia, que sólo está en las pruebas automáticas.
+**Una nota mientras se graba, desde la 0.7.0.15:** la burbuja y la transición se ven siempre en la pantalla y quedan en `screen.mp4` por omisión, cada una con su interruptor en Configuración › Notas de voz; quien había elegido el interruptor único de antes lo conserva en los dos. Al detener la grabación, la nota sigue con su propio micrófono. Visto en grabaciones de prueba: las dos en el video, sólo una, sólo la otra y ninguna; y con un micrófono USB, la nota que cambió de micrófono salió idéntica, muestra por muestra, a otra que grabó todo de corrido. Falta con un micrófono que no se deje abrir o que se desconecte en ese momento, y con uno de otra frecuencia, que sólo está en las pruebas automáticas.
 
-**El agente que trae el paquete, desde la 0.7.0.16 (sin publicar):** al abrirse, devyat pone al día uno más viejo, y donde no hay ninguno enseña la hoja que lo ofrece. Hasta la 0.7.0.15 no hacía ninguna de las dos cosas: le decía al agente que era una prueba (`NU9VE_AGENT_DIR` con la carpeta de siempre), y uno instalado desde Configuración se copiaba sin arrancar solo. Visto con la app instalada: al abrirse pasó el agente del 0.26.0 al 0.26.1. Falta ver la hoja en un PC sin agente.
+**El agente que trae el paquete, desde la 0.7.0.16:** al abrirse, devyat pone al día uno más viejo, y donde no hay ninguno enseña la hoja que lo ofrece. Hasta la 0.7.0.15 no hacía ninguna de las dos cosas: le decía al agente que era una prueba (`NU9VE_AGENT_DIR` con la carpeta de siempre), y uno instalado desde Configuración se copiaba sin arrancar solo. Visto con la app instalada: al abrirse pasó el agente del 0.26.0 al 0.26.1. Falta ver la hoja en un PC sin agente.
 
 **Sin explicar:** una vez, con el disco y el procesador saturados, al terminar el motor a mitad `screen.mp4` quedó vacío. No se repitió en cinco intentos.
 
