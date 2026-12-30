@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">devyat</h1>
 <p align="center">Graba tu pantalla. Quédate con archivos listos para editar.<br>Un grabador discreto que vive en la barra de menús.</p>
-<p align="center"><a href="README.md">English</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Estado</a> · <a href="https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13">Descargar para Windows</a> · <a href="docs/desarrollo.md">Compilarla</a> · Hecho por <a href="https://nu9ve.xyz">nu9ve</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Estado</a> · <a href="https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14">Descargar para Windows</a> · <a href="docs/desarrollo.md">Compilarla</a> · Hecho por <a href="https://nu9ve.xyz">nu9ve</a></p>
 
 Pulsa un atajo, haz lo tuyo y púlsalo otra vez. **devyat** deja una carpeta con tu pantalla, tu voz y el sonido de la computadora en archivos separados que empiezan en el mismo instante. Los arrastras a cualquier editor y quedan alineados.
 
@@ -32,7 +32,7 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 
 ## Descargar
 
-[Descarga devyat para Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13), para Windows 11 de 64 bits. Todavía no tiene una firma pública: Windows avisa (**Más información → Ejecutar de todas formas**) y, la primera vez, el instalador pide confiar en el certificado de nu9ve, con permiso de administrador. La página de la descarga explica cada paso y cómo contarnos qué pasó.
+[Descarga devyat para Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14), para Windows 11 de 64 bits. Todavía no tiene una firma pública: Windows avisa (**Más información → Ejecutar de todas formas**) y, la primera vez, el instalador pide confiar en el certificado de nu9ve, con permiso de administrador. La página de la descarga explica cada paso y cómo contarnos qué pasó.
 
 ## Compilarla
 

@@ -46,6 +46,10 @@ static class DevyatSetup
     static readonly (string Label, string Text) credits =
         ("Atribuciones", "Windows App SDK, .NET y Win2D (MIT, Microsoft) · las bibliotecas de Rust del motor, con sus licencias. Dibujos y música: devyat.");
 
+    // Microsoft lets an app carry these parts if whoever installs it agrees to terms that protect them.
+    static readonly (string Label, string Text) terms =
+        ("Términos", "Lleva partes del runtime de Visual C++ de Microsoft. Al instalar aceptas sus términos: visualstudio.microsoft.com/license-terms/vs2022-cruntime. También están en Acerca de devyat, Licencias de terceros.");
+
     /// <param name="isDemo">Sin paquete: no instala nada, y lo dice.</param>
     public static StageSpec Spec(bool isDemo) => new()
     {
@@ -90,14 +94,14 @@ static class DevyatSetup
         What = "Graba pantalla, cámara y voz para editar después.",
         Facts = [("Dónde", "Sólo para tu usuario, sin administrador"), ("Tus datos", "Tus sesiones quedan en Videos\\devyat")],
         Details = isDemo
-            ? [("Demostración", "Esta ventana sólo enseña cómo se instala devyat: no escribe nada en tu equipo."), credits]
+            ? [("Demostración", "Esta ventana sólo enseña cómo se instala devyat: no escribe nada en tu equipo."), credits, terms]
             :
             [
                 ("Qué cambia", "Se instala como paquete de Windows, sólo para tu usuario. Se quita desde Configuración, Aplicaciones; tus sesiones y tus ajustes se quedan."),
                 ("Permisos", "Windows te avisa cuando devyat usa el micrófono o la cámara, y los apagas en Configuración, Privacidad. Iniciar con Windows queda apagado hasta que tú lo enciendas."),
                 ("Internet", "Instalar no usa internet y no se instala nada más."),
                 ("Si devyat está abierto", "Te lo digo antes de cerrarlo. Mientras graba, espero: nunca corto una grabación."),
-                credits,
+                credits, terms,
             ],
         Doing = "Los broches saltan al terminar.",
         Later = "Lo cambias cuando quieras en Configuración, Apariencia.",

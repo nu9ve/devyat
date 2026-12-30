@@ -295,7 +295,7 @@ Si otra app ya tiene un atajo, el panel lo dice.
 
 Desinstalar no borra ninguna de las tres.
 
-**Instalarla.** [La descarga](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13) es un solo archivo, `devyatSetup-<versión>-windows-x64.exe`. nu9ve firma sus descargas con un
+**Instalarla.** [La descarga](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14) es un solo archivo, `devyatSetup-<versión>-windows-x64.exe`. nu9ve firma sus descargas con un
 certificado propio, `CN=nu9ve.xyz`, por el que no responde nadie más: SmartScreen avisa al abrirlo («Más información» →
 «Ejecutar de todas formas») y, la primera vez, el Setup ofrece confiar en ese certificado, que es lo único que pide permiso
 de administrador. Al terminar quita la versión que se llamaba Stalker, si está cerrada, y conserva tus grabaciones y

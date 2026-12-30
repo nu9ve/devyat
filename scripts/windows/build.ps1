@@ -48,15 +48,19 @@ foreach ($file in $engine, $agent) {
     if (-not (Test-Path $file)) { throw "Falta ${file}: corre build.ps1 sin -SkipEngine." }
 }
 
-# 3. Las licencias de lo que va dentro: MIT, BSD e ISC las piden en cada copia. Lee lo que ya bajaron cargo y NuGet.
+# 3. Las licencias de lo que va dentro, también del Setup: MIT, BSD e ISC las piden en cada copia. Lee lo que ya bajaron
+#    cargo y NuGet.
 Assert-Dotnet
 Assert-Rust (Join-Path $Repo 'engine')
-& dotnet restore $AppProject -r win-x64 --nologo -v quiet
-Assert-Native 'dotnet restore'
-& py -3 -I (Join-Path $Repo 'scripts\third-party.py') (Join-Path $Repo 'build\ThirdParty.txt') --target x86_64-pc-windows-msvc `
+foreach ($project in $AppProject, $SetupProject) {
+    & dotnet restore $project -r win-x64 --nologo -v quiet
+    Assert-Native 'dotnet restore'
+}
+& py -3 -I (Join-Path $Repo 'vendor\nu9ve-core\scripts\nu9ve_notices.py') (Join-Path $Repo 'build\ThirdParty.txt') --app devyat --target x86_64-pc-windows-msvc `
     --workspace (Join-Path $Repo 'engine\Cargo.toml') --workspace (Join-Path $Repo 'agent\Cargo.toml') `
-    --assets (Join-Path (Split-Path -Parent $AppProject) 'obj\project.assets.json')
-Assert-Native 'third-party.py'
+    --assets (Join-Path (Split-Path -Parent $AppProject) 'obj\project.assets.json') `
+    --assets (Join-Path (Split-Path -Parent $SetupProject) 'obj\project.assets.json')
+Assert-Native 'nu9ve_notices.py'
 
 # 4. App. Su .csproj copia los íconos, los sonidos, el motor y el agente que encuentra.
 if (-not (Test-Path (Join-Path $Repo 'build\sounds'))) {

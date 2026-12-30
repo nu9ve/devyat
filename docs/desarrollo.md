@@ -106,7 +106,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\uninstall.ps
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\release.ps1       # la descarga, en dist\windows\release; no la publica
 ```
 
-Además hace falta Python 3 (`py -3`): escribe `ThirdParty.txt`, las licencias de lo que va dentro, que «Acerca de» abre. Los
+Además hacen falta las herramientas de C++ 14.52 o posteriores de Visual Studio, con su `VC\Redist`: el agente lleva dentro el
+runtime que pide la voz a texto. Y Python 3 (`py -3`): escribe `ThirdParty.txt`, las licencias de lo que va dentro, que «Acerca de» abre. Los
 binarios no llevan la carpeta de quien los compiló, y `release.ps1` se niega si alguno la nombra.
 
 `release.ps1` firma con `CN=nu9ve.xyz`, que sólo tiene quien publica; los demás scripts, con el certificado de desarrollo

@@ -71,6 +71,7 @@ rust/nu9ve-commands
 rust/nu9ve-settings
 rust/nu9ve-time
 scripts/windows
+scripts/nu9ve_notices.py
 scripts/nu9ve_release.py
 # El controlador por el agente (`Client` de `nu9ve-surface`), la voz a texto del agente (speech_v1), que su binario
 # enlaza, con el catálogo de modelos, y las acciones largas con que se sigue una descarga o una transcripción.

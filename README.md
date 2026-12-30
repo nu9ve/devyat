@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">devyat</h1>
 <p align="center">Record your screen. Get files ready to edit.<br>A quiet recorder that lives in your menu bar.</p>
-<p align="center"><a href="README.es.md">Español</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Status</a> · <a href="https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13">Download for Windows</a> · <a href="docs/desarrollo.md">Build it</a> · Made by <a href="https://nu9ve.xyz">nu9ve</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="docs/manual.md">Manual</a> · <a href="docs/estado.md">Status</a> · <a href="https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14">Download for Windows</a> · <a href="docs/desarrollo.md">Build it</a> · Made by <a href="https://nu9ve.xyz">nu9ve</a></p>
 
 Press a shortcut, do your thing, press it again. **devyat** leaves a folder with your screen, your voice and your computer's sound as separate files that all start at the same instant. Drop them in any editor and they line up.
 
@@ -33,7 +33,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 ## Download
 
-[Download devyat for Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.13), for Windows 11, 64-bit. It has no public signature yet: Windows warns (**More info → Run anyway**), and the first time the installer, in Spanish, asks you to trust nu9ve's certificate, which needs an administrator. The release explains each step and how to tell us what happened.
+[Download devyat for Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.14), for Windows 11, 64-bit. It has no public signature yet: Windows warns (**More info → Run anyway**), and the first time the installer, in Spanish, asks you to trust nu9ve's certificate, which needs an administrator. The release explains each step and how to tell us what happened.
 
 ## Build it
 
