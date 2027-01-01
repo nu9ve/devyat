@@ -10,7 +10,7 @@ namespace Devyat.Setup;
 /// La caja: el asa y el nombre arriba, los broches que tiemblan con el golpe y saltan al terminar, el piloto rojo y el
 /// vúmetro, que mientras instala marca el avance. El arte está en Assets/&lt;estilo&gt;; aquí sólo se mueve.
 /// </summary>
-sealed class CaseScene(string style, bool printed) : StageScene
+sealed partial class CaseScene(string style, bool printed) : StageScene
 {
     StageLayer? box, handle, closed, open, name, shadow, lifted;
     CanvasRadialGradientBrush? lamp;

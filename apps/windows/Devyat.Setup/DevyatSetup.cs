@@ -58,6 +58,7 @@ static class DevyatSetup
         // Hasta el 28 de diciembre de 2026 se llamó Stalker, y para Windows ése es otro paquete.
         Former = ["app.nu9ve.stalker"],
         Before = Blocker.Wait,
+        Departure = (session, exit) => CaseScene.Depart(session, exit, exit.Style.Id == Poster),
         Styles =
         [
             new()

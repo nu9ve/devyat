@@ -65,8 +65,11 @@ usa otro programa ni pide contraseña. El disco lleva sólo la app, sin el enlac
 de la caja, y al salir el disco se expulsa. El arte y la música son los del Setup de Windows
 (`apps/windows/Devyat.Setup/Assets`); `build-app.sh` los copia al bundle, 5,6 MB los dos estilos.
 
-Sus textos van en español y en inglés, uno junto al otro, y sale el idioma que habla la app: hoy sólo declara español
-(`CFBundleLocalizations`), así que el inglés espera a que la app se traduzca. La ventana del disco es una imagen y dice las dos
+La distribución sigue el idioma que declara la app, por ahora sólo español (`CFBundleLocalizations`).
+La demo permite cambiar entre ES y EN mientras se instala. Al pulsar «Abrir», `CaseExit.swift` usa el tiempo de
+reproducción de `open` que entrega el core. El acento está a 0,84 s en ambos estilos. La demo termina ahí sin
+abrir una segunda copia. Para probar el arranque real, la copia instalada recibe `--no-install` aunque herede
+la variable de entorno. La ventana del disco es una imagen y dice las dos
 cosas. Cada estilo enseña su ícono, el que la app va a llevar.
 
 ```sh

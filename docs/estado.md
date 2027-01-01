@@ -19,6 +19,8 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto con un disco de prueba: arrastrar, instalar, reemplazar la copia anterior, abrirla y expulsarse solo.
 
+**En desarrollo para la Mac.** «Abrir devyat» da paso a la app al ritmo de la fanfarria con un diafragma en Moderno y tiras de película en Cartel. La demo permite cambiar entre español e inglés. La versión distribuida sigue en español.
+
 **El panel nuevo, todavía sin versión publicada:** muestra una cosa a la vez (permisos, qué se graba, la grabación y la sesión guardada), con los errores junto a su arreglo. Visto con datos de muestra en los cinco temas, claro y oscuro, y con una build de desarrollo que grabó una ventana de prueba, sin voz ni sonido: el resumen apareció solo al terminar, y con la ventana cerrada avisó sin crear nada.
 
 **Falta comprobar:**
@@ -39,6 +41,8 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 - una Mac con Intel: el `.dmg` es sólo para Apple Silicon.
 
 ## Windows
+
+**En desarrollo.** Al abrir la app desde el Setup, Moderno revela la ventana con un diafragma y Cartel con tiras de película. Falta revisar los dos estilos en la PC con sonido y animaciones activos.
 
 **Visto en un PC, con una pantalla de 1920×1080:** instalar con doble clic y actualizar conservando sesiones y ajustes; grabar y detener con el atajo; diez minutos seguidos; terminar el motor o la app a mitad, sin perder lo grabado; una ventana que se mueve y se cierra; un campo de contraseña y una app excluida, que no quedan en el registro; y una sesión abierta en Clipper.
 

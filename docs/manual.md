@@ -174,6 +174,10 @@ Apariencia. Si devyat está grabando, el instalador espera. M silencia y Esc cie
 el ícono y la carpeta salen ahí mismo: suelta uno sobre la otra y se instala igual. Al salir, el disco se expulsa solo; la
 descarga la borras tú.
 
+En la próxima versión para Mac, al pulsar «Abrir devyat», la app arranca mientras suena la fanfarria.
+En Moderno se abre un diafragma y en Cartel suben tiras de película. El dibujo no usa la cámara.
+Si silencias el instalador o activas Reducir movimiento, se omite esa animación.
+
 ## Permisos
 
 macOS no pregunta nada al abrir la app, y nada se graba. Mientras falta el permiso de la pantalla, el panel

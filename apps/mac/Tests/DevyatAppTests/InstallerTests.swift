@@ -46,6 +46,43 @@ struct InstallerTests {
         #expect(DevyatInstaller.wait(for: signal, .en)?.title == "devyat is recording")
     }
 
+    @Test func onlyTheDemoOffersBothLanguages() throws {
+        #expect(DevyatInstaller.spec(Self.art).languagePicker == nil)
+        let es = DevyatInstaller.spec(Self.art, demo: true, first: .original, language: .es)
+        let en = try #require(es.languagePicker).translate(.en)
+        #expect(en.language == .en && en.first == es.first)
+        #expect(en.styles.map(\.id) == es.styles.map(\.id))
+        #expect(en.styles.last?.open == "Open devyat" && en.departure != nil)
+    }
+
+    /// Run the actual departure with the whole page, including the language switch and the Open button.
+    @Test func openingRevealsTheAppOnBothTakes() throws {
+        let folder = ProcessInfo.processInfo.environment["DEVYAT_INSTALLER_PICTURES"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        for (icon, duration) in [(AppIconStyle.bender, 2.979), (.original, 2.973)] {
+            let spec = DevyatInstaller.spec(Self.art, demo: true, first: icon, language: .es)
+            let style = try #require(spec.styles.first { $0.id == spec.first })
+            let departure = try #require(spec.departure)
+            let page = try #require(StageInstaller.picture(demo, spec, .done))
+            let scene = AnyView(Image(decorative: page, scale: 2))
+            let times = folder == nil ? [0, 0.81, 1.81, 2.4, duration] : [0, 0.81, 0.88, 1.15, 1.5, 1.81, 2.05, 2.4, 2.7, duration]
+            for (i, time) in times.enumerated() {
+                let renderer = ImageRenderer(content: departure(scene, style, time, duration))
+                let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+                #expect(image.pixelsWide == 760 && image.pixelsHigh == 770)
+                let center = try #require(image.colorAt(x: 381, y: 506)).alphaComponent
+                let corner = try #require(image.colorAt(x: 610, y: 261)).alphaComponent
+                if time <= 0.81 { #expect(center > 0.99 && corner > 0.99) }
+                if time == 1.81 { #expect(center == 0 && corner > 0.99) }
+                let handle = try #require(image.colorAt(x: 380, y: 25)).alphaComponent
+                if time == 2.4 && icon == .bender { #expect(center == 0 && handle > 0) }
+                if time == duration { #expect(center == 0 && corner == 0 && handle == 0) }
+                guard let folder else { continue }
+                let url = folder.appendingPathComponent("\(style.id)-exit-\(i).png")
+                try #require(image.representation(using: .png, properties: [:])).write(to: url)
+            }
+        }
+    }
+
     @Test func itWaitsOnlyForADevyatThatRecords() {
         func signal(_ app: String, _ state: RecordingSignal.State) -> [RecordingSignal.Session] {
             [RecordingSignal.Session(app: app, sessionID: UUID().uuidString, state: state, captures: ["screen"], epoch: nil)]
@@ -61,7 +98,7 @@ struct InstallerTests {
         let to = ProcessInfo.processInfo.environment["DEVYAT_INSTALLER_PICTURES"].map { URL(fileURLWithPath: $0, isDirectory: true) }
         for (look, icon, language) in [("moderno", AppIconStyle.bender, StageLanguage.es), ("cartel", .original, .es), ("moderno-en", .bender, .en), ("cartel-en", .original, .en)] {
             for (name, still) in [("inicio", StageInstaller.Still.welcome), ("arrastrar", .drag), ("instalando", .installing(0.6)), ("listo", .done), ("error", .failed(language("No hay espacio suficiente en el disco.", "There is not enough space on the disk.")))] {
-                let picture = try #require(StageInstaller.picture(demo, DevyatInstaller.spec(Self.art, first: icon, language: language), still))
+                let picture = try #require(StageInstaller.picture(demo, DevyatInstaller.spec(Self.art, demo: true, first: icon, language: language), still))
                 #expect(picture.width == 1520 && picture.height == 1540)
                 guard let to else { continue }
                 try #require(NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:])).write(to: to.appendingPathComponent("\(look)-\(name).png"))

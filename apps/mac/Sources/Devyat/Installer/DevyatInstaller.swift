@@ -2,11 +2,12 @@ import DevyatCore
 import Foundation
 import Nu9veStage
 import Nu9veTheme
+import SwiftUI
 
 /// devyat installs itself: opened from its disk image it shows the case instead of the menu bar item. The copy, the
 /// window and the music are the core's (`Nu9veStage`); here go the words, the drawing and what has to end first.
 /// The Spanish texts are the ones of the Windows Setup (apps/windows/Devyat.Setup/DevyatSetup.cs), with the English ones
-/// beside them. The app says which: while it only declares Spanish, so does the installer.
+/// beside them. Only the demo offers both until the app itself ships in English.
 @MainActor
 enum DevyatInstaller {
     static let variable = "DEVYAT_INSTALLER"
@@ -19,7 +20,7 @@ enum DevyatInstaller {
     static var assets: URL? { Bundle.main.url(forResource: "Installer", withExtension: nil) }
 
     static func run(_ install: SelfInstall, assets: URL) {
-        StageInstaller.run(install, spec(assets, first: ThemeStore.icon, before: wait, keep: keep),
+        StageInstaller.run(install, spec(assets, demo: install.demo, first: ThemeStore.icon, before: wait, keep: keep),
                            silent: ProcessInfo.processInfo.environment["\(variable)_SILENT"] != nil)
     }
 
@@ -31,7 +32,7 @@ enum DevyatInstaller {
         Bundle.main.url(forResource: icon(style) == .original ? "AppIconOriginal" : "AppIcon", withExtension: "icns") ?? folder.appendingPathComponent("icono.png")
     }
 
-    static func spec(_ assets: URL, first: AppIconStyle = .default, language say: StageLanguage = .of(.main), before: (@MainActor () -> StageWait?)? = nil,
+    static func spec(_ assets: URL, demo: Bool = false, first: AppIconStyle = .default, language say: StageLanguage = .of(.main), before: (@MainActor () -> StageWait?)? = nil,
                      keep: (@MainActor (StageStyle) -> Void)? = nil) -> StageSpec {
         func style(_ id: String, _ label: String, bpm: Double, _ look: StageLook) -> StageStyle {
             let folder = assets.appendingPathComponent(id, isDirectory: true), printed = id == poster
@@ -39,7 +40,7 @@ enum DevyatInstaller {
                 CaseScene.painter(folder, printed: printed)
             }
         }
-        return StageSpec(
+        var result = StageSpec(
             language: say,
             styles: [
                 style(modern, say("Moderno", "Modern"), bpm: 108, StageLook(ink: 0xF1EFEA, paper: 0x202224, accent: 0xFF6A62, line: 0x6B7074, selected: 0x43201F,
@@ -61,6 +62,15 @@ enum DevyatInstaller {
             ],
             doing: say("La caja se abre al terminar.", "The case opens at the end."),
             before: before, keep: keep)
+        result.departure = { scene, style, seconds, duration in
+            AnyView(CaseExit(scene: scene, printed: style.id == poster, seconds: seconds, duration: duration))
+        }
+        if demo {
+            result.languagePicker = (CGPoint(x: 380, y: 262), { language in
+                spec(assets, first: first, language: language, before: before, keep: keep)
+            })
+        }
+        return result
     }
 
     /// A recording is never cut: the suite's signal says when one is being made, by any devyat, also one still called
