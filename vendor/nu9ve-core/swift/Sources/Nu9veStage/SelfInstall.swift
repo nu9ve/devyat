@@ -53,7 +53,7 @@ public struct SelfInstall: Sendable {
     public static func offered(app: String, file: String? = nil, formerly: [String] = [], variable: String, bundle: URL = Bundle.main.bundleURL,
                                arguments: [String] = CommandLine.arguments,
                                environment: [String: String] = ProcessInfo.processInfo.environment) -> SelfInstall? {
-        guard bundle.pathExtension == "app" else { return nil }
+        guard bundle.pathExtension == "app", !arguments.contains("--no-install") else { return nil }
         func install(_ folder: URL, demo: Bool = false) -> SelfInstall {
             SelfInstall(app: app, file: file, source: bundle, folder: folder, demo: demo, formerly: formerly)
         }
@@ -64,8 +64,7 @@ public struct SelfInstall: Sendable {
             return install(URL(fileURLWithPath: path, isDirectory: true))
         default: break
         }
-        guard !arguments.contains("--no-install"),
-              (try? bundle.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true else { return nil }
+        guard (try? bundle.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true else { return nil }
         return install(usual())
     }
 
@@ -109,12 +108,16 @@ public struct SelfInstall: Sendable {
 
     /// Copies next to the target, checks the signature there, and only then takes the place of the one that was. Any
     /// failure leaves the previous one as it was. `progress` goes from 0 to 1 and arrives on the copying thread.
-    public func run(progress: @Sendable (Double) -> Void) throws {
+    public func run(progress: @Sendable (Double) -> Void) throws { try place(prepare(progress: progress)) }
+
+    /// The first half: a checked copy next to the target, which nobody sees yet; nil in a demonstration. A task that is
+    /// cancelled stops here and leaves nothing behind.
+    func prepare(progress: @Sendable (Double) -> Void) throws -> URL? {
         let files = FileManager.default
-        func fail(_ reason: Failure.Reason) -> Failure { Failure(app: app, reason: reason) }
-        if demo { progress(1); return }
+        if demo { progress(1); return nil }
         let copy = folder.appendingPathComponent(".\(file)-\(UUID().uuidString).app", isDirectory: true)
-        defer { try? files.removeItem(at: copy) }
+        var whole = false
+        defer { if !whole { discard(copy) } }
         do {
             let entries = try Self.entries(of: source), total = max(1, entries.reduce(0) { $0 + $1.size })
             try files.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -122,6 +125,7 @@ public struct SelfInstall: Sendable {
                free < Int64(total) * 11 / 10 { throw fail(.space) }
             var done = 0
             for entry in entries {
+                try Task.checkCancellation()
                 let to = entry.path.isEmpty ? copy : copy.appendingPathComponent(entry.path)
                 if entry.isFolder { try files.createDirectory(at: to, withIntermediateDirectories: true) }
                 else { try files.copyItem(at: source.appendingPathComponent(entry.path), to: to) }
@@ -130,8 +134,18 @@ public struct SelfInstall: Sendable {
                 done += entry.size
                 progress(Double(done) / Double(total))
             }
-        } catch let error as Failure { throw error } catch { throw fail(.copy(error.localizedDescription)) }
+        } catch let error as Failure { throw error } catch let error as CancellationError { throw error } catch { throw fail(.copy(error.localizedDescription)) }
         guard Self.signed(copy, like: source) else { throw fail(.signature) }
+        try Task.checkCancellation()
+        whole = true
+        return copy
+    }
+
+    /// The second half, an instant that is not cancelled: the copy takes the place of the one that was.
+    func place(_ copy: URL?) throws {
+        guard let copy else { return }
+        let files = FileManager.default
+        defer { discard(copy) }
         guard running() == nil else { throw fail(.running) }
         do {
             if files.fileExists(atPath: target.path) { _ = try files.replaceItemAt(target, withItemAt: copy) }
@@ -140,6 +154,9 @@ public struct SelfInstall: Sendable {
         // The new one is in place: one that cannot be taken away does not undo it.
         for old in former { try? files.removeItem(at: old) }
     }
+
+    func discard(_ copy: URL?) { if let copy { try? FileManager.default.removeItem(at: copy) } }
+    private func fail(_ reason: Failure.Reason) -> Failure { Failure(app: app, reason: reason) }
 
     private struct Entry { let path: String, size: Int, isFolder: Bool }
 
@@ -209,6 +226,8 @@ public struct SelfInstall: Sendable {
         let how = NSWorkspace.OpenConfiguration()
         // This process has the same identifier: without it, macOS would only bring this window forward.
         how.createsNewApplicationInstance = true
+        // The new process can inherit the installer's destination override. It must open as the app.
+        how.arguments = ["--no-install"]
         _ = try await NSWorkspace.shared.openApplication(at: target, configuration: how)
     }
 }
