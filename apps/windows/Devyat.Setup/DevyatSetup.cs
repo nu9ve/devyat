@@ -43,16 +43,19 @@ static class DevyatSetup
     static StageTrack Track(string style, double beat) =>
         new(Asset(style, "calma.m4a"), Asset(style, "lleno.m4a"), Asset(style, "efectos.m4a"), beat * 4, beat * 64, beat, 3.2, effects);
 
-    static readonly (string Label, string Text) credits =
-        ("Atribuciones", "Windows App SDK, .NET y Win2D (MIT, Microsoft) · las bibliotecas de Rust del motor, con sus licencias. Dibujos y música: devyat.");
-
-    // Microsoft lets an app carry these parts if whoever installs it agrees to terms that protect them.
-    static readonly (string Label, string Text) terms =
-        ("Términos", "Lleva partes del runtime de Visual C++ de Microsoft. Al instalar aceptas sus términos: visualstudio.microsoft.com/license-terms/vs2022-cruntime. También están en Acerca de devyat, Licencias de terceros.");
-
-    /// <param name="isDemo">Sin paquete: no instala nada, y lo dice.</param>
-    public static StageSpec Spec(bool isDemo) => new()
+    public static StageSpec Spec(bool isDemo)
     {
+        StageSpec Page(StageLanguage language) => Spec(isDemo, language, (es, en) => language.Say(es, en));
+        var setup = Page(StageLanguage.Es);
+        // La app se distribuye en español. Los dos idiomas se pueden probar en la demo.
+        return isDemo ? setup with { LanguagePicker = (new Point(473, 352), Page) } : setup;
+    }
+
+    const string Terms = "visualstudio.microsoft.com/license-terms/vs2022-cruntime";
+
+    static StageSpec Spec(bool isDemo, StageLanguage language, Func<string, string, string> say) => new()
+    {
+        Language = language,
         Voice = new("devyat", TrustScript: @"vendor\nu9ve-core\scripts\windows\trust-dev-cert.ps1", DataFolder: @"Videos\devyat"),
         Identity = Identity,
         // Hasta el 28 de diciembre de 2026 se llamó Stalker, y para Windows ése es otro paquete.
@@ -63,9 +66,9 @@ static class DevyatSetup
         [
             new()
             {
-                Id = Modern, Label = "Moderno", AppName = "devyat", Icon = Icon(Modern), Picture = Asset("original", "icono.png"),
+                Id = Modern, Label = say("Moderno", "Modern"), AppName = "devyat", Icon = Icon(Modern), Picture = Asset("original", "icono.png"),
                 Scene = () => new CaseScene("original", printed: false), Track = Track("original", 60 / 108.0),
-                Install = "Instalar", Open = "Abrir devyat",
+                Open = say("Abrir devyat", "Open devyat"),
                 Look = new()
                 {
                     Ink = 0xF1EFEA, Paper = 0x202224, Accent = 0xFF4A4A, Line = 0x6B7074, Selected = 0x43201F, Go = (0xFF7A72, 0xE23030, 0x1C0303), Radius = 3,
@@ -74,9 +77,9 @@ static class DevyatSetup
             },
             new()
             {
-                Id = Poster, Label = "Cartel", AppName = "devyat", Icon = Icon(Poster), Picture = Asset("devyat", "icono.png"),
+                Id = Poster, Label = say("Cartel", "Poster"), AppName = "devyat", Icon = Icon(Poster), Picture = Asset("devyat", "icono.png"),
                 Scene = () => new CaseScene("devyat", printed: true), Track = Track("devyat", 60 / 100.0),
-                Install = "Instalar", Open = "Abrir devyat",
+                Open = say("Abrir devyat", "Open devyat"),
                 Look = new()
                 {
                     Ink = 0x1C1710, Paper = 0xE6D9B8, Accent = 0xA81C14, Line = 0x85784F, Selected = 0xD3C290, Go = (0xB4241A, 0xA01A12, 0xFFFFFF), Radius = 0,
@@ -92,20 +95,30 @@ static class DevyatSetup
             new(48, 756), new(22, 728), new(22, 232), new(56, 204), new(104, 204), new(104, 104), new(200, 104),
         ],
         Drag = [new Rect(44, 20, 672, 306), new Rect(44, 326, 62, 390), new Rect(654, 326, 62, 390), new Rect(106, 688, 548, 32)],
-        What = "Graba pantalla, cámara y voz para editar después.",
-        Facts = [("Dónde", "Sólo para tu usuario, sin administrador"), ("Tus datos", "Tus sesiones quedan en Videos\\devyat")],
-        Details = isDemo
-            ? [("Demostración", "Esta ventana sólo enseña cómo se instala devyat: no escribe nada en tu equipo."), credits, terms]
-            :
-            [
-                ("Qué cambia", "Se instala como paquete de Windows, sólo para tu usuario. Se quita desde Configuración, Aplicaciones; tus sesiones y tus ajustes se quedan."),
-                ("Permisos", "Windows te avisa cuando devyat usa el micrófono o la cámara, y los apagas en Configuración, Privacidad. Iniciar con Windows queda apagado hasta que tú lo enciendas."),
-                ("Internet", "Instalar no usa internet y no se instala nada más."),
-                ("Si devyat está abierto", "Te lo digo antes de cerrarlo. Mientras graba, espero: nunca corto una grabación."),
-                credits, terms,
-            ],
-        Doing = "Los broches saltan al terminar.",
-        Later = "Lo cambias cuando quieras en Configuración, Apariencia.",
+        What = say("Graba pantalla, cámara y voz para editar después.", "Record screen, camera and voice to edit later."),
+        Facts =
+        [
+            (say("Dónde", "Where"), say("Sólo para tu usuario de Windows", "For your Windows account only")),
+            (say("Tus datos", "Your data"), say(@"Tus sesiones quedan en Videos\devyat", @"Your sessions stay in Videos\devyat")),
+        ],
+        Details =
+        [
+            (say("Qué cambia", "What changes"), isDemo
+                ? say("La demostración no instala devyat ni modifica tus grabaciones.", "The demo does not install devyat or change your recordings.")
+                : say("Puedes quitar devyat desde Configuración › Aplicaciones. Tus sesiones y ajustes se conservan.",
+                    "Remove devyat in Settings › Apps. Your sessions and settings are kept.")),
+            (say("Permisos", "Permissions"), say("Controla el micrófono y la cámara en Configuración › Privacidad. El inicio con Windows es opcional.",
+                "Manage microphone and camera access in Settings › Privacy. Starting devyat with Windows is optional.")),
+            ("Internet", say("La instalación funciona sin conexión.", "Setup works offline.")),
+            (say("Si devyat está abierto", "If devyat is open"), say("El instalador espera a que termines de grabar. Después puedes pedirle que cierre devyat.",
+                "Setup waits for you to finish recording. You can then ask it to close devyat.")),
+            (say("Atribuciones", "Credits"), say("Windows App SDK, .NET y Win2D (MIT, Microsoft). Las bibliotecas de Rust del motor incluyen sus licencias. Dibujos y música de devyat.",
+                "Windows App SDK, .NET and Win2D (MIT, Microsoft). Rust libraries include their licenses. Art and music by devyat.")),
+            (say("Términos", "Terms"), say($"Lleva partes del runtime de Visual C++ de Microsoft. Al instalar aceptas sus términos ({Terms}). También están en Acerca de devyat, Licencias de terceros.",
+                $"Includes parts of the Microsoft Visual C++ runtime. By installing you agree to its terms ({Terms}). See also About devyat, Third-party licenses.")),
+        ],
+        Doing = say("La caja se abre al terminar.", "The case opens at the end."),
+        Later = say("Puedes cambiar el ícono en Configuración › Apariencia.", "Change the icon in Settings › Appearance."),
         Keep = Keep,
     };
 }

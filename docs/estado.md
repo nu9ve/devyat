@@ -42,7 +42,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 ## Windows
 
-**En desarrollo.** Al abrir la app desde el Setup, Moderno revela la ventana con un diafragma y Cartel con tiras de película. Falta revisar los dos estilos en la PC con sonido y animaciones activos.
+**En desarrollo.** Al terminar la instalación se levanta la tapa y salen luz y chispas. En la demo se puede cambiar entre español e inglés. Al abrir la app desde el Setup, Moderno revela la ventana con un diafragma y Cartel con tiras de película. Falta revisar los dos estilos en la PC con sonido y animaciones activos.
 
 **Visto en un PC, con una pantalla de 1920×1080:** instalar con doble clic y actualizar conservando sesiones y ajustes; grabar y detener con el atajo; diez minutos seguidos; terminar el motor o la app a mitad, sin perder lo grabado; una ventana que se mueve y se cierra; un campo de contraseña y una app excluida, que no quedan en el registro; y una sesión abierta en Clipper.
 
