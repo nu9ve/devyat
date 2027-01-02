@@ -43,7 +43,7 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | **Sesiones** | | |
 | Manifest v3, nombres, cierre y recuperación | `devyat-session` | Igual, con las diferencias a propósito de su sistema |
 | Presets y `library.json`, con respaldo si están dañados | `devyat-session/library` | Igual |
-| Proyecto a la última sesión, con nüün | `devyat-suite/nuun/retitle` | **Espera a nüün:** el lado de devyat está hecho (registro, relevo, candados, `installed::find`), pero `retitle_capture` de nüün sólo existe en Unix. Hasta que lo porte, devyat lo dice y no ofrece el cambio |
+| Proyecto a la última sesión, con nüün | `devyat-suite/nuun/retitle` | Igual. Probado en el PC con una grabación de prueba, el motor de nüün 0.1.0.14 y el devyat instalado; falta hacerlo desde el panel |
 | Sesiones con copia en nüün | `devyat-suite/nuun/archive`, `StoragePage` | Igual: sólo las muestra |
 | CLI de recuperación | `devyat-engine.exe` | Igual, y suma `record`. `backup` deja un MP4 común. `voice` lee WAV |
 | **Notas de voz** | | |

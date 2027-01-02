@@ -33,7 +33,7 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 
 **[Descarga devyat para Mac](https://github.com/nu9ve/devyat/releases/tag/v0.6.0)**, para Apple Silicon (M1 o posterior) con macOS 15 o posterior. Firmada y notarizada por Apple. Abre el disco, haz doble clic en devyat y elige **Instalar**.
 
-**[Descarga devyat para Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16)**, para Windows 11 de 64 bits. Todavía no tiene una firma pública: Windows avisa (**Más información → Ejecutar de todas formas**) y, la primera vez, el instalador pide confiar en el certificado de nu9ve, con permiso de administrador. La página de la descarga explica cada paso y cómo contarnos qué pasó.
+**[Descarga devyat para Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.17)**, para Windows 11 de 64 bits. Todavía no tiene una firma pública: Windows avisa (**Más información → Ejecutar de todas formas**) y, la primera vez, el instalador pide confiar en el certificado de nu9ve, con permiso de administrador. La página de la descarga explica cada paso y cómo contarnos qué pasó.
 
 ## Compilarla
 

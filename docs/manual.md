@@ -315,7 +315,7 @@ Windows), lo dice antes de empezar con el botón que lo arregla.
 
 Desinstalar no borra ninguna de las tres.
 
-**Instalarla.** [La descarga](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16) es un solo archivo, `devyatSetup-<versión>-windows-x64.exe`. nu9ve firma sus descargas con un
+**Instalarla.** [La descarga](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.17) es un solo archivo, `devyatSetup-<versión>-windows-x64.exe`. nu9ve firma sus descargas con un
 certificado propio, `CN=nu9ve.xyz`, por el que no responde nadie más: SmartScreen avisa al abrirlo («Más información» →
 «Ejecutar de todas formas») y, la primera vez, el Setup ofrece confiar en ese certificado, que es lo único que pide permiso
 de administrador. Al terminar quita la versión que se llamaba Stalker, si está cerrada, y conserva tus grabaciones y
@@ -333,7 +333,7 @@ ajustes; «iniciar con Windows» se enciende otra vez en Configuración.
   ola de salida parte de cómo estaba la pantalla al empezar la nota. Con las dos apagadas en Configuración › Notas de
   voz, sigue en movimiento.
 - Con el controlador compartido por el agente de la suite no se escribe `midi.ndjson`.
-- Poner proyecto a una sesión ya grabada espera a que nüün lo permita en Windows.
+- Poner proyecto a una sesión ya grabada pide nüün instalada.
 - Los campos de contraseña que Windows reconoce no se registran. **Una terminal no avisa**
   cuándo escribes una contraseña: exclúyela si registras el teclado.
 - Lo que tecleas en una ventana de administrador no se registra: Windows no lo deja ver.

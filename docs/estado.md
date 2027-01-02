@@ -8,7 +8,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 | --- | --- | --- |
 | Versión | 0.6.0 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | [0.6.0](https://github.com/nu9ve/devyat/releases/tag/v0.6.0), sólo para Apple Silicon, firmada y notarizada | [0.7.0.16](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16), firmada como `CN=nu9ve.xyz`, sin firma pública |
+| Descarga | [0.6.0](https://github.com/nu9ve/devyat/releases/tag/v0.6.0), sólo para Apple Silicon, firmada y notarizada | [0.7.0.17](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.17), firmada como `CN=nu9ve.xyz`, sin firma pública |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
@@ -58,7 +58,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **Desde el cambio de nombre:** compila, sus pruebas de Rust y C# pasan, y su Setup la instaló en un PC que tenía la que se llamaba Stalker: Windows la quitó, con las grabaciones y los ajustes intactos, y la ventana se quedó en «Quitando la versión anterior». Corregido en el Setup (core `ded2018`). Con ese arreglo se actualizó de verdad, hoy a la 0.7.0.13: graba bien la pantalla, y las notas de voz reciben su texto. **El agente se actualiza solo** al abrir devyat, desde el 0.26.0: en la primera apertura de la 0.7.0.12 no ocurrió, sin causa conocida, aunque el relevo sale bien en una carpeta de prueba. Desde la 0.7.0.13, si falla lo intenta otra vez a los 10 segundos, al minuto y a los 5 minutos, y anota el motivo en `Preferencias\agent-offer.log`. El botón de las licencias de terceros las abre en el Bloc de notas. **Desde la 0.7.0.14, los programas llevan dentro el runtime de Visual C++:** antes, en un Windows recién instalado, la ventana podía abrir sin motor, así que no grababa, y las notas se quedaban sin texto. Está comprobado en los archivos del paquete; falta verla en un Windows recién instalado.
 
-**El panel, una cosa a la vez, y el aviso de versiones nuevas, desde la 0.7.0.17:** como en la Mac. Qué se graba, la grabación con sus niveles y la sesión guardada con lo que hay en cada archivo; lo que impide grabar se dice antes de la cuenta atrás, con su arreglo al lado. La primera grabación, y cualquiera que se corte, abre el panel sin quitar el teclado a lo que se esté usando. La onda de la voz va junto al tiempo.
+**El panel, una cosa a la vez, y el aviso de versiones nuevas, desde la 0.7.0.17:** como en la Mac. Qué se graba, la grabación con sus niveles y la sesión guardada con lo que hay en cada archivo; lo que impide grabar se dice antes de la cuenta atrás, con su arreglo al lado. La primera grabación, y cualquiera que se corte, abre el panel sin quitar el teclado a lo que se esté usando. La onda de la voz va junto al tiempo. Instalada con su Setup sobre la 0.7.0.16, con los ajustes y las grabaciones intactos; leyó las releases reales de GitHub. Visto en QA: el panel antes, durante y después de grabar cinco segundos con micrófono y sonido, y el aviso con una versión inventada. Falta ver a mano los errores con su arreglo y el panel en los otros temas.
 
 **Falta comprobar:** ver lo que copia de Stalker; grabaciones largas, dos pantallas con escalas distintas, cámara, contraseñas en Chrome y Edge, controlador y luces reales, transcripción con una voz real, 150 % de escala, alto contraste, Narrador, y la firma pública. Qué está igual y qué cambia: [paridad con la Mac](windows-parity.md).
 
