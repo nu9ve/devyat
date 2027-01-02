@@ -24,14 +24,14 @@ Cada sesión es una carpeta común. [Clipper](docs/clipper-contract.md), el edit
 
 ## Antes de empezar
 
-> **En desarrollo temprano · 0.5.5.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
+> **En desarrollo temprano · 0.6.0.** Las grabaciones cortas funcionan en Apple Silicon. Falta comprobar las de una hora o más, así que no la uses como única copia de algo que no puedas repetir. [Qué está probado y qué no](docs/estado.md).
 
 - *Devyat* es nueve en ruso.
 - La versión de Mac y la de Windows tienen [algunas diferencias](docs/windows-parity.md), y cada una lleva su propio número.
 
 ## Descargar
 
-**[Descarga devyat para Mac](https://github.com/nu9ve/devyat/releases/tag/v0.5.5)**, para Apple Silicon (M1 o posterior) con macOS 15 o posterior. Firmada y notarizada por Apple. Abre el disco, haz doble clic en devyat y elige **Instalar**.
+**[Descarga devyat para Mac](https://github.com/nu9ve/devyat/releases/tag/v0.6.0)**, para Apple Silicon (M1 o posterior) con macOS 15 o posterior. Firmada y notarizada por Apple. Abre el disco, haz doble clic en devyat y elige **Instalar**.
 
 **[Descarga devyat para Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16)**, para Windows 11 de 64 bits. Todavía no tiene una firma pública: Windows avisa (**Más información → Ejecutar de todas formas**) y, la primera vez, el instalador pide confiar en el certificado de nu9ve, con permiso de administrador. La página de la descarga explica cada paso y cómo contarnos qué pasó.
 

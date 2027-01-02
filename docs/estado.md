@@ -8,7 +8,7 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 | --- | --- | --- |
 | Versión | 0.6.0 | 0.7.0 |
 | Requisitos | macOS 15 o posterior | Windows 11 x64, compilación 22000 o posterior, con H.264 o HEVC por hardware |
-| Descarga | [0.5.5](https://github.com/nu9ve/devyat/releases/tag/v0.5.5), sólo para Apple Silicon, firmada y notarizada | [0.7.0.16](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16), firmada como `CN=nu9ve.xyz`, sin firma pública |
+| Descarga | [0.6.0](https://github.com/nu9ve/devyat/releases/tag/v0.6.0), sólo para Apple Silicon, firmada y notarizada | [0.7.0.16](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16), firmada como `CN=nu9ve.xyz`, sin firma pública |
 | Contrato con Clipper | [`devyat-clipper/1`](clipper-contract.md), revisión 1.9 | Revisión 1.9 |
 
 ## Mac
@@ -19,11 +19,11 @@ Qué está probado y qué no, hoy. En desarrollo temprano: **no la uses todavía
 
 **El instalador:** la app se instala sola desde su disco, con la caja, su música y dos estilos. El disco lleva sólo la app, para abrirla con doble clic; dentro se puede arrastrar en vez de pulsar «Instalar», y al salir el disco se expulsa. Visto con un disco de prueba: arrastrar, instalar, reemplazar la copia anterior, abrirla y expulsarse solo.
 
-**En desarrollo para la Mac.** «Abrir devyat» da paso a la app al ritmo de la fanfarria con un diafragma en Moderno y tiras de película en Cartel. La demo permite cambiar entre español e inglés. La versión distribuida sigue en español.
+**La salida del instalador, desde la 0.6.0.** «Abrir devyat» da paso a la app al ritmo de la fanfarria con un diafragma en Moderno y tiras de película en Cartel. La demo permite cambiar entre español e inglés. La instalación sale en español.
 
 **El panel, desde la 0.6.0:** muestra una cosa a la vez (permisos, qué se graba, la grabación y la sesión guardada), con los errores junto a su arreglo. Visto con datos de muestra en los cinco temas, claro y oscuro, y con una build de desarrollo que grabó una ventana de prueba, sin voz ni sonido: el resumen apareció solo al terminar, y con la ventana cerrada avisó sin crear nada.
 
-**Versiones nuevas, desde la 0.6.0:** una vez al día como mucho, y nunca mientras se graba o se toma una nota, devyat lee las releases públicas de GitHub y avisa en el panel: descargar, después u omitir. No descarga ni instala nada, y se apaga en Configuración › Inicio. Leyó bien las releases reales; falta ver el aviso con una versión posterior de verdad.
+**Versiones nuevas, desde la 0.6.0:** una vez al día como mucho, y nunca mientras se graba o se toma una nota, devyat lee las releases públicas de GitHub y avisa en el panel: descargar, después u omitir. No descarga ni instala nada, y se apaga en Configuración › Inicio. La app descargable abrió en una carpeta de prueba. Falta ver el aviso con una versión posterior de verdad.
 
 **Falta comprobar:**
 

@@ -24,7 +24,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 ## Before you start
 
-> **Early development · 0.5.5.** Short recordings work on Apple Silicon. Recordings of an hour or more have not been checked yet, so do not make it the only copy of something you cannot repeat. [What is tested and what is not](docs/estado.md).
+> **Early development · 0.6.0.** Short recordings work on Apple Silicon. Recordings of an hour or more have not been checked yet, so do not make it the only copy of something you cannot repeat. [What is tested and what is not](docs/estado.md).
 
 - *Devyat* is Russian for nine.
 - The app and its documentation are in Spanish.
@@ -32,7 +32,7 @@ Each session is a plain folder. [Clipper](docs/clipper-contract.md), nu9ve's edi
 
 ## Download
 
-**[Download devyat for Mac](https://github.com/nu9ve/devyat/releases/tag/v0.5.5)**, for Apple Silicon (M1 or later) with macOS 15 or later. Signed and notarized by Apple. Open the disk, double-click devyat and choose **Instalar**: the installer is in Spanish.
+**[Download devyat for Mac](https://github.com/nu9ve/devyat/releases/tag/v0.6.0)**, for Apple Silicon (M1 or later) with macOS 15 or later. Signed and notarized by Apple. Open the disk, double-click devyat and choose **Instalar**: the installer is in Spanish.
 
 **[Download devyat for Windows](https://github.com/nu9ve/devyat/releases/tag/v0.7.0.16)**, for Windows 11, 64-bit. It has no public signature yet: Windows warns (**More info → Run anyway**), and the first time the installer, in Spanish, asks you to trust nu9ve's certificate, which needs an administrator. The release explains each step and how to tell us what happened.
 
