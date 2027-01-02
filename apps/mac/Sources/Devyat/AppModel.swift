@@ -39,6 +39,13 @@ final class AppModel: ObservableObject {
     @Published private(set) var lastSummary: SessionSummary?
     /// It was just saved and the panel has not shown it yet.
     @Published private(set) var unseenSession = false
+    /// Whether there is a newer devyat (AppUpdates.swift).
+    let updates = AppUpdates.checker()
+    /// At launch, on coming back and when the panel opens: at most once a day, and never while something is recorded.
+    func lookForUpdates() {
+        guard !isBusy, !notes.isCapturing else { return }
+        Task { await updates.checkIfDue() }
+    }
     /// Puts the menu bar panel in sight (StatusItemController), without taking the keyboard.
     var presentPanel: (() -> Void)?
     var panelFace: PanelFace { PanelFace(busy: isBusy, screenPermission: screenPermission, unseenSession: unseenSession) }

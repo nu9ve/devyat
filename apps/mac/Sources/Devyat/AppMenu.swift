@@ -2,17 +2,19 @@ import AppKit
 import NuMacShell
 import SwiftUI
 import DevyatCore
+import Nu9veUpdates
 
 /// devyat never shows a menu bar of its own (`LSUIElement`), but AppKit still routes key
 /// equivalents through `NSApp.mainMenu` while the panel or a window is key. Without an Edit
 /// menu ⌘C, ⌘V, ⌘X, ⌘Z and ⌘A never reach a text field such as the project name.
 @MainActor
 enum AppMenu {
-    static func install(about: Selector, settings: Selector, scene: Selector, target: AnyObject) {
+    static func install(about: Selector, updates: Selector, settings: Selector, scene: Selector, target: AnyObject) {
         let main = NSMenu()
 
         let app = NSMenu(title: "devyat")
         app.addItem(item("Acerca de devyat", about, target: target))
+        app.addItem(item("Buscar actualizaciones…", updates, target: target))
         app.addItem(.separator())
         app.addItem(item("Configuración…", settings, ",", target: target))
         app.addItem(.separator())
@@ -78,7 +80,7 @@ final class AboutWindowController {
     )
     private var window: ShellWindow?
 
-    func show() {
+    func show(updates: UpdateChecker) {
         if window == nil {
             let title = "Acerca de devyat"
             let window = ShellWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 420),
@@ -87,7 +89,7 @@ final class AboutWindowController {
             window.isUserResizable = false
             window.isRestorable = false
             window.isReleasedWhenClosed = false
-            let hosting = NSHostingController(rootView: SkinnedWindow(title: title, resizable: false) { ThemedAbout() }
+            let hosting = NSHostingController(rootView: SkinnedWindow(title: title, resizable: false) { ThemedAbout(updates: updates) }
                 .modifier(DevyatAppearance()))
             hosting.sizingOptions = [.preferredContentSize]
             window.contentViewController = hosting
@@ -102,10 +104,12 @@ final class AboutWindowController {
 }
 
 private struct ThemedAbout: View {
+    let updates: UpdateChecker
     @Environment(\.devyatPalette) private var palette
     var body: some View {
         VStack(spacing: 0) {
             about
+            UpdateLine(updates: updates).padding(.bottom, 12)
             // Only the bundle has it (scripts/build-app.sh).
             if let notices = Bundle.main.url(forResource: "ThirdParty", withExtension: "txt") {
                 Button("Licencias de terceros") { NSWorkspace.shared.open(notices) }.padding(.bottom, 16)

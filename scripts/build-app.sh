@@ -46,8 +46,8 @@ for style in original devyat; do
         apps/windows/Devyat.Setup/Assets/$style/{calma,lleno,efectos}.m4a "$resources/Installer/$style/"
 done
 # The licenses of the crates inside the agent: MIT, BSD and ISC ask for them in every copy. «Acerca de» opens the file.
-PATH="$agent_toolchain:$PATH" python3 -I scripts/third-party.py "$resources/ThirdParty.txt" \
-    --target "$(uname -m | sed 's/arm64/aarch64/')-apple-darwin"
+PATH="$agent_toolchain:$PATH" python3 -I vendor/nu9ve-core/scripts/nu9ve_notices.py "$resources/ThirdParty.txt" \
+    --app devyat --workspace agent/Cargo.toml --target "$(uname -m | sed 's/arm64/aarch64/')-apple-darwin"
 # Which source this build came from, for "Acerca de" (AppIdentity: Nu9veBuildID/Nu9veBuildDate).
 build_id="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 if [[ -n "$(git status --porcelain 2>/dev/null)" ]]; then

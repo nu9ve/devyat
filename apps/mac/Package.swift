@@ -57,6 +57,7 @@ let package = Package(
             .product(name: "Nu9veStage", package: "swift"),
             .product(name: "Nu9veSurface", package: "swift"),
             .product(name: "NuMacShell", package: "swift"),
+            .product(name: "Nu9veUpdates", package: "swift"),
             .product(name: "Nu9vePeriod", package: "swift"),
             .product(name: "Nu9veTheme", package: "swift")
         ]),
@@ -88,6 +89,7 @@ let package = Package(
         ]),
         .testTarget(name: "DevyatAppTests", dependencies: [
             "Devyat", "DevyatCore", "Nu9veScene",
+            .product(name: "Nu9veUpdates", package: "swift"),
             .product(name: "Nu9veControls", package: "swift"),
             .product(name: "Nu9veFormat", package: "swift"),
             .product(name: "Nu9veAgentOffer", package: "swift"),

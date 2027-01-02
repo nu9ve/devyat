@@ -200,6 +200,7 @@ private struct ReadyFace: View {
             ProjectLine(model: model)
         }
         PanelProblem(model: model)
+        if !model.notes.isCapturing { UpdateNotice(updates: model.updates) }
         if let notice = model.notice { Nu9veBanner(.info, message: notice, onClose: { model.notice = nil }) }
         if model.persistenceAvailable {
             PanelAction(model.preset.countdownSeconds > 0 ? "Grabar en \(model.preset.countdownSeconds) s" : "Grabar", key: "⌘⇧9") { model.toggleRecording() }

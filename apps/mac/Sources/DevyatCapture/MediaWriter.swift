@@ -112,8 +112,10 @@ public final class MediaWriter: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The voice's level in dBFS as it arrives: RMS of the last buffer on the chosen input, before the gain, the same
     /// measure as a note's waveform (`NoteRecorder.level`). −120 when the microphone has gone quiet for half a second
     /// because nothing arrives. Any thread; reading it does not disturb `health`.
-    public var voiceLevel: Float {
-        voiceLock.withLock { ProcessInfo.processInfo.systemUptime - voice.at < 0.5 ? voice.level : -120 }
+    public var voiceLevel: Float { voiceLevel(at: ProcessInfo.processInfo.systemUptime) }
+
+    func voiceLevel(at uptime: TimeInterval) -> Float {
+        voiceLock.withLock { uptime - voice.at < 0.5 ? voice.level : -120 }
     }
 
     private func measureVoice(_ sample: CMSampleBuffer, channel: Int?) {

@@ -478,10 +478,12 @@ private func firstVideoPTS(in url: URL) async throws -> Double {
     defer { try? FileManager.default.removeItem(at: root) }
     #expect(writer.voiceLevel == -120)
     try await writer.begin(epoch: time(100))
+    // At moments chosen around the buffer, so a busy Mac does not change the answer.
+    let before = ProcessInfo.processInfo.systemUptime
     try await writer.append(audioSample(at: time(100.1), frequency: 440), kind: .microphone, hostPTS: time(100.1))
-    #expect(writer.voiceLevel > -20)
-    try await Task.sleep(for: .milliseconds(600))
-    #expect(writer.voiceLevel == -120)
+    let after = ProcessInfo.processInfo.systemUptime
+    #expect(writer.voiceLevel(at: before) > -20 && writer.voiceLevel(at: before + 0.49) > -20)
+    #expect(writer.voiceLevel(at: after + 0.5) == -120)
     _ = try await writer.finish(at: time(101))
 }
 

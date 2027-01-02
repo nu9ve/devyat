@@ -663,6 +663,7 @@ struct SettingsView: View {
         } header: {
             SectionHeader("Recuperación", count: model.unfinishedSessions.count, info: "Las sesiones incompletas conservan sus fuentes. Usa devyat-session voice, backup o highlights para recuperar archivos fuera del bundle.")
         }
+        UpdatesSection(updates: model.updates)
     }
 
     private var selectedInputChannels: Int {

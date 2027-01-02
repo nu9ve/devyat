@@ -180,6 +180,8 @@ La demostración reproduce la transición sin abrir la app.
 En Moderno se abre un diafragma y en Cartel suben tiras de película. El dibujo no usa la cámara.
 Si silencias el instalador o activas Reducir movimiento, se omite esa animación.
 
+**Las versiones nuevas** se avisan solas desde la 0.6.0: como mucho una vez al día, y nunca mientras grabas, devyat pregunta a GitHub si hay una más nueva y lo dice en el panel. «Descargar…» abre la página de descargas; «Después» vuelve a avisar en tres días y «Omitir» espera a la siguiente. No manda nada tuyo ni instala por su cuenta. Se apaga en Configuración › Inicio, y «Buscar actualizaciones…», en el menú del clic derecho, pregunta en ese momento.
+
 ## Permisos
 
 macOS no pregunta nada al abrir la app, y nada se graba. Mientras falta el permiso de la pantalla, el panel

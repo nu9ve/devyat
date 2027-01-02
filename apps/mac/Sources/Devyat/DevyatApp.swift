@@ -74,13 +74,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startEngine()
         // nu9ve-sound-v1: the interface sounds, never in QA.
         DevyatSounds.attach()
-        AppMenu.install(about: #selector(showAbout), settings: #selector(showSettings), scene: #selector(toggleScene), target: self)
+        AppMenu.install(about: #selector(showAbout), updates: #selector(checkUpdates), settings: #selector(showSettings), scene: #selector(toggleScene), target: self)
         statusItem = StatusItemController(model: model,
                                           openSettings: { [weak self] page in
                                               if let page { ThemeStore.defaults.set(page, forKey: "settingsSection") }
                                               self?.settings.show()
                                           },
-                                          openAbout: { [weak self] in self?.about.show() })
+                                          openAbout: { [weak self] in self?.showAbout() },
+                                          checkUpdates: { [weak self] in self?.checkUpdates() })
         recordingOverlay = RecordingOverlay(model: model)
         noteBubble = NoteBubble(notes: model.notes) { [weak self] in self?.model.state == .recording }
         noteBubble?.coversScreen = { [weak self] covered in self?.recordingOverlay?.stayAbove(covered) }
@@ -91,6 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         noteKey = GlobalHotKey(id: 2, key: kVK_ANSI_8, onPress: { [weak self] in self?.model.notes.hotKeyDown(at: $0) },
                                onRelease: { [weak self] in self?.model.notes.hotKeyUp(at: $0) })
         if noteKey?.registered == false { model.notes.keyProblem = "No se pudo registrar ⌘⇧8; toma notas desde la barra de menú." }
+        model.lookForUpdates()
         // A plain launch (not to open a URL, which shows its own page) in front, not at login.
         if notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool ?? true, !launchedAtLogin,
            ProcessInfo.processInfo.environment["DEVYAT_QA_OPEN"] == nil {
@@ -101,7 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if DevyatPaths.current.qaRoot != nil {
             switch ProcessInfo.processInfo.environment["DEVYAT_QA_OPEN"] {
             case "settings": settings.show()
-            case "about": about.show()
+            case "about": showAbout()
             case "panel": statusItem?.present()
             case "scene": model.scene.openWindow()
             // To see the overlays without pressing a key: a note (its bubble) or a recording (its clock).
@@ -180,7 +182,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Surface §5: the controller's page follows the app in front, told by the app itself.
-    func applicationDidBecomeActive(_ notification: Notification) { model.controller.focus() }
+    func applicationDidBecomeActive(_ notification: Notification) {
+        model.controller.focus()
+        model.lookForUpdates()
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         engine?.stop()
@@ -198,7 +203,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.show()
     }
 
-    @objc func showAbout() { about.show() }
+    @objc func showAbout() { about.show(updates: model.updates) }
+    /// The answer shows in Acerca de, whatever it is. Not during a recording, where the window would appear.
+    @objc func checkUpdates() {
+        guard !model.isBusy else { return }
+        showAbout()
+        Task { await model.updates.check() }
+    }
     @objc func showSettings() { settings.show() }
     @objc func toggleScene() { model.perform(DevyatAction.sceneWindow.id, source: .menu) }
 }
@@ -224,11 +235,13 @@ final class StatusItemController: NSObject {
     private let model: AppModel
     private let openSettings: (String?) -> Void
     private let openAbout: () -> Void
+    private let checkUpdates: () -> Void
     private var observation: AnyCancellable?
     private var wasBusy = false
 
-    init(model: AppModel, openSettings: @escaping (String?) -> Void, openAbout: @escaping () -> Void) {
-        self.model = model; self.openSettings = openSettings; self.openAbout = openAbout
+    init(model: AppModel, openSettings: @escaping (String?) -> Void, openAbout: @escaping () -> Void,
+         checkUpdates: @escaping () -> Void) {
+        self.model = model; self.openSettings = openSettings; self.openAbout = openAbout; self.checkUpdates = checkUpdates
         super.init()
         if let button = item.button {
             button.target = self
@@ -265,6 +278,7 @@ final class StatusItemController: NSObject {
         guard let button = item.button, let window = button.window, !panel.isVisible else { return }
         model.refreshPermissions()
         model.refreshMicrophones()
+        model.lookForUpdates()
         if takingKeyboard { NSApp.activate() }
         panel.present(below: window.convertToScreen(button.convert(button.bounds, to: nil)), takingKeyboard: takingKeyboard)
     }
@@ -341,6 +355,9 @@ final class StatusItemController: NSObject {
         menu.addItem(reveal)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Acerca de devyat", action: #selector(about), keyEquivalent: ""))
+        let updates = NSMenuItem(title: "Buscar actualizaciones…", action: #selector(lookForUpdates), keyEquivalent: "")
+        updates.isEnabled = !model.isBusy
+        menu.addItem(updates)
         menu.addItem(NSMenuItem(title: "Salir de devyat", action: #selector(quit), keyEquivalent: "q"))
         for entry in menu.items { entry.target = self }
         item.menu = menu
@@ -368,6 +385,7 @@ final class StatusItemController: NSObject {
     @objc private func settings() { openSettings(nil) }
     @objc private func showRecording() { present() }
     @objc private func about() { openAbout() }
+    @objc private func lookForUpdates() { checkUpdates() }
     @objc private func revealSession() { model.revealSession() }
     @objc private func quit() { NSApp.terminate(nil) }
 
