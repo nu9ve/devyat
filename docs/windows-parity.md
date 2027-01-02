@@ -24,7 +24,7 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | No suspender el equipo mientras graba | `devyat-engine/os` | Igual |
 | Al cerrar o apagar, guarda antes de salir | `devyat-engine/app`, `os` | Igual. Si `devyat.exe` muere, el motor también guarda |
 | Marcadores, proyecto antes y durante, vistas | `recording`, `RecordingPage` | Igual |
-| Recuadro de la cámara y tiempo, fuera del video | `Devyat/Overlays` | Igual, salvo la onda de la voz junto al tiempo, que en Windows falta. Una ventana que Windows no deja excluir no se muestra mientras graba |
+| Recuadro de la cámara y tiempo, fuera del video | `Devyat/Overlays` | Igual, con la onda de la voz junto al tiempo. Una ventana que Windows no deja excluir no se muestra mientras graba |
 | Escena en vivo y cámara | `devyat-stage`, `CameraPage`, `ScenePage` | Distinta a propósito en dos cosas: los efectos de cámara de macOS (retrato, luz de estudio) no existen en Windows 21H2, y la ventana sale en las grabaciones y, dentro de la escena, su propio hueco se ve oscuro, porque excluirla de la captura la borraría también de Zoom y OBS. Sin probar con una cámara |
 | Cámara virtual | — | Fuera en las dos |
 | **Audio** | | |
@@ -60,7 +60,8 @@ Función por función, leyendo el código de las dos. **Igual**: hace lo mismo, 
 | Luces de la casa y «En el aire» | `devyat-engine/lights`, `LightsPage` | Igual |
 | Samples | `devyat-suite/samples`, `SamplesPage` | Igual: WAV, M4A, AIFF y CAF. AIFF, CAF y los cortes se guardan en WAV; quitar uno lo manda a la Papelera de reciclaje |
 | Sonidos de la interfaz | `Devyat/Platform/Sounds` | Igual: el paquete sale de `nu9ve-sound-export` en el PC, con las voces de los skins. Los sonidos salen centrados y con su duración natural; en la Mac, uno sostenido dura lo que el gesto. **Falta que alguien lo escuche** |
-| Panel, una cosa a la vez | `Panel/PanelView.cs` | **Falta:** en Windows sigue todo en una columna. Hay que llevar el selector de pantalla, ventana o región, el aviso de lo que falta antes de grabar con su arreglo, la vista de la grabación y el resumen de la sesión guardada. Los permisos no aplican: Windows no los pide |
+| Panel, una cosa a la vez | `Panel/ReadyFace.cs`, `RecordingFace.cs`, `SavedFace.cs` | Igual: qué se graba, la grabación y la sesión guardada, con cada error junto a su arreglo. Los permisos no aplican: Windows no los pide, y si el micrófono está bloqueado lo dice al grabar |
+| Aviso de una versión nueva | `Devyat/Platform/Updates` | Igual |
 | Ícono, menú, avisos y Apariencia | `Devyat/Platform`, `Panel`, `Settings` | Igual, junto al reloj en vez de la barra de menús. Windows no deja escribir junto al ícono: el tiempo va en su texto al pasar el mouse y en el recuadro flotante |
 | Inicio con el sistema, `devyat://` | `Devyat/Platform`, el paquete | Igual |
 | Cuenta y oferta del agente | `AccountPage`, piezas del core | Igual |

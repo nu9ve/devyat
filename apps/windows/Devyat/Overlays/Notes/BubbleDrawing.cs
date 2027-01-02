@@ -8,18 +8,19 @@ using Windows.UI;
 
 namespace Devyat.Overlays;
 
-/// <summary>The voice of a note, as bars that Composition draws: a new level moves them without a layout.</summary>
+/// <summary>A voice, as bars that Composition draws: a new level moves them without a layout.</summary>
 internal sealed partial class Waveform : Grid
 {
     const float Least = 3;
     readonly ShapeVisual visual;
-    readonly CompositionRoundedRectangleGeometry[] bars = new CompositionRoundedRectangleGeometry[NoteBars.Count];
-    readonly CompositionColorBrush[] brushes = new CompositionColorBrush[NoteBars.Count];
-    IReadOnlyList<double> values = new double[NoteBars.Count];
+    readonly CompositionRoundedRectangleGeometry[] bars;
+    readonly CompositionColorBrush[] brushes;
+    IReadOnlyList<double> values;
 
-    public Waveform()
+    public Waveform(int count = WaveBars.OfNote, double height = 44)
     {
-        Height = 44;
+        (bars, brushes, values) = (new CompositionRoundedRectangleGeometry[count], new CompositionColorBrush[count], new double[count]);
+        Height = height;
         IsHitTestVisible = false;
         OverlayUi.Silent(this);
         var compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
@@ -45,6 +46,7 @@ internal sealed partial class Waveform : Grid
             brushes[index].Color = isLive ? Color.FromArgb((byte)(255 * (0.55 + 0.45 * index / brushes.Length)), signal.R, signal.G, signal.B) : rest;
     }
 
+    /// <param name="next">At least as many as the bars: the newest are shown.</param>
     public void Show(IReadOnlyList<double> next)
     {
         values = next;
@@ -60,7 +62,7 @@ internal sealed partial class Waveform : Grid
         var thick = Math.Max(2, step * 0.55f);
         for (var index = 0; index < bars.Length; index++)
         {
-            var tall = Math.Max(Least, (float)values[index] * height);
+            var tall = Math.Max(Least, (float)values[values.Count - bars.Length + index] * height);
             bars[index].Size = new(thick, tall);
             bars[index].Offset = new(step * index + (step - thick) / 2, (height - tall) / 2);
             bars[index].CornerRadius = new(thick / 2, thick / 2);

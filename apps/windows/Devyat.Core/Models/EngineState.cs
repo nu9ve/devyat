@@ -169,11 +169,15 @@ public sealed record LastSession
     public bool Completed { get; init; }
     public SessionProject? Project { get; init; }
     public bool CanRetitle { get; init; }
+    /// <summary>What it has; null until it closes.</summary>
+    public SessionSummary? Summary { get; init; }
 }
 
 public sealed record MessageState
 {
     public string? Error { get; init; }
+    /// <summary>The code of <see cref="Error"/>, one of <see cref="RecordingObstacles"/>, when the person can fix it from the panel.</summary>
+    public string? Obstacle { get; init; }
     public string? Notice { get; init; }
 }
 

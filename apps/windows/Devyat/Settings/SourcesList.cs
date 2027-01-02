@@ -64,6 +64,35 @@ public sealed class SourcesList
         Changed?.Invoke();
     }
 
+    /// <summary>In <see cref="Choices"/>: the main display or no window, and a saved one that is not there now.</summary>
+    const string Default = "", Saved = "__saved";
+
+    /// <summary>The windows or the displays to choose from, and the one of the preset.</summary>
+    public (IReadOnlyList<(string Id, string Title)> Options, string Chosen) Choices(RecordingPreset preset)
+    {
+        var isWindow = preset.CaptureMode == CaptureMode.Window;
+        var isKnown = isWindow ? Mode == CaptureMode.Window : Mode is not null;
+        IReadOnlyList<SourceChoice> list = !isKnown ? [] : isWindow ? Current.Sources : Current.Displays;
+        var options = new List<(string, string)> { (Default, isWindow ? "Elige una ventana…" : "Pantalla principal") };
+        var hasChoice = isWindow ? preset.WindowAppId is not null : preset.DisplayId is not null;
+        var chosen = list.FirstOrDefault(source => source.IsOf(preset));
+        if (hasChoice && chosen is null)
+        {
+            var saved = !isWindow ? "Pantalla guardada" : preset.WindowTitle is { Length: > 0 } title ? title : "Ventana guardada";
+            options.Add((Saved, !isKnown ? saved : saved + (isWindow ? " · no está abierta" : " · no está conectada")));
+        }
+        options.AddRange(list.Select(source => (source.Id, source.Label)));
+        return (options, chosen?.Id ?? (hasChoice ? Saved : Default));
+    }
+
+    /// <summary>One of <see cref="Choices"/>, for the preset.</summary>
+    public void Choose(string id)
+    {
+        if (id == Saved) return;
+        var source = Current.Sources.Concat(Current.Displays).FirstOrDefault(each => each.Id == id);
+        PresetEditor.Of(services).Edit(preset => preset.WithSource(source));
+    }
+
     /// <summary>The name of an app by its id, or the id when it is not open.</summary>
     public string AppName(string id) =>
         Current.Apps.FirstOrDefault(app => string.Equals(app.Id, id, StringComparison.OrdinalIgnoreCase))?.Name ?? id;

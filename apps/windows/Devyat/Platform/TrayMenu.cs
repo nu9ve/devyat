@@ -27,7 +27,7 @@ static class TrayMenu
         var menu = new PopupMenu();
         menu.Add(state.ToggleMenuText, () => shell.TogglePrimary(ActionSources.Menu), state.Primary != PrimaryAction.None, keys: state.RecordKeys);
         if (state.IsRecording) menu.Add(state.MarkerMenuText, actions.AddMarker);
-        menu.Add("Mostrar panel", shell.OpenPanel);
+        menu.Add(state.IsBusy ? "Ver la grabación" : "Mostrar panel", shell.OpenPanel);
         menu.Add("Elegir región…", shell.PickRegion, state.IsConnected && !state.IsBusy && state.Library.Available);
 
         menu.Rule();
@@ -58,12 +58,22 @@ static class TrayMenu
         menu.Rule();
         menu.Add("Configuración…", () => shell.OpenSettings());
         var last = state.LastSession;
+        menu.Add("Ver la última grabación", () =>
+        {
+            if (state.TellLastSession()) shell.OpenPanel();
+        }, last?.Summary is not null && !state.IsBusy);
         menu.Add("Mostrar última sesión", () => shell.Reveal(last?.Path ?? ""), last is not null);
         menu.Add("Abrir carpeta de grabaciones", () => OpenFolder(state, state.Library.OutputDirectory), state.Library.OutputDirectory.Length > 0);
-        menu.Add("Sonidos", () => Sounds.IsMuted = !Sounds.IsMuted, isChecked: !Sounds.IsMuted);
+        menu.Add("Sonidos", Sounds.ToggleMuted, isChecked: !Sounds.IsMuted);
 
         menu.Rule();
         menu.Add("Acerca de devyat", actions.ShowAbout);
+        // The answer shows in Acerca de, whatever it is.
+        menu.Add("Buscar actualizaciones…", () =>
+        {
+            actions.ShowAbout();
+            _ = Updates.Checker.CheckAsync();
+        }, !state.IsBusy);
         menu.Add("Salir de devyat", shell.Quit);
         menu.Show(window, x, y);
     }

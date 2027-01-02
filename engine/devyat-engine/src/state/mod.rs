@@ -8,7 +8,9 @@ pub(crate) use view::display;
 pub use view::view;
 
 use crate::devices::SessionScreen;
+use crate::error::code;
 use crate::project;
+use crate::summary::SessionSummary;
 use devyat_capture::clock::Epoch;
 use devyat_capture::geometry::PixelRect;
 use devyat_scene::{CameraGuide, Source};
@@ -129,6 +131,8 @@ pub struct LastSession {
     pub project: Option<SessionProject>,
     /// nüün can rename it.
     pub can_retitle: bool,
+    /// What it has, for the panel; `None` until it closes.
+    pub summary: Option<SessionSummary>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -170,6 +174,9 @@ pub struct State {
     pub last_session: Option<LastSession>,
     pub unfinished: Vec<PathBuf>,
     pub error: Option<String>,
+    /// The `code` of [`Self::error`] when the person can fix it from the panel, with the message it goes with: another
+    /// error leaves it behind.
+    pub obstacle: Option<(&'static str, String)>,
     pub notice: Option<String>,
     pub monitor: MonitorView,
     pub notes: Value,
@@ -205,6 +212,7 @@ impl State {
             last_session: None,
             unfinished: Vec::new(),
             error: None,
+            obstacle: None,
             notice: None,
             monitor: MonitorView::default(),
             notes: Value::Null,
@@ -224,6 +232,21 @@ impl State {
     /// Someone on this computer records, or counts down to it: `sounds_while_recording` rules.
     fn wants_quiet(&self) -> bool {
         !self.is_idle() || self.is_suite_recording
+    }
+
+    /// An error for the panel, which also gets its `code` when it has the fix.
+    pub fn fail(&mut self, code: &str, message: String) {
+        self.obstacle = code::OBSTACLES
+            .iter()
+            .find(|obstacle| **obstacle == code)
+            .map(|obstacle| (*obstacle, message.clone()));
+        self.error = Some(message);
+    }
+
+    /// The code of the error that is shown, if it has a fix.
+    pub fn shown_obstacle(&self) -> Option<&'static str> {
+        let (code, message) = self.obstacle.as_ref()?;
+        (self.error.as_ref() == Some(message)).then_some(*code)
     }
 
     pub fn is_idle(&self) -> bool {

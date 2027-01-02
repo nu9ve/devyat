@@ -10,6 +10,7 @@ using Nu9ve.WinUI;
 using Nu9ve.WinUI.Controls;
 using Devyat.Core;
 using Devyat.Platform;
+using Devyat.Settings;
 using Windows.Graphics;
 
 namespace Devyat.IconPanel;
@@ -21,7 +22,7 @@ namespace Devyat.IconPanel;
 /// </summary>
 sealed partial class PanelWindow : Window
 {
-    const double Width = 340, Gap = 8;
+    const double Width = 360, Gap = 8;
     /// <summary>Room for a question, when the panel is shorter.</summary>
     const double DialogHeight = 420;
     /// <summary>The press on the icon already closed the panel; its click, a moment later, must not open it again.</summary>
@@ -41,6 +42,9 @@ sealed partial class PanelWindow : Window
     RectD? icon;
     NuDialog? dialog;
     TimeSpan? leftAt;
+    /// <summary>It came by itself, without the keyboard: a press anywhere else puts it away.</summary>
+    readonly DispatcherQueueTimer elsewhere;
+    bool wasPressed;
     bool isClosing;
 
     public PanelWindow(AppServices services, RecentNotes notes, ITrayActions actions)
@@ -58,6 +62,10 @@ sealed partial class PanelWindow : Window
         AppWindow.IsShownInSwitchers = false;
         CaptureExclusion.Apply(this);
 
+        elsewhere = services.Dispatcher.CreateTimer();
+        elsewhere.Interval = TimeSpan.FromMilliseconds(50);
+        elsewhere.Tick += (_, _) => LookElsewhere();
+
         AutomationProperties.SetName(root, "Panel de devyat");
         root.Background = ThemeService.Current.Brush("backdrop");
         root.Children.Add(scroller);
@@ -71,7 +79,7 @@ sealed partial class PanelWindow : Window
             if (e.Key == Windows.System.VirtualKey.Enter && !e.Handled && dialog is null && e.OriginalSource is not (TextBox or ComboBox or ComboBoxItem))
             {
                 e.Handled = true;
-                services.Shell.TogglePrimary(ActionSources.Panel);
+                view.Press();
             }
             if (e.Key != Windows.System.VirtualKey.Escape) return;
             e.Handled = true;
@@ -81,7 +89,12 @@ sealed partial class PanelWindow : Window
         WindowKeys.AddScene(root, services.Shell);
         Activated += (_, e) =>
         {
-            if (e.WindowActivationState != WindowActivationState.Deactivated) services.TellInFront();
+            if (e.WindowActivationState != WindowActivationState.Deactivated)
+            {
+                // It has the keyboard now: leaving it is what closes it.
+                elsewhere.Stop();
+                services.TellInFront();
+            }
             if (e.WindowActivationState != WindowActivationState.Deactivated || !IsOpen || Win32.GetForegroundWindow() == handle) return;
             leftAt = GlobalHotKeys.Now;
             Hide();
@@ -133,10 +146,15 @@ sealed partial class PanelWindow : Window
     }
 
     /// <summary>Opens it beside the icon, or brings it to the front.</summary>
-    public void Show(RectD? at)
+    /// <param name="isQuiet">Nobody asked for it: the keyboard stays where it was.</param>
+    public void Show(RectD? at, bool isQuiet = false)
     {
         if (isClosing) return;
-        if (IsOpen) { Front(); return; }
+        if (IsOpen)
+        {
+            if (!isQuiet) Front();
+            return;
+        }
         IsOpen = true;
         leftAt = null;
         icon = at;
@@ -145,17 +163,34 @@ sealed partial class PanelWindow : Window
         // Its height is known once it is laid out, and that happens on screen: nobody sees it until it is in its place.
         Cloak(true);
         Place();
-        AppWindow.Show(true);
-        Front();
+        AppWindow.Show(!isQuiet);
+        if (isQuiet)
+        {
+            // A press that was already down is of something else.
+            wasPressed = true;
+            elsewhere.Start();
+        }
+        else Front();
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
             if (IsOpen)
             {
                 Place();
-                view.Focus(FocusState.Programmatic);
+                if (!isQuiet) view.Focus(FocusState.Programmatic);
             }
             Cloak(false);
         });
+    }
+
+    void LookElsewhere()
+    {
+        var isPressed = Win32.IsMouseDown();
+        var isNew = isPressed && !wasPressed;
+        wasPressed = isPressed;
+        if (!isNew) return;
+        Win32.GetCursorPos(out var point);
+        var (place, size) = (AppWindow.Position, AppWindow.Size);
+        if (!new RectD(place.X, place.Y, size.Width, size.Height).Contains(new PointD(point.X, point.Y))) Hide();
     }
 
     public void Hide()
@@ -164,8 +199,10 @@ sealed partial class PanelWindow : Window
         IsOpen = false;
         // A question without an answer is a no.
         dialog?.Hide();
+        elsewhere.Stop();
         view.Hidden();
         AppWindow.Hide();
+        if (!services.State.IsBusy) services.State.SeeSession();
         _ = view.FlushAsync();
     }
 
@@ -292,7 +329,7 @@ sealed partial class PanelWindow : Window
         var mark = UI.Row(6, diagonal, UI.Text("Девять · dévyat'", TextRole.Muted, 12));
         AutomationProperties.SetName(mark, "Identidad Dévyat', nueve en ruso");
         var all = UI.Column(8, icon, UI.Text("devyat", TextRole.Display, 22), mark, UI.Text("Grabador local de pantalla, audio y eventos para editar en Clipper."),
-            UI.Text($"Versión {App.Version}", TextRole.Mono), UI.Text("Windows " + Environment.OSVersion.Version.ToString(3), TextRole.Mono));
+            UI.Text($"Versión {Updates.Version}", TextRole.Mono), UI.Text("Windows " + Environment.OSVersion.Version.ToString(3), TextRole.Mono), new UpdateLine(isCentered: true).Root);
         // Only a packaged build has it (scripts/windows/package-msix.ps1).
         var notices = Path.Combine(AppContext.BaseDirectory, "ThirdParty.txt");
         if (File.Exists(notices)) all.Children.Add(UI.Button("Licencias de terceros", () => OpenNotices(notices)));

@@ -23,13 +23,14 @@ pub fn view(state: &State, revision: u64) -> Value {
             "completed": last.is_completed,
             "project": last.project.as_ref().map(project),
             "can_retitle": last.can_retitle,
+            "summary": last.summary,
         })),
         "unfinished": state
             .unfinished
             .iter()
             .map(|folder| folder.to_string_lossy())
             .collect::<Vec<_>>(),
-        "message": {"error": state.error, "notice": state.notice},
+        "message": {"error": state.error, "obstacle": state.shown_obstacle(), "notice": state.notice},
         "monitor": monitor(&state.monitor),
         "notes": state.shown_notes(),
         "scene": state.scene,

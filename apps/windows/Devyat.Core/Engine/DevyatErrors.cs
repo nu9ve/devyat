@@ -13,6 +13,21 @@ public static class DevyatErrorCodes
     public const string NeedsCut = "needs_cut";
 }
 
+/// <summary>The errors of a recording that did not start which have their fix in the panel.</summary>
+public static class RecordingObstacles
+{
+    /// <summary>The preset records a window and none is chosen.</summary>
+    public const string SourceMissing = "source_missing";
+    /// <summary>Windows does not let devyat hear the microphone.</summary>
+    public const string MicrophoneBlocked = "microphone_blocked";
+    /// <summary>The input of the preset is not connected.</summary>
+    public const string MicrophoneMissing = "microphone_missing";
+    /// <summary>There is no input at all.</summary>
+    public const string NoMicrophone = "no_microphone";
+
+    public static bool Has(string? code) => code is SourceMissing or MicrophoneBlocked or MicrophoneMissing or NoMicrophone;
+}
+
 /// <summary>What <see cref="DevyatErrorCodes.LowSpace"/> says.</summary>
 public sealed record LowSpace(long AvailableBytes, double EstimatedMinutes)
 {

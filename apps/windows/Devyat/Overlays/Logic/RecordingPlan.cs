@@ -32,6 +32,21 @@ internal sealed record RecordingStatus(RecordingPhase Phase, int Countdown, stri
 
 internal static class RecordingPlan
 {
+    /// <summary>
+    /// How many bars of the voice fit beside the time in that width, in points: all, a few or none, since a small camera frame
+    /// has less room.
+    /// </summary>
+    public static int WaveBarsIn(double room, RecordingStatus status)
+    {
+        // The edges, the beat and the time; what is beside them only sometimes.
+        var taken = 104 + (status.Text.Length > 5 ? 16 : 0) + (status.Markers > 0 ? 42 : 0) + (status.Warning is null ? 0 : 22);
+        foreach (var count in new[] { WaveBars.OfRecording, 6 })
+            if (room >= taken + count * WaveBarWidth) return count;
+        return 0;
+    }
+
+    public const double WaveBarWidth = 4;
+
     /// <summary>What is seen in this phase. A window has no guide: Clipper puts the camera over a screen.</summary>
     /// <param name="hidden">The person put the guide away until the next recording.</param>
     public static RecordingOverlayKind Kind(RecordingPhase phase, OverlayMode mode, CaptureMode capture, bool hidden) =>

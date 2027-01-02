@@ -31,7 +31,7 @@ internal sealed class NoteBubbleOverlay : IDisposable
         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
     };
     readonly BubbleFlourish flourish = new();
-    readonly NoteBars bars = new();
+    readonly WaveBars bars = new(WaveBars.OfNote, VoiceBars.NoteTop);
     readonly DispatcherQueueTimer clock, settling;
     readonly OverlayDelay closing, goodbye, settled;
 

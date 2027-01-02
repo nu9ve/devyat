@@ -94,6 +94,9 @@ pub struct Fake {
     /// What a session that closes could not make.
     pub problem: Mutex<Option<String>>,
     pub free_bytes: AtomicI64,
+    pub blocks_microphone: AtomicBool,
+    /// The ids of the inputs that are connected.
+    pub microphones: Mutex<Vec<&'static str>>,
     /// The sessions have a microphone for the notes, which hear a second and a half of it.
     pub lends_microphone: AtomicBool,
     pub started: Mutex<Vec<RecorderOptions>>,
@@ -328,12 +331,20 @@ impl Devices for Machine {
     }
 
     fn microphones(&self) -> Result<Vec<Microphone>> {
-        Ok(vec![Microphone {
-            id: "mic".to_owned(),
-            name: "Prueba".to_owned(),
-            input_channels: 1,
-            sample_rate: 48_000,
-        }])
+        let ids = lock(&self.0.microphones);
+        Ok(ids
+            .iter()
+            .map(|id| Microphone {
+                id: (*id).to_owned(),
+                name: "Prueba".to_owned(),
+                input_channels: 1,
+                sample_rate: 48_000,
+            })
+            .collect())
+    }
+
+    fn is_microphone_blocked(&self) -> bool {
+        self.0.blocks_microphone.load(SeqCst)
     }
 
     fn preview(&self, _: &RecordingPreset) -> Result<Picture> {
@@ -445,6 +456,8 @@ impl Fake {
             stop_error: Mutex::default(),
             problem: Mutex::default(),
             free_bytes: AtomicI64::new(PLENTY),
+            blocks_microphone: AtomicBool::new(false),
+            microphones: Mutex::new(vec!["mic"]),
             lends_microphone: AtomicBool::new(false),
             started: Mutex::default(),
             sessions: Mutex::default(),

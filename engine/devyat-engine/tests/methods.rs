@@ -44,7 +44,7 @@ fn the_state_has_every_key_from_the_first_answer() {
              available problem space",
         ),
         ("project", "name country preview last suggestions"),
-        ("message", "error notice"),
+        ("message", "error obstacle notice"),
         (
             "monitor",
             "running listening notes testing test_result suggested_gain_db",

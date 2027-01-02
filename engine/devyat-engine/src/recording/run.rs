@@ -1,12 +1,12 @@
 //! The thread of a recording: it counts down, opens the capture, waits for the end and closes the session.
 
-use super::text;
 use crate::app::Engine;
 use crate::devices::Session;
 use crate::lock;
 use crate::os::Awake;
 use crate::signal::wall_clock;
 use crate::state::{LastSession, Phase, State};
+use crate::summary::SessionSummary;
 use devyat_capture::clock;
 use devyat_capture::recorder::{FinishedSession, OnEvent, RecorderEvent, RecorderOptions};
 use devyat_session::{Error, RecentSession, Result, SessionProject, SessionStatus, Uuid, code};
@@ -150,6 +150,7 @@ impl Engine {
                 is_completed: false,
                 project: state.recording.project.clone(),
                 can_retitle: false,
+                summary: None,
             });
             let recording = &mut state.recording;
             recording.phase = Phase::Recording;
@@ -266,12 +267,15 @@ impl Engine {
         let is_completed = manifest.status == SessionStatus::Completed;
         let can_retitle = is_completed && self.can_retitle();
         self.shared.update(|state| {
-            // What a whole session could not derive is one of its warnings, and the notice says it.
+            // What a whole session could not derive is one of its warnings, and the summary has them.
             let failure = manifest
                 .failure
                 .clone()
                 .or(problem.filter(|_| !is_completed))
                 .or_else(|| state.recording.failure.clone());
+            let mut summary = SessionSummary::new(&manifest, state.recording.markers);
+            summary.failure.clone_from(&failure);
+            let detail = failure.clone().unwrap_or_else(|| summary.line());
             state.library.last_session_path = Some(path.clone());
             state.is_unsaved = true;
             state.last_session = Some(LastSession {
@@ -279,13 +283,13 @@ impl Engine {
                 is_completed,
                 project: manifest.project.clone(),
                 can_retitle,
+                summary: Some(summary),
             });
-            state.notice = Some(text::summary(&manifest, state.recording.markers));
             state.error = failure.clone();
             Ending {
                 path,
                 has_failed: failure.is_some(),
-                detail: failure.unwrap_or_else(|| text::detail(&manifest)),
+                detail,
             }
         })
     }
@@ -294,7 +298,7 @@ impl Engine {
         self.refresh_recovery();
         self.shared.update(|state| {
             state.recording = state.recording.ended();
-            state.error = Some(error.message.clone());
+            state.fail(&error.code, error.message.clone());
         });
         self.publish_signal();
         self.restart_monitor();

@@ -92,7 +92,7 @@ Con la app instalada:
 En QA, el tema y la sección de Configuración van al dominio `app.nu9ve.devyat.qa`, y
 `DEVYAT_QA_OPEN=settings`, `about` o `scene` abre esa ventana al arrancar, y `note` o `record` empieza una nota o una grabación (para ver la burbuja y el contador sin teclas); `record-note` graba, toma una nota de 4 s en medio y para (para ver la nota en `screen.mov`); `record-note-after` detiene primero la grabación y la nota sigue 3 s más. En Windows sirven los mismos dos, y el video es `screen.mp4`.
 
-`DEVYAT_QA_OPEN=panel` abre el panel de la barra, y `record-short` graba cinco segundos con el preset elegido y guarda; sólo en la Mac.
+`DEVYAT_QA_OPEN=panel` abre el panel de la barra, y `record-short` graba cinco segundos con el preset elegido y guarda. En Windows también.
 
 **Capturas:** [`screens.json`](../screens.json) es el catálogo de pantallas (contrato `nu9ve-screens-v1` del core); las que llevan `product` son las del sitio. Con el checkout del core:
 

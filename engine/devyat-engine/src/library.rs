@@ -132,6 +132,10 @@ impl Engine {
                 }
                 let result = change(state);
                 state.is_unsaved |= result.is_ok();
+                if result.is_ok() && state.shown_obstacle().is_some() {
+                    // It is fixed, or the next start says it again.
+                    state.error = None;
+                }
                 state.estimate_space();
                 Some(result)
             })

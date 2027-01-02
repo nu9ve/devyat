@@ -180,7 +180,7 @@ La demostración reproduce la transición sin abrir la app.
 En Moderno se abre un diafragma y en Cartel suben tiras de película. El dibujo no usa la cámara.
 Si silencias el instalador o activas Reducir movimiento, se omite esa animación.
 
-**Las versiones nuevas** se avisan solas desde la 0.6.0: como mucho una vez al día, y nunca mientras grabas, devyat pregunta a GitHub si hay una más nueva y lo dice en el panel. «Descargar…» abre la página de descargas; «Después» vuelve a avisar en tres días y «Omitir» espera a la siguiente. No manda nada tuyo ni instala por su cuenta. Se apaga en Configuración › Inicio, y «Buscar actualizaciones…», en el menú del clic derecho, pregunta en ese momento.
+**Las versiones nuevas** se avisan solas, desde la 0.6.0 en Mac y la 0.7.0.17 en Windows: como mucho una vez al día, y nunca mientras grabas, devyat pregunta a GitHub si hay una más nueva y lo dice en el panel. «Descargar…» abre la página de descargas; «Después» vuelve a avisar en tres días y «Omitir» espera a la siguiente. No manda nada tuyo ni instala por su cuenta. Se apaga en Configuración › Inicio, y «Buscar actualizaciones…», en el menú del clic derecho, pregunta en ese momento.
 
 ## Permisos
 
@@ -302,6 +302,10 @@ Privacidad y seguridad.
 | Ctrl+Mayús+0 | Abre o cierra la ventana de escena, con devyat al frente |
 
 Si otra app ya tiene un atajo, el panel lo dice.
+
+**El panel** se abre con un clic en el ícono y muestra una cosa a la vez: qué se graba, la grabación o la sesión guardada.
+Intro hace lo del botón grande. Si falta algo para grabar (la ventana, el micrófono elegido, o el micrófono apagado en
+Windows), lo dice antes de empezar con el botón que lo arregla.
 
 | Qué | Dónde |
 | --- | --- |

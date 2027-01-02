@@ -30,6 +30,7 @@ pub mod scene;
 pub mod server;
 mod signal;
 pub mod state;
+pub mod summary;
 mod timer;
 mod worker;
 

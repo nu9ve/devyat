@@ -5,6 +5,7 @@ use crate::error::{Answer, Failure, code};
 use crate::follower::Follower;
 use crate::signal::Signal;
 use crate::state::{LastSession, Phase, Shared, State};
+use crate::summary::SessionSummary;
 use crate::timer::Timer;
 use crate::worker::Worker;
 use crate::{controller, library, lights, lock, monitor, notes, nuun, preview, scene};
@@ -282,6 +283,7 @@ fn last_session(path: &Path) -> Option<LastSession> {
     Some(LastSession {
         path: path.to_path_buf(),
         is_completed: manifest.status == SessionStatus::Completed,
+        summary: Some(SessionSummary::new(&manifest, 0)),
         project: manifest.project,
         can_retitle: false,
     })

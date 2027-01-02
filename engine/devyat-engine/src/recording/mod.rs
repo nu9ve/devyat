@@ -15,7 +15,7 @@ use crate::state::{Phase, Recording, State, display};
 use devyat_capture::geometry::PixelRect;
 use devyat_events::{HotKey, Modifiers};
 use devyat_scene::Source;
-use devyat_session::{LibrarySpace, Platform, RecordingPreset, Uuid, volume_folder};
+use devyat_session::{CaptureMode, LibrarySpace, Platform, RecordingPreset, Uuid, volume_folder};
 use devyat_suite::sounds::SoundMoment;
 use serde_json::Value;
 use std::path::Path;
@@ -145,6 +145,14 @@ impl State {
         let preset = self
             .preset()
             .ok_or_else(|| Failure::new(code::NOT_FOUND, "No hay un preset elegido."))?;
+        if preset.capture_mode == CaptureMode::Window
+            && (preset.window_application_bundle_id.is_none() || preset.window_title.is_none())
+        {
+            return Err(Failure::new(
+                code::SOURCE_MISSING,
+                "Elige qué ventana grabar.",
+            ));
+        }
         preset.can_record(Platform::Windows)?;
         Ok(preset.clone())
     }
@@ -154,7 +162,8 @@ impl Engine {
     /// Starts, or says why not. It returns with the countdown or the sources still opening: how that goes is in the
     /// state.
     pub fn start_recording(self: &Arc<Self>, is_confirmed: bool) -> Answer<()> {
-        self.shared.read(State::check_start)?;
+        let preset = self.shared.read(State::check_start)?;
+        self.check_microphone(&preset)?;
         self.check_space(is_confirmed)?;
         let pending_id = Uuid::random()?;
         let (attempt, seconds, has_sounded) = self.shared.update(|state| {
@@ -192,6 +201,36 @@ impl Engine {
             self.publish_signal();
             Failure::new(code::INTERNAL, format!("No se pudo grabar: {error}."))
         })
+    }
+
+    /// Before the countdown, what would stop it after: the microphone that Windows blocks, or that is not there.
+    /// If Windows does not list them, opening it is what tells.
+    fn check_microphone(&self, preset: &RecordingPreset) -> Answer<()> {
+        if !preset.microphone_enabled {
+            return Ok(());
+        }
+        if self.devices.is_microphone_blocked() {
+            return Err(Failure::new(
+                code::MICROPHONE_BLOCKED,
+                "Windows no deja que devyat use el micrófono.",
+            ));
+        }
+        let Ok(found) = self.devices.microphones() else {
+            return Ok(());
+        };
+        if found.is_empty() {
+            return Err(Failure::new(
+                code::NO_MICROPHONE,
+                "No hay micrófono conectado.",
+            ));
+        }
+        match &preset.microphone_device_id {
+            Some(chosen) if found.iter().all(|one| one.id != *chosen) => Err(Failure::new(
+                code::MICROPHONE_MISSING,
+                "El micrófono elegido no está conectado.",
+            )),
+            _ => Ok(()),
+        }
     }
 
     /// With the volume away there is nothing to measure, and nowhere to record.
@@ -281,7 +320,7 @@ impl Engine {
             }
             // Pressed twice at once: the first one is already recording.
             if failure.code != code::BUSY {
-                state.error = Some(failure.message);
+                state.fail(&failure.code, failure.message);
             }
             false
         });

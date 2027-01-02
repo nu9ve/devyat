@@ -72,18 +72,15 @@ public sealed class DevyatState : INotifyPropertyChanged
         (nameof(IconTitle), state => state.IconTitle),
         (nameof(IconTooltip), state => state.IconTooltip),
         (nameof(Preset), state => state.Preset),
-        (nameof(SourceText), state => state.SourceText),
         (nameof(SystemAudioText), state => state.SystemAudioText),
-        (nameof(VoiceText), state => state.VoiceText),
         (nameof(InputText), state => state.InputText),
-        (nameof(MicrophoneDetail), state => state.MicrophoneDetail),
-        (nameof(SystemAudioDetail), state => state.SystemAudioDetail),
+        (nameof(Face), state => state.Face),
         (nameof(SpaceText), state => state.SpaceText),
         (nameof(IsSpaceLow), state => state.IsSpaceLow),
-        (nameof(ProjectHint), state => state.ProjectHint),
-        (nameof(RetitleText), state => state.RetitleText),
+        (nameof(RoomText), state => state.RoomText),
         (nameof(UnfinishedText), state => state.UnfinishedText),
         (nameof(ErrorText), state => state.ErrorText),
+        (nameof(Obstacle), state => state.Obstacle),
         (nameof(NoticeText), state => state.NoticeText),
     ];
 
@@ -95,6 +92,9 @@ public sealed class DevyatState : INotifyPropertyChanged
     JsonObject? raw;
     TimeSpan receivedAt;
     string? localError;
+    /// <summary>The code of <see cref="localError"/>, when it has a fix.</summary>
+    string? localObstacle;
+    bool isSessionUnseen;
     string? shortcutProblem;
     EngineException? hostProblem;
     string? recordKeys = DevyatShortcuts.Record.Text;
@@ -139,6 +139,7 @@ public sealed class DevyatState : INotifyPropertyChanged
     public bool IsBusy => Phase != RecordingPhase.Idle;
     public bool IsRecording => Phase == RecordingPhase.Recording;
     public bool IsCapturingNote => Notes.Phase == NotePhase.Capturing;
+    public PanelFace Face => IsBusy ? PanelFace.Recording : isSessionUnseen && LastSession?.Summary is not null ? PanelFace.Saved : PanelFace.Ready;
     /// <summary>A recording can start now.</summary>
     public bool CanRecord => Primary == PrimaryAction.Start;
 
@@ -240,26 +241,16 @@ public sealed class DevyatState : INotifyPropertyChanged
     /// <summary>The selected one, or a new one until there is any.</summary>
     public RecordingPreset Preset => Library.SelectedPreset ?? NoPreset;
     static readonly RecordingPreset NoPreset = new();
-    public string SourceText => DevyatText.Source(Preset);
-    public string SystemAudioText => DevyatText.SystemAudio(Preset, id => appNames.GetValueOrDefault(id));
-    public string VoiceText => DevyatText.Voice(Preset.Voice);
-    public string InputText => DevyatText.Input(Preset.Input);
-    /// <summary>Beside each level while recording.</summary>
-    public string MicrophoneDetail => Recording.MicrophoneReceived ? "mic.wav" : "esperando…";
-    public string SystemAudioDetail => Recording.SystemAudioReceived ? "screen.mp4" : "silencio";
+    public string? SystemAudioText => DevyatText.SystemAudio(Preset, id => appNames.GetValueOrDefault(id));
+    public string? InputText => DevyatText.Input(Preset.Input);
 
     // The library and the project
 
     /// <summary>Null until the engine has looked at the disk.</summary>
     public string? SpaceText => Library.Space is { } space ? DevyatText.Space(Library.OutputDisplay, space) : null;
     public bool IsSpaceLow => Library.Space?.IsLow == true;
-    /// <summary>Under the project's fields: the folder the session will have, or that it may be left empty.</summary>
-    public string ProjectHint => Project.Preview
-        ?? (IsRecording ? "Se aplica al detener; puedes escribirlo ahora o después." : "Opcional; también al grabar o después.");
-    /// <summary>The link that gives the last session a project; null when it cannot be given.</summary>
-    public string? RetitleText => Phase == RecordingPhase.Idle && LastSession is { CanRetitle: true } last
-        ? last.Project is null ? "Poner proyecto a la última sesión…" : "Cambiar proyecto de la última sesión…"
-        : null;
+    /// <summary>«Caben ≈ 31 h»; null without an estimate.</summary>
+    public string? RoomText => Library.Space is { } space && DevyatText.Room(space) is { } room ? (space.IsLow ? $"Queda poco: {room}" : $"Caben {room}") : null;
     /// <summary>Null when no recording was cut.</summary>
     public string? UnfinishedText => Unfinished.Count switch
     {
@@ -273,6 +264,8 @@ public sealed class DevyatState : INotifyPropertyChanged
     /// <summary>What went wrong: here, in the library, in the engine's words, or with the engine itself.</summary>
     public string? ErrorText => localError ?? Message.Error ?? Library.Problem
         ?? (hostProblem is { } problem ? DevyatErrors.Text(problem) : null);
+    /// <summary>What <see cref="ErrorText"/> is about, one of <see cref="RecordingObstacles"/>; null when it has no fix here.</summary>
+    public string? Obstacle => localError is null ? Message.Obstacle : localObstacle;
     /// <summary>What the person should know: the engine's notice, or a shortcut Windows did not give.</summary>
     public string? NoticeText => Message.Notice ?? shortcutProblem;
 
@@ -321,19 +314,26 @@ public sealed class DevyatState : INotifyPropertyChanged
             else changed.Add(property);
         }
         if (raw is null || changed.Contains(nameof(Recording))) receivedAt = clock();
+        // Another preset, or this one changed: what stopped the recording may be fixed, and the next one says if not.
+        if (localObstacle is not null && raw?["library"] is { } before && update.Raw["library"] is { } after
+            && !(JsonNode.DeepEquals(before["presets"], after["presets"]) && JsonNode.DeepEquals(before["selected_preset_id"], after["selected_preset_id"])))
+            localError = localObstacle = null;
         raw = update.Raw;
         Engine = next;
         hostProblem = null;
+        var happened = events.Take(next.Events, update.IsFirst);
+        if (happened.Any(one => one.Type == EngineEvent.Saved)) isSessionUnseen = true;
+        if (IsBusy) isSessionUnseen = false;
         foreach (var property in changed) Notify(property);
         if (changed.Count > 0) Notify(nameof(Engine));
         Refresh();
-        foreach (var one in events.Take(next.Events, update.IsFirst)) Happened?.Invoke(one);
+        foreach (var one in happened) Happened?.Invoke(one);
     }
 
     /// <summary>The engine is gone: nothing records any more, and the rest stays as it was until another one answers.</summary>
     public void ApplyCrash(EngineCrash crash)
     {
-        if (crash.WasRecording) localError = DevyatText.Crash(crash);
+        if (crash.WasRecording) (localError, localObstacle) = (DevyatText.Crash(crash), null);
         Disconnect();
     }
 
@@ -346,11 +346,13 @@ public sealed class DevyatState : INotifyPropertyChanged
     }
 
     /// <summary>An error of something the app asked for. The engine does not know it, so <see cref="DismissError"/> clears it.</summary>
-    public void ShowError(EngineException error) => ShowError(DevyatErrors.Text(error));
+    public void ShowError(EngineException error) => ShowError(DevyatErrors.Text(error), error.Code);
 
-    public void ShowError(string text)
+    public void ShowError(string text) => ShowError(text, null);
+
+    public void ShowError(string text, string? code)
     {
-        localError = text;
+        (localError, localObstacle) = (text, RecordingObstacles.Has(code) ? code : null);
         Refresh();
     }
 
@@ -361,7 +363,7 @@ public sealed class DevyatState : INotifyPropertyChanged
     public bool DismissError()
     {
         if (localError is null) return Message.Error is not null;
-        localError = null;
+        localError = localObstacle = null;
         Refresh();
         return false;
     }
@@ -373,6 +375,22 @@ public sealed class DevyatState : INotifyPropertyChanged
         shortcutProblem = null;
         Refresh();
         return false;
+    }
+
+    /// <summary>The panel tells the last session again. False when it is not known what it has.</summary>
+    public bool TellLastSession()
+    {
+        if (LastSession?.Summary is null) return false;
+        isSessionUnseen = true;
+        Refresh();
+        return true;
+    }
+
+    /// <summary>The panel closed, or the person goes on: the session it told is no longer news.</summary>
+    public void SeeSession()
+    {
+        isSessionUnseen = false;
+        Refresh();
     }
 
     /// <summary>What <see cref="GlobalHotKeys.Apply"/> could not register; empty clears it.</summary>

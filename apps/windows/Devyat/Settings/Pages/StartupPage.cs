@@ -14,6 +14,7 @@ public sealed class StartupPage : PageBase
 {
     readonly SwitchRow login;
     readonly NuButton openWindows;
+    readonly SwitchRow asks;
     readonly SectionCard recovery;
     readonly NuEmptyState none = new() { Message = "Ninguna sesión incompleta.", Glyph = Glyphs.Check, Compact = true };
     readonly NuButton show;
@@ -27,17 +28,22 @@ public sealed class StartupPage : PageBase
         var start = new SectionCard("Inicio",
             "Se abre en el área de notificación, sin ventanas. Restaura el proyecto pendiente y la última sesión, y detecta sesiones incompletas; una grabación interrumpida no se reinicia sola.")
             .Add(login).Add(openWindows);
+        asks = new("Avisar cuando haya una versión nueva", on => Updates.Checker.Automatic = on);
+        var versions = new SectionCard("Versiones",
+            "devyat pregunta a GitHub una vez al día, sin mandar nada tuyo, y nunca mientras grabas. No descarga ni instala por su cuenta.")
+            .Add(asks).Add(new UpdateLine().Root);
         show = UI.Button("Mostrar sesiones incompletas…", () => { if (State.Unfinished.Count > 0) Services.Shell.RevealAll(State.Unfinished); }, glyph: Glyphs.Folder);
         recovery = new SectionCard("Recuperación",
             "Las sesiones incompletas conservan sus fuentes. Usa devyat-engine voice, backup o highlights para recuperar sus archivos aparte.",
             Notes.IconButton(Glyphs.Refresh, "Buscar sesiones incompletas", () => Services.Run(client => client.RecoveryRefreshAsync())))
             .Add(none).Add(show);
-        Root = Under(start, recovery);
+        Root = Under(start, versions, recovery);
     }
 
     public override void Shown()
     {
         base.Shown();
+        asks.Set(Updates.Checker.Automatic);
         // Windows may have changed it since the last time.
         ReadLogin();
         if (State is { IsConnected: true, IsBusy: false }) Services.Run(client => client.RecoveryRefreshAsync());

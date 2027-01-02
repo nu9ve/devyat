@@ -73,6 +73,8 @@ pub struct Decibels {
 pub trait Devices: Send + Sync {
     fn sources(&self, mode: CaptureMode) -> Result<SourceLists>;
     fn microphones(&self) -> Result<Vec<Microphone>>;
+    /// The person, or whoever manages the computer, turned it off for the apps.
+    fn is_microphone_blocked(&self) -> bool;
     fn preview(&self, preset: &RecordingPreset) -> Result<Picture>;
     fn monitor(&self, preset: &RecordingPreset) -> Arc<dyn Monitor>;
     /// What this person can still write on the volume of a folder that exists.

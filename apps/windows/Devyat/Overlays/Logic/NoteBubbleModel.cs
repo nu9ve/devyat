@@ -102,10 +102,12 @@ internal sealed record NoteWords(NoteStage Stage, string Title, string Transcrip
 }
 
 /// <summary>The bars of the waveform: the newest on the right; they settle into a line while the note is saved.</summary>
-internal sealed class NoteBars
+/// <param name="top">The level that fills one, in dBFS.</param>
+internal sealed class WaveBars(int count, double top)
 {
-    public const int Count = 36;
-    readonly double[] bars = new double[Count];
+    /// <summary>In the bubble of a note, and beside the time of a recording.</summary>
+    public const int OfNote = 36, OfRecording = 14;
+    readonly double[] bars = new double[count];
 
     public IReadOnlyList<double> Values => bars;
     public bool AreAtRest => Array.TrueForAll(bars, bar => bar <= 0.001);
@@ -113,13 +115,13 @@ internal sealed class NoteBars
     /// <param name="db">Null, nothing is heard.</param>
     public void Push(double? db)
     {
-        Array.Copy(bars, 1, bars, 0, Count - 1);
-        bars[^1] = MeterMath.NoteFill(db);
+        Array.Copy(bars, 1, bars, 0, bars.Length - 1);
+        bars[^1] = VoiceBars.Fill(db, top);
     }
 
     public void Settle()
     {
-        for (var index = 0; index < Count; index++) bars[index] = bars[index] > 0.001 ? bars[index] * 0.7 : 0;
+        for (var index = 0; index < bars.Length; index++) bars[index] = bars[index] > 0.001 ? bars[index] * 0.7 : 0;
     }
 
     public void Clear() => Array.Clear(bars);

@@ -7,9 +7,9 @@ using Devyat.Core;
 namespace Devyat.Platform;
 
 /// <summary>
-/// The sounds of <see cref="DevyatSounds"/> with the suite's preferences (nu9ve-sound-v1): on by default, one switch away
-/// from quiet, and with the voice of the skin. While the suite records, also with «Sonidos mientras se graba» (§7).
-/// In the interface's thread. QA never sounds.
+/// The sounds of <see cref="DevyatSounds"/> with the suite's preferences (nu9ve-sound-v1): the core's <see cref="AppSounds"/>
+/// with where devyat keeps its settings and what it knows of the moment. While the suite records, also with «Sonidos mientras
+/// se graba» (§7), which the engine keeps. In the interface's thread. QA never sounds.
 /// </summary>
 public static class Sounds
 {
@@ -19,66 +19,56 @@ public static class Sounds
     /// </summary>
     const string File = "sound.json", NoticeFile = "sound-notice.txt";
 
-    static NuSoundPlayer? player;
-    static InterfaceSounds? sounds;
-    static SoundSettings settings = SoundSettings.Default;
+    static SoundSettings saved = SoundSettings.Default;
     static DevyatState? state;
-    static ThemeSkin? skin;
+    static AppSounds? app;
+    static AppSoundsPlayer? player;
 
-    /// <summary>The person changed something of the sounds, wherever it was.</summary>
+    /// <summary>The person changed something of the sounds, wherever it was, or the first one sounded.</summary>
     public static event Action? Changed;
 
     /// <summary>The line «Los sonidos de la interfaz están encendidos» (§7), from the first sound ever until it is closed.</summary>
-    public static bool ShowsNotice { get; private set; }
+    public static bool ShowsNotice => app?.ShowsNotice == true;
 
     /// <summary>A page plays a note or a sample.</summary>
     public static bool IsPlaying { get; set; }
 
-    /// <summary>Stored at once. The page of Configuración writes it whole.</summary>
-    public static SoundSettings Settings
-    {
-        get => settings;
-        set
-        {
-            if (settings == value) return;
-            settings = value;
-            Storage.Write(File, value.ToCanonicalString());
-            Changed?.Invoke();
-        }
-    }
+    public static SoundSettings Settings => app?.Settings ?? saved;
 
-    public static bool IsMuted
-    {
-        get => !settings.Enabled;
-        set => Settings = settings with { Enabled = !value };
-    }
+    /// <summary>Stored at once.</summary>
+    public static void Change(Func<SoundSettings, SoundSettings> edit) => app?.Change(edit);
+
+    public static bool IsMuted => !Settings.Enabled;
+    public static void ToggleMuted() => app?.ToggleMuted();
+    public static void Mute() => app?.Mute();
+    public static void CloseNotice() => app?.DismissNotice();
 
     /// <summary>After <see cref="ThemeService.Install"/>, once.</summary>
     /// <param name="now">What the engine says of who records.</param>
     public static void Install(DevyatState now)
     {
-        if (Storage.Read(File) is { } saved) settings = SoundSettings.Read(saved);
-        if (Storage.IsQa || player is not null) return;
-        // A build without the pack of files (build\sounds): there is nothing to play nor to tell.
-        var pack = Path.Combine(AppContext.BaseDirectory, "Assets", "sounds");
-        if (!Directory.Exists(pack)) return;
+        if (app is not null) return;
         state = now;
-        skin = ThemeService.Current.Roles.Skin;
-        player = new NuSoundPlayer(NuSoundPlayer.Folder(pack));
-        sounds = new InterfaceSounds(player, Voice(), settings, SoundContext.Calm, noticeShown: Storage.Read(NoticeFile) is not null);
-        sounds.FirstSound += (_, _) =>
+        if (Storage.Read(File) is { } text) saved = SoundSettings.Read(text);
+        app = new AppSounds(new SoundSource
         {
-            Storage.Write(NoticeFile, "1");
-            ShowsNotice = true;
-            Changed?.Invoke();
-        };
-        ThemeService.Current.Changed += OnTheme;
+            Settings = () => saved with { WhileRecording = DevyatSounds.Policy(now.Settings) },
+            Save = Save,
+            Look = AppSoundsPlayer.Look,
+            Moment = Moment,
+            NoticeShown = () => Storage.Read(NoticeFile) is not null,
+            KeepNoticeShown = () => Storage.Write(NoticeFile, "1"),
+        });
+        app.Changed += () => Changed?.Invoke();
+        app.NoticeChanged += () => Changed?.Invoke();
+        // Without the pack of files (build\sounds) there is nothing to play nor to tell.
+        player = AppSoundsPlayer.Attach(app);
     }
 
-    public static void CloseNotice()
+    public static void Uninstall()
     {
-        ShowsNotice = false;
-        Changed?.Invoke();
+        player?.Dispose();
+        player = null;
     }
 
     /// <summary>
@@ -98,31 +88,22 @@ public static class Sounds
 
     static void Play(SoundCue signal, bool isRecording)
     {
-        if (sounds is null || state is null) return;
-        sounds.Settings = settings with { WhileRecording = DevyatSounds.Policy(state.Settings) };
-        // devyat lives in the notification area: what it does sounds with another app in front, as in the Mac.
-        sounds.Context = new SoundContext(Active: true, SoundSystem.SystemEffects(), isRecording, IsPlaying || state.Monitor.Testing, SoundSystem.ScreenReader());
-        sounds.Play(signal);
+        if (app is null || state is null) return;
+        // The engine keeps this one, and it may have changed since.
+        if (app.Settings.WhileRecording != DevyatSounds.Policy(state.Settings)) app.Reread();
+        app.Play(signal, adjusting: moment => moment with { Recording = isRecording });
     }
 
-    public static void Uninstall()
+    static void Save(SoundSettings next)
     {
-        ThemeService.Current.Changed -= OnTheme;
-        sounds = null;
-        player?.Dispose();
-        player = null;
+        saved = next;
+        Storage.Write(File, next.ToCanonicalString());
     }
 
-    static void OnTheme(bool _)
-    {
-        if (sounds is null) return;
-        sounds.Theme = Voice();
-        var now = ThemeService.Current.Roles.Skin;
-        if (now == skin) return;
-        // Another skin says so in its own voice (§3).
-        skin = now;
-        Play(new SoundCue(SoundCueKind.SpaceEntered));
-    }
-
-    static SoundTheme? Voice() => SoundVoices.ForSkin(ThemeService.Current.Roles.Skin, ThemeService.Current.Roles.Dark);
+    /// <summary>
+    /// devyat lives in the notification area: what it does sounds with another app in front, as in the Mac. Another skin says
+    /// so in its own voice (§3), but not inside a video.
+    /// </summary>
+    static SoundContext Moment() => new(Active: true, SoundSystem.SystemEffects(),
+        state is { Recording: { HearsDevyat: true } or { WantsQuiet: true } }, IsPlaying || state?.Monitor.Testing == true, SoundSystem.ScreenReader());
 }

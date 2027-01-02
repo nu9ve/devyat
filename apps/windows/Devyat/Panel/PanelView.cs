@@ -1,9 +1,5 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
-using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
-using Nu9ve.Theme;
-using Nu9ve.WinUI;
 using Nu9ve.WinUI.Controls;
 using Devyat.Core;
 using Devyat.Platform;
@@ -13,9 +9,9 @@ using System.ComponentModel;
 namespace Devyat.IconPanel;
 
 /// <summary>
-/// What the panel shows, the Mac's in its order (<c>RecorderMenu</c> of <c>Views.swift</c>): the state and the main button,
-/// what is going to be recorded, the project, the messages, the notes and the way to the rest. It reads
-/// <see cref="DevyatState"/> while it is on screen and holds nothing of its own but what somebody is typing.
+/// What the panel shows, one thing at a time as the Mac's (<c>Panel.swift</c>): what to record, the recording, and the session
+/// just saved (<see cref="DevyatState.Face"/>). It reads <see cref="DevyatState"/> while it is on screen and holds nothing of
+/// its own but what somebody is typing.
 /// </summary>
 sealed class PanelView
 {
@@ -27,41 +23,14 @@ sealed class PanelView
     readonly RecentNotes notes;
     readonly PresetEditor editor;
     readonly SourcesList sources;
-
-    readonly FontIcon phaseIcon = UI.Icon("\uE7C8", 16);
-    readonly TextBlock phase = UI.Text("", TextRole.Heading, 15);
-    readonly TextBlock clock = UI.Text("", TextRole.Heading, 15);
-    readonly ComboBox presets = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    readonly TextBlock source = UI.Text("", TextRole.Muted, 13);
+    readonly ProblemPart readyProblem, savedProblem;
     readonly ProjectFields project;
-    readonly CheckBox systemAudio = new() { Content = "Audio de la computadora", MinHeight = 0 };
-    readonly TextBlock systemAudioDetail = UI.Text("", TextRole.Muted, 12);
-    readonly CheckBox microphone = new() { MinHeight = 0 };
-    readonly ComboBox devices = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    readonly TextBlock voice = UI.Text("", TextRole.Muted, 12);
-    readonly TextBlock input = UI.Text("", TextRole.Muted, 12);
-    readonly LevelRow voiceLevel = new("Voz");
-    readonly LevelRow systemLevel = new("Computadora");
-    readonly StackPanel levels;
-    readonly StackPanel issues = UI.Column(6);
-    readonly NuBanner error = new() { Role = BannerRole.Danger, CanClose = true, Visibility = Visibility.Collapsed };
-    readonly NuBanner notice = new() { Role = BannerRole.Info, CanClose = true, Visibility = Visibility.Collapsed };
-    readonly NuButton reset;
-    readonly NuButton start;
-    readonly NuButton stop;
-    readonly NuButton marker;
-    readonly TextBlock hint = UI.Text("", TextRole.Muted, 12);
-    readonly FontIcon spaceIcon = UI.Icon("\uEDA2", 12, "muted");
-    readonly TextBlock space = UI.Text("", TextRole.Muted, 12);
-    readonly FrameworkElement spaceRow;
     readonly NotesSection notesSection;
-    readonly NuButton reveal;
-    readonly NuButton unfinished;
-
-    IDisposable? listening;
-    IReadOnlyList<string> shownIssues = [];
-    string shownPresets = "", shownDevices = "";
-    bool isOnScreen, isWriting, isQueued;
+    readonly ReadyFace ready;
+    readonly RecordingFace recording;
+    readonly SavedFace saved;
+    PanelFace? face;
+    bool isOnScreen, isQueued;
 
     public PanelView(AppServices services, RecentNotes notes, ITrayActions actions, Action askRetitle)
     {
@@ -69,63 +38,14 @@ sealed class PanelView
         this.notes = notes;
         editor = PresetEditor.Of(services);
         sources = SourcesList.Of(services);
-        project = new ProjectFields(services, askRetitle);
+        project = new ProjectFields(services);
         notesSection = new NotesSection(services, notes, actions);
-        var shell = services.Shell;
-
-        phase.TextWrapping = clock.TextWrapping = TextWrapping.NoWrap;
-        AutomationProperties.SetLiveSetting(phase, AutomationLiveSetting.Polite);
-        Named(presets, "Preset");
-        presets.SelectionChanged += (_, _) =>
-        {
-            if (!isWriting && presets.SelectedItem is ComboBoxItem { Tag: string id } && id != services.State.Library.SelectedPresetId)
-                editor.Then(client => client.PresetSelectAsync(id));
-        };
-        source.MaxLines = systemAudioDetail.MaxLines = 2;
-        source.TextTrimming = systemAudioDetail.TextTrimming = TextTrimming.CharacterEllipsis;
-        Named(systemAudio, "Audio de la computadora");
-        systemAudio.Click += (_, _) => editor.Edit(preset => preset with { SystemAudioEnabled = systemAudio.IsChecked == true });
-        microphone.Click += (_, _) => editor.Edit(preset => preset with { MicrophoneEnabled = microphone.IsChecked == true });
-        Named(devices, "Micrófono");
-        devices.SelectionChanged += (_, _) =>
-        {
-            if (isWriting || devices.SelectedItem is not ComboBoxItem { Tag: string id }) return;
-            var chosen = id.Length == 0 ? null : id;
-            if (chosen != editor.Preset.MicrophoneId) editor.Edit(preset => preset with { MicrophoneId = chosen });
-        };
-        foreach (Control one in new Control[] { presets, systemAudio, microphone, devices }) one.FontFamily = ThemeService.Current.UiFont;
-
-        levels = UI.Column(6, voiceLevel.Root, systemLevel.Root);
-        error.Closed += (_, _) => Dismiss(isError: true);
-        error.ActionInvoked += (_, _) => services.Host.RetryNow();
-        notice.Closed += (_, _) => Dismiss(isError: false);
-        reset = UI.Button("Restablecer presets conservando copia", () => services.Run(client => client.LibraryResetPresetsAsync()));
-        start = Wide(UI.Button("Grabar", () => shell.TogglePrimary(ActionSources.Panel), prominent: true));
-        stop = Wide(UI.Button("Detener y guardar", () => shell.TogglePrimary(ActionSources.Panel), destructive: true));
-        marker = Wide(UI.Button("Poner marcador", () => services.Run(client => client.MarkerAddAsync(ActionSources.Panel))));
-        space.TextWrapping = TextWrapping.NoWrap;
-        space.TextTrimming = TextTrimming.CharacterEllipsis;
-        spaceRow = UI.Columns((spaceIcon, GridLength.Auto), (space, new GridLength(1, GridUnitType.Star)));
-        ((Grid)spaceRow).ColumnSpacing = 6;
-        reveal = UI.Button("Mostrar sesión", () => shell.Reveal(services.State.LastSession?.Path ?? ""));
-        reveal.HorizontalAlignment = HorizontalAlignment.Right;
-        unfinished = Wide(UI.Button("Revisar sesiones incompletas…", RevealUnfinished));
-
-        clock.HorizontalAlignment = HorizontalAlignment.Right;
-        Root = UI.Column(12,
-            UI.Columns((UI.Row(8, phaseIcon, phase), new GridLength(1, GridUnitType.Star)), (clock, GridLength.Auto)),
-            UI.Column(6, presets, source),
-            project.Root,
-            UI.Column(6, systemAudio, systemAudioDetail, microphone, devices, voice, input),
-            levels, issues, error, notice, reset,
-            UI.Column(6, start, stop, marker, hint, spaceRow),
-            UI.Rule(),
-            notesSection.Root,
-            UI.Rule(),
-            UI.Columns((UI.Button("Configuración…", () => shell.OpenSettings()), GridLength.Auto), (reveal, new GridLength(1, GridUnitType.Star))),
-            unfinished,
-            UI.Button("Salir de devyat", shell.Quit));
-        Root.Padding = new Thickness(16);
+        readyProblem = new(services);
+        savedProblem = new(services);
+        ready = new(services, readyProblem);
+        recording = new(services);
+        saved = new(services, savedProblem, askRetitle);
+        Root = new StackPanel { Padding = new Thickness(20), Children = { ready.Root, recording.Root, saved.Root } };
         Update(isOpening: true);
     }
 
@@ -168,17 +88,21 @@ sealed class PanelView
         editor.Changed -= Queue;
         sources.Changed -= Queue;
         notes.Changed -= notesSection.Fill;
-        Listen(false);
+        recording.Rest();
     }
 
     public Task FlushAsync() => project.FlushAsync();
 
-    /// <summary>The main button, or the first thing that can be used.</summary>
-    public void Focus(FocusState how)
+    /// <summary>The main button of the face.</summary>
+    Control Main => face switch { PanelFace.Recording => recording.Main, PanelFace.Saved => saved.Main, _ => ready.Main };
+
+    public void Focus(FocusState how) => Main.Focus(how);
+
+    /// <summary>Enter, where no control takes it.</summary>
+    public void Press()
     {
-        if (start is { Visibility: Visibility.Visible, IsEnabled: true }) start.Focus(how);
-        else if (stop is { Visibility: Visibility.Visible, IsEnabled: true }) stop.Focus(how);
-        else reveal.Focus(how);
+        if (face == PanelFace.Saved) services.Shell.Reveal(services.State.LastSession?.Path ?? "");
+        else services.Shell.TogglePrimary(ActionSources.Panel);
     }
 
     void OnState(object? sender, PropertyChangedEventArgs change) => Queue();
@@ -197,203 +121,29 @@ sealed class PanelView
     void Update(bool isOpening)
     {
         var state = services.State;
-        isWriting = true;
-        try
-        {
-            if (phase.Text != state.PhaseText)
-            {
-                phase.Text = state.PhaseText;
-                if (!isOpening) Announce(phase);
-            }
-            phaseIcon.Foreground = ThemeService.Current.Brush(state.IsRecording ? "danger" : "ink");
-            Write(clock, state.PanelClock);
-            AutomationProperties.SetName(clock, state.Phase == RecordingPhase.Countdown ? $"Empieza en {state.PanelClock} s" : $"Tiempo grabado: {state.PanelClock}");
-            UpdatePreset(state);
-            project.Update(isOpening);
-            UpdateLevels(state);
-            UpdateMessages(state, isOpening);
-            UpdateButtons(state);
-            notesSection.Update();
-        }
-        finally { isWriting = false; }
+        var isAnother = face != state.Face;
+        if (isAnother) Turn(state.Face);
+        ready.Update(state, isOpening || face != PanelFace.Ready);
+        recording.Update(state, isOnScreen && face == PanelFace.Recording, isOpening);
+        saved.Update(state, isOpening || face != PanelFace.Saved);
+        readyProblem.Update(isOpening || face != PanelFace.Ready);
+        savedProblem.Update(isOpening || face != PanelFace.Saved);
+        project.Update(isOpening);
+        notesSection.Update();
+        // What had the keyboard is not there any more.
+        if (isAnother && isOnScreen && !isOpening) Focus(FocusState.Programmatic);
     }
 
-    void UpdatePreset(DevyatState state)
+    void Turn(PanelFace next)
     {
-        var library = state.Library;
-        var names = string.Join('\n', library.Presets.Select(one => $"{one.Id}\t{one.Name}"));
-        if (names != shownPresets)
-        {
-            shownPresets = names;
-            presets.Items.Clear();
-            foreach (var one in library.Presets) presets.Items.Add(new ComboBoxItem { Content = one.Name, Tag = one.Id });
-        }
-        Select(presets, library.SelectedPresetId);
-        presets.IsEnabled = editor.CanEdit && presets.Items.Count > 0;
-        Write(source, state.SourceText);
-
-        var preset = editor.Preset;
-        systemAudio.IsChecked = preset.SystemAudioEnabled;
-        Write(systemAudioDetail, preset.SystemAudioEnabled ? state.SystemAudioText : null);
-        microphone.IsChecked = preset.MicrophoneEnabled;
-        var title = $"Micrófono · {(preset.MicrophonePurpose == MicrophonePurpose.SyncReference ? "referencia de sync" : "voz")}";
-        if (microphone.Content as string != title)
-        {
-            microphone.Content = title;
-            Named(microphone, title);
-        }
-        UpdateDevices(preset);
-        Write(voice, preset.MicrophoneEnabled ? state.VoiceText : null);
-        Write(input, state.InputText);
-        systemAudio.IsEnabled = microphone.IsEnabled = devices.IsEnabled = editor.CanEdit;
+        face = next;
+        PanelUI.Show(ready.Root, next == PanelFace.Ready);
+        PanelUI.Show(recording.Root, next == PanelFace.Recording);
+        PanelUI.Show(saved.Root, next == PanelFace.Saved);
+        if (next == PanelFace.Saved) return;
+        // The project and the notes are the same in both: what is being typed goes along.
+        var (from, to) = next == PanelFace.Recording ? (ready.Places, recording.Places) : (recording.Places, ready.Places);
+        from.Project.Child = from.Note.Child = null;
+        (to.Project.Child, to.Note.Child) = (project.Root, notesSection.Root);
     }
-
-    void UpdateDevices(RecordingPreset preset)
-    {
-        var choices = new List<(string Id, string Name)> { ("", "Predeterminado del sistema") };
-        var known = sources.Current.Microphones;
-        if (preset.MicrophoneId is { Length: > 0 } saved && known.All(one => one.Id != saved))
-            choices.Add((saved, sources.IsLoading ? "Entrada guardada" : "Entrada guardada · no disponible"));
-        choices.AddRange(known.Select(one => (one.Id, one.Name)));
-        var names = string.Join('\n', choices.Select(one => $"{one.Id}\t{one.Name}"));
-        if (names != shownDevices)
-        {
-            shownDevices = names;
-            devices.Items.Clear();
-            foreach (var (id, name) in choices) devices.Items.Add(new ComboBoxItem { Content = name, Tag = id });
-        }
-        Select(devices, preset.MicrophoneId ?? "");
-        Show(devices, preset.MicrophoneEnabled);
-    }
-
-    void UpdateLevels(DevyatState state)
-    {
-        var preset = state.Preset;
-        Show(voiceLevel.Root, preset.MicrophoneEnabled);
-        Show(systemLevel.Root, preset.SystemAudioEnabled);
-        voiceLevel.Detail = state.MicrophoneDetail;
-        systemLevel.Detail = state.SystemAudioDetail;
-        var isMeasuring = state.IsRecording && (preset.MicrophoneEnabled || preset.SystemAudioEnabled);
-        Show(levels, isMeasuring);
-        Listen(isMeasuring && isOnScreen);
-    }
-
-    /// <summary>The engine sends the levels only while somebody looks at them.</summary>
-    void Listen(bool on)
-    {
-        if (on == listening is not null) return;
-        if (on)
-        {
-            listening = services.Levels.Subscribe(now =>
-            {
-                voiceLevel.Push(now.MicrophoneDb);
-                systemLevel.Push(now.SystemDb);
-            });
-            return;
-        }
-        listening?.Dispose();
-        listening = null;
-        voiceLevel.Push(null);
-        systemLevel.Push(null);
-    }
-
-    void UpdateMessages(DevyatState state, bool isOpening)
-    {
-        IReadOnlyList<string> found = state.IsBusy ? state.Recording.Issues : [];
-        if (!found.SequenceEqual(shownIssues))
-        {
-            shownIssues = [.. found];
-            issues.Children.Clear();
-            foreach (var one in found) issues.Children.Add(new NuBanner { Role = BannerRole.Warning, Message = one });
-        }
-        Show(issues, found.Count > 0);
-        error.ActionTitle = !state.IsConnected && services.Host.Status.Phase == EngineHostPhase.Waiting ? "Reintentar" : null;
-        Tell(error, state.ErrorText, isOpening);
-        Tell(notice, state.NoticeText, isOpening);
-        Show(reset, state is { IsConnected: true, Library.Available: false });
-    }
-
-    static void Tell(NuBanner banner, string? message, bool isOpening)
-    {
-        Show(banner, message is not null);
-        if (message is null || banner.Message == message) return;
-        banner.Message = message;
-        if (!isOpening) banner.Announce();
-    }
-
-    void Dismiss(bool isError)
-    {
-        var state = services.State;
-        if (isError ? state.DismissError() : state.DismissNotice()) services.Run(client => client.MessageDismissAsync(isError));
-    }
-
-    void UpdateButtons(DevyatState state)
-    {
-        var stops = state.Phase == RecordingPhase.Recording;
-        var hadFocus = start.FocusState != FocusState.Unfocused || stop.FocusState != FocusState.Unfocused;
-        var shown = stops ? stop : start;
-        Show(stop, stops);
-        Show(start, !stops);
-        Name(shown, state.PrimaryText);
-        shown.IsEnabled = state.Primary != PrimaryAction.None;
-        if (hadFocus && shown.FocusState == FocusState.Unfocused) shown.Focus(FocusState.Programmatic);
-        Show(marker, stops);
-        Name(marker, state.MarkerMenuText);
-        Write(hint, state.RecordKeys is { } keys ? $"{keys} inicia y detiene · grabando, un clic en el ícono detiene" : "Grabando, un clic en el ícono detiene");
-        Show(spaceRow, state.SpaceText is not null);
-        if (state.SpaceText is { } text && space.Text != text)
-        {
-            space.Text = text;
-            ToolTipService.SetToolTip(space, text);
-        }
-        var tone = ThemeService.Current.Brush(state.IsSpaceLow ? "warning" : "muted");
-        spaceIcon.Glyph = state.IsSpaceLow ? "\uE7BA" : "\uEDA2";
-        spaceIcon.Foreground = space.Foreground = tone;
-        AutomationProperties.SetName(space, state.IsSpaceLow ? $"Poco espacio: {space.Text}" : space.Text);
-        reveal.IsEnabled = state.LastSession is not null;
-        Show(unfinished, state.UnfinishedText is not null);
-        if (state.UnfinishedText is { } cut) Name(unfinished, cut);
-    }
-
-    void RevealUnfinished()
-    {
-        if (services.State.Unfinished.Count > 0) services.Shell.RevealAll(services.State.Unfinished);
-    }
-
-    // Small things
-
-    static void Select(ComboBox box, string? id)
-    {
-        var item = box.Items.OfType<ComboBoxItem>().FirstOrDefault(one => one.Tag as string == id);
-        if (!ReferenceEquals(box.SelectedItem, item)) box.SelectedItem = item;
-    }
-
-    static NuButton Wide(NuButton button)
-    {
-        button.HorizontalAlignment = HorizontalAlignment.Stretch;
-        return button;
-    }
-
-    static void Name(NuButton button, string text)
-    {
-        if (button.Content is not TextBlock label || label.Text == text) return;
-        label.Text = text;
-        Named(button, text);
-        ToolTipService.SetToolTip(button, text);
-    }
-
-    static void Named(DependencyObject element, string name) => AutomationProperties.SetName(element, name);
-
-    static void Show(UIElement element, bool isShown) => element.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
-
-    /// <summary>The text of a line, which is not there without one.</summary>
-    internal static void Write(TextBlock line, string? text)
-    {
-        if (line.Text != (text ?? "")) line.Text = text ?? "";
-        Show(line, !string.IsNullOrEmpty(text));
-    }
-
-    static void Announce(UIElement element) =>
-        (FrameworkElementAutomationPeer.FromElement(element) ?? FrameworkElementAutomationPeer.CreatePeerForElement(element))?
-            .RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 }

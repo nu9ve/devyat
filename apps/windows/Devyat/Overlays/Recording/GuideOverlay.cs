@@ -114,6 +114,9 @@ internal sealed class GuideOverlay : IDisposable
         settle.Stop();
     }
 
+    /// <summary>The voice, beside the time.</summary>
+    public void Hear(IReadOnlyList<double>? levels) => pill?.Hear(levels);
+
     /// <summary>Over the softened screen of a note.</summary>
     public void Raise() => window.Raise();
 
@@ -297,7 +300,7 @@ internal sealed class GuideOverlay : IDisposable
 
         pill?.Rest();
         outline?.Rest();
-        pill = new StatusPill(() => services.Run(client => client.RecordingCancelCountdownAsync()));
+        pill = new StatusPill(() => services.Run(client => client.RecordingCancelCountdownAsync()), points.Width - 20);
         pill.Update(now);
         outline = null;
         UIElement body = place.IsCard ? Card(look, on, points) : Frame(look, on, place.Radius / Scale, points);

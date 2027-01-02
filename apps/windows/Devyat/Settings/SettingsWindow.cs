@@ -410,7 +410,7 @@ public sealed partial class SettingsWindow : Window
         var banner = new NuBanner { Role = BannerRole.Info, Message = "Los sonidos de la interfaz están encendidos", ActionTitle = "Silenciar", CanClose = true };
         banner.ActionInvoked += (_, _) =>
         {
-            Sounds.IsMuted = true;
+            Sounds.Mute();
             Sounds.CloseNotice();
         };
         banner.Closed += (_, _) => Sounds.CloseNotice();
@@ -422,12 +422,14 @@ public sealed partial class SettingsWindow : Window
     {
         if (text is null) return;
         var banner = new NuBanner { Role = role, Message = text, CanClose = true };
-        banner.Closed += (_, _) =>
-        {
-            var isOfEngine = isError ? services.State.DismissError() : services.State.DismissNotice();
-            if (isOfEngine) services.Run(client => client.MessageDismissAsync(isError));
-        };
+        banner.Closed += (_, _) => services.DismissMessage(isError);
         messages.Children.Add(banner);
+        if (isError && RecordingRemedies.Of(services) is { Count: > 0 } remedies)
+        {
+            var row = UI.Row(8, [.. remedies.Select(remedy => UI.Button(remedy.Title, remedy.Run))]);
+            row.Margin = new Thickness(0, 8, 0, 0);
+            messages.Children.Add(row);
+        }
         banner.Announce();
     }
 

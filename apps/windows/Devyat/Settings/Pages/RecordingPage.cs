@@ -14,8 +14,6 @@ namespace Devyat.Settings.Pages;
 /// <summary>Grabación: the presets, what is recorded, what is on the screen meanwhile, the views, and a picture of all of it.</summary>
 public sealed class RecordingPage : PageBase
 {
-    /// <summary>In the lists: the main display or no window, and a saved one that is not there now.</summary>
-    const string Default = "", Saved = "__saved";
     /// <summary>After a change, before another picture is taken.</summary>
     static readonly TimeSpan PreviewPause = TimeSpan.FromMilliseconds(400);
     /// <summary>Between two pictures while nothing changes.</summary>
@@ -82,8 +80,8 @@ public sealed class RecordingPage : PageBase
             Preset.Edit(preset => preset with { CaptureMode = chosen });
             Sources.Refresh();
         }, [(CaptureMode.Display, "Pantalla"), (CaptureMode.Window, "Ventana"), (CaptureMode.Region, "Región")]);
-        display = new("Pantalla", ChooseSource);
-        window = new("Ventana", ChooseSource);
+        display = new("Pantalla", Sources.Choose);
+        window = new("Ventana", Sources.Choose);
         x = new("X", 0, 100_000, value => EditRegion(area => area with { X = value }));
         y = new("Y", 0, 100_000, value => EditRegion(area => area with { Y = value }));
         width = new("Ancho", 16, 100_000, value => EditRegion(area => area with { Width = value }));
@@ -217,13 +215,6 @@ public sealed class RecordingPage : PageBase
 
     // What is recorded
 
-    void ChooseSource(string id)
-    {
-        if (id == Saved) return;
-        var source = Sources.Current.Sources.Concat(Sources.Current.Displays).FirstOrDefault(each => each.Id == id);
-        Preset.Edit(preset => preset.WithSource(source));
-    }
-
     void ShowSources(RecordingPreset preset)
     {
         var isWindow = preset.CaptureMode == CaptureMode.Window;
@@ -232,18 +223,8 @@ public sealed class RecordingPage : PageBase
         reload.IsEnabled = !Sources.IsLoading;
         screen.IsLoading = Sources.IsLoading;
 
-        var isKnown = isWindow ? Sources.Mode == CaptureMode.Window : Sources.Mode is not null;
-        IReadOnlyList<SourceChoice> list = !isKnown ? [] : isWindow ? Sources.Current.Sources : Sources.Current.Displays;
-        var options = new List<(string, string)> { (Default, isWindow ? "Seleccionar ventana…" : "Pantalla principal") };
-        var hasChoice = isWindow ? preset.WindowAppId is not null : preset.DisplayId is not null;
-        var chosen = list.FirstOrDefault(source => source.IsOf(preset));
-        if (hasChoice && chosen is null)
-        {
-            var saved = !isWindow ? "Pantalla guardada" : preset.WindowTitle is { Length: > 0 } title ? title : "Ventana guardada";
-            options.Add((Saved, !isKnown ? saved : saved + (isWindow ? " · no está abierta" : " · no está conectada")));
-        }
-        options.AddRange(list.Select(source => (source.Id, source.Label)));
-        (isWindow ? window : display).Set(options, chosen?.Id ?? (hasChoice ? Saved : Default));
+        var (options, chosen) = Sources.Choices(preset);
+        (isWindow ? window : display).Set(options, chosen);
         ShowOthers(preset);
     }
 

@@ -9,35 +9,27 @@ using Devyat.Platform;
 
 namespace Devyat.IconPanel;
 
-/// <summary>The voice notes in the panel: take or end one, what it hears, and the last three.</summary>
+/// <summary>The voice notes in the panel: take or end one, what it hears, and the last one. The others are in the menu of the icon.</summary>
 sealed class NotesSection
 {
-    const int Shown = 3;
-
     readonly AppServices services;
     readonly RecentNotes notes;
     readonly ITrayActions actions;
-    readonly NuButton take;
-    readonly TextBlock takeText;
-    readonly TextBlock hint;
+    readonly PanelButton take;
     readonly TextBlock words = UI.Text("", TextRole.Muted, 12);
     readonly TextBlock problem = UI.Colored("", "danger", 12);
-    readonly StackPanel list = UI.Column(6);
+    readonly Border last = new();
 
     public NotesSection(AppServices services, RecentNotes notes, ITrayActions actions)
     {
         this.services = services;
         this.notes = notes;
         this.actions = actions;
-        take = UI.Button("Nota de voz", actions.ToggleNote, glyph: "\uE720");
-        takeText = (TextBlock)((StackPanel)take.Content).Children[1];
+        take = new("Nota de voz", actions.ToggleNote);
         words.MaxLines = 3;
         words.TextTrimming = TextTrimming.CharacterEllipsis;
         AutomationProperties.SetLiveSetting(words, AutomationLiveSetting.Polite);
-        hint = UI.Text("", TextRole.Muted, 12);
-        hint.TextAlignment = TextAlignment.Right;
-        hint.VerticalAlignment = VerticalAlignment.Center;
-        Root = UI.Column(6, UI.Columns((take, GridLength.Auto), (hint, new GridLength(1, GridUnitType.Star))), words, problem, list);
+        Root = UI.Column(8, take.Root, words, problem, last);
         Fill();
     }
 
@@ -47,19 +39,14 @@ sealed class NotesSection
     {
         var state = services.State;
         var now = state.Notes;
-        take.IsEnabled = state.CanToggleNote;
-        hint.Text = services.NoteKeys is { } keys ? $"{keys}: toca o mantén" : "";
-        var title = state.IsCapturingNote ? "Terminar nota" : "Nota de voz";
-        if (takeText.Text != title)
-        {
-            takeText.Text = title;
-            AutomationProperties.SetName(take, title);
-            ToolTipService.SetToolTip(take, title);
-        }
-        PanelView.Write(words, !state.IsCapturingNote ? now.Status
+        take.Root.IsEnabled = state.CanToggleNote;
+        take.Title = state.IsCapturingNote ? "Terminar nota" : "Nota de voz";
+        take.Keys = services.NoteKeys;
+        ToolTipService.SetToolTip(take.Root, services.NoteKeys is { } keys ? $"{keys}: toca, o mantén mientras hablas" : null);
+        PanelUI.Write(words, !state.IsCapturingNote ? now.Status
             : now.LiveText.Length > 0 ? $"«{Tail(now.LiveText)}»"
             : now.GetsText ? "Grabando. El texto llega al guardarla." : "Grabando sin transcripción");
-        PanelView.Write(problem, now.Problem);
+        PanelUI.Write(problem, now.Problem);
     }
 
     /// <summary>The end of what it hears is what somebody wants to check.</summary>
@@ -71,12 +58,11 @@ sealed class NotesSection
         return "…" + text[(char.IsLowSurrogate(text[start]) ? start + 1 : start)..].TrimStart();
     }
 
-    /// <summary>The list again, when the notes changed.</summary>
+    /// <summary>The last one again, when the notes changed.</summary>
     public void Fill()
     {
-        list.Children.Clear();
-        foreach (var note in notes.Items.Take(Shown)) list.Children.Add(Row(note));
-        list.Visibility = list.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        last.Child = notes.Items.Count > 0 ? Row(notes.Items[0]) : null;
+        PanelUI.Show(last, last.Child is not null);
     }
 
     Grid Row(VoiceNote note)

@@ -122,9 +122,9 @@ Los parámetros y las respuestas van en `snake_case`. Un preset viaja con las cl
     "space": {"available_bytes": 0, "estimated_minutes": 0, "is_low": false}
   },
   "project": {"name": "", "country": "", "preview": null, "last": null, "suggestions": []},
-  "last_session": {"path": "…", "completed": true, "project": null, "can_retitle": false},
+  "last_session": {"path": "…", "completed": true, "project": null, "can_retitle": false, "summary": null},
   "unfinished": ["…"],
-  "message": {"error": null, "notice": null},
+  "message": {"error": null, "obstacle": null, "notice": null},
   "monitor": {"running": false, "listening": false, "notes": [], "testing": false, "test_result": null, "suggested_gain_db": null},
   "notes": {
     "phase": "idle|capturing|saving", "id": null, "mode": "toggle|hold", "started_ms_ago": null, "live_text": "",
@@ -203,6 +203,8 @@ Completa lo anterior; no cambia nada de lo que dice.
 - **`state`.** Un `since` que este motor todavía no tiene (el de otro proceso) contesta ya, como 0. Al cerrar, las esperas se sueltan.
 - **Nulos.** `last_session` es `null` si no hay ninguna; `library.space`, hasta la primera medida o con el disco desconectado; `recording.screen`, `epoch_us`, `session_id` y `session_path`, fuera de una grabación. `epoch_us` son µs desde 1970 (precisión de ms). `sample_rate` e `input_channels` son 0 si Windows no los dice.
 - **Proyectos.** `project.last` y `last_session.project` son `{"name", "country"}`. El de la sesión es el que esté escrito al detener, como en la Mac: se puede escribir mientras graba. Sin país se guarda sin proyecto, y `message.notice` lo dice. La siguiente empieza sin proyecto.
+- **La sesión guardada.** `last_session.summary` es `{"seconds", "files": [{"kind", "title", "name"}], "warnings": [texto], "failure": texto o null}`, de la que se acaba de grabar; `null` en la que se leyó al abrir. Dice lo que hay en cada archivo, así que `message.notice` ya no lo repite.
+- **Lo que impide grabar.** `message.obstacle` es el código de `message.error` cuando la persona lo puede arreglar: `source_missing` (el preset graba una ventana y no hay ninguna elegida), `microphone_missing` (el elegido no está conectado y hay otros), `microphone_blocked` o `no_microphone`. Se comprueba antes de la cuenta atrás. Se va con el error, o al cambiar el preset.
 - **Con poco espacio,** `available_bytes` y `estimated_minutes` van dentro de `error`, junto a `code` y `message`.
 - **`recording_toggle`** nunca falla por la fase ni por el espacio: lo que impide grabar va en `message`, y con poco espacio un segundo toque antes de 4 s graba (`confirming_low_space`, y `confirming_source` con quién lo pidió).
 - **`recording_stop`** en la cuenta atrás la cancela; mientras abre o cierra no hace nada; en reposo da `not_recording`, igual que `marker_add` fuera de `recording`.
@@ -212,7 +214,7 @@ Completa lo anterior; no cambia nada de lo que dice.
 - **`hotkeys_set {keys: [{code, mods}]}`** dice los atajos globales que tiene la interfaz, para que no queden en `events.ndjson`: `code` es la tecla virtual y `mods` usa `ctrl`, `shift`, `opt`, `cmd`. Sin llamarlo son Ctrl+Mayús+9 y Ctrl+Mayús+8.
 - **`serve --app-version <versión>`** (opcional) es la versión de la app en los manifests, la señal y el registro; sin él, la del motor. **`--hidden true`** (opcional) dice que la app abrió sin ventana, para una acción de la página de la suite: hasta el primer `controller_focus` no toma la página del controlador.
 - **Escena.** `scene.ndjson` anota sólo los cambios hechos mientras se graba, como en la Mac: la escena del principio no lleva línea.
-- **Códigos propios:** `invalid_params`, `unknown_method`, `not_available`, `busy`, `closing`, `not_recording`, `not_running` (medidores apagados), `low_space`, `presets_unreadable`, `not_found`, `last_preset`, `folder_unavailable`, `internal_error`. Los demás son los del crate que falla (`invalid_preset`, `invalid_project`, `volume_unavailable`, `unknown_setting`, `invalid_setting`…).
+- **Códigos propios:** `invalid_params`, `unknown_method`, `not_available`, `busy`, `closing`, `not_recording`, `not_running` (medidores apagados), `low_space`, `presets_unreadable`, `not_found`, `source_missing`, `microphone_missing`, `last_preset`, `folder_unavailable`, `internal_error`. Los demás son los del crate que falla (`invalid_preset`, `invalid_project`, `volume_unavailable`, `unknown_setting`, `invalid_setting`…).
 
 ### 5.8 Formas de notas, controlador, luces, escena y nüün
 

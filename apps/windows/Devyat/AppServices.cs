@@ -29,9 +29,16 @@ public sealed class AppServices
     /// <summary>A window of devyat came to the front: the page of the controller follows it.</summary>
     public async void TellInFront()
     {
+        Platform.Updates.Look(State);
         try { await Client.ControllerFocusAsync(); }
         // Without an engine there is no controller either.
         catch (Exception error) when (error is EngineException or OperationCanceledException) { }
+    }
+
+    /// <summary>Takes away the error or the notice that is shown, whoever said it.</summary>
+    public void DismissMessage(bool isError)
+    {
+        if (isError ? State.DismissError() : State.DismissNotice()) Run(client => client.MessageDismissAsync(isError));
     }
 
     /// <summary>Asks the engine for something from a click. A failure goes to <see cref="DevyatState.ShowError(EngineException)"/>.</summary>

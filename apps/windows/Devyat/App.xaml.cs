@@ -45,7 +45,12 @@ public partial class App : Application, IShell, ITrayActions
     bool isNoteStarting;
     TimeSpan stoppedAt = TimeSpan.MinValue;
     bool wasConfirmingLowSpace;
-    bool isQuitting, isLeaving;
+    /// <summary>What is being recorded is the first session of this library.</summary>
+    bool isFirstSession;
+    /// <summary>The errors are of something that happened with devyat open, not of before.</summary>
+    bool isFollowing;
+    string? toldError;
+    bool isArriving, isQuitting, isLeaving;
 
     public App()
     {
@@ -136,9 +141,12 @@ public partial class App : Application, IShell, ITrayActions
         // Before the engine starts: its first state is not lost.
         attached = State.Attach(host);
         _ = StartEngineAsync(host);
+        isArriving = true;
         Open(Program.Arrival);
+        isArriving = false;
         // The suite's agent: an older one is updated, and without one Configuración offers it.
         SuiteServices.Of(services).Start();
+        Updates.Look(State);
     }
 
     /// <summary>What the project says, for the engine's log and «Acerca de».</summary>
@@ -158,7 +166,7 @@ public partial class App : Application, IShell, ITrayActions
 
     // What opens it
 
-    /// <summary>The first arrival. By hand, it shows Configuración, as the Mac's.</summary>
+    /// <summary>The first arrival. By hand, it shows Configuración; before anything was recorded, its panel. As the Mac's.</summary>
     void Open(Arrival arrival)
     {
         if (Storage.IsQa && Environment.GetEnvironmentVariable("DEVYAT_QA_OPEN") is { Length: > 0 } asked)
@@ -182,8 +190,23 @@ public partial class App : Application, IShell, ITrayActions
             case Arrival.Notice notice when SessionNotices.Folder(notice.Target) is { } folder: Reveal(folder); break;
             // One of the panel, or a session that is not there any more.
             case Arrival.Notice: OpenPanel(); break;
-            default: OpenSettings(); break;
+            default: Introduce(); break;
         }
+    }
+
+    /// <summary>
+    /// Somebody opened devyat. The first time, the panel with what to record: Configuración would be a wall of options. Whether
+    /// it is, the engine knows; without one, <see cref="StartEngineAsync"/> shows why.
+    /// </summary>
+    void Introduce()
+    {
+        if (isArriving && !State.IsConnected)
+        {
+            WhenConnected(() => { if (!isLeaving && panel?.IsOpen != true) Introduce(); });
+            return;
+        }
+        if (State.IsConnected && State.LastSession is null) OpenPanel();
+        else OpenSettings();
     }
 
     void OpenForQa(string asked)
@@ -195,10 +218,26 @@ public partial class App : Application, IShell, ITrayActions
             case "scene": WhenConnected(ToggleSceneWindow); break;
             case "note": WhenConnected(ToggleNote); break;
             case "record": WhenConnected(() => TogglePrimary(ActionSources.Menu)); break;
+            case "record-short": WhenConnected(RecordShort); break;
             case "record-note": WhenConnected(() => RecordWithNote(outlives: false)); break;
             case "record-note-after": WhenConnected(() => RecordWithNote(outlives: true)); break;
             default: OpenSettings(SettingsPages.Find(asked)?.Key); break;
         }
+    }
+
+    /// <summary>Five seconds, and the panel with what was saved.</summary>
+    async void RecordShort()
+    {
+        TogglePrimary(ActionSources.Menu);
+        while (State.Phase != RecordingPhase.Recording)
+        {
+            if (State.Message.Error is not null) return;
+            await Task.Delay(200);
+        }
+        await Task.Delay(1000);
+        OpenPanel();
+        await Task.Delay(4000);
+        TogglePrimary(ActionSources.Menu);
     }
 
     /// <summary>
@@ -208,7 +247,11 @@ public partial class App : Application, IShell, ITrayActions
     async void RecordWithNote(bool outlives)
     {
         TogglePrimary(ActionSources.Menu);
-        while (State.Phase != RecordingPhase.Recording) await Task.Delay(200);
+        while (State.Phase != RecordingPhase.Recording)
+        {
+            if (State.Message.Error is not null) return;
+            await Task.Delay(200);
+        }
         await Task.Delay(1000);
         ToggleNote();
         await Task.Delay(4000);
@@ -241,6 +284,7 @@ public partial class App : Application, IShell, ITrayActions
                 if (State.IsBusy)
                 {
                     ticking.Start();
+                    isFirstSession = State.LastSession is null;
                     // What records is not the panel: it goes away as it starts, as the Mac's.
                     panel?.Hide();
                 }
@@ -259,7 +303,24 @@ public partial class App : Application, IShell, ITrayActions
             case nameof(DevyatState.Unfinished):
                 TellUnfinished();
                 break;
+            case nameof(DevyatState.Message):
+                TellProblem();
+                break;
+            case nameof(DevyatState.IsConnected):
+                isFollowing = State.IsConnected;
+                break;
         }
+    }
+
+    /// <summary>
+    /// A recording can be asked for with a key or a pad, with nothing of devyat on screen: what stopped it is shown, without
+    /// taking the keyboard.
+    /// </summary>
+    void TellProblem()
+    {
+        var isNew = State.Message.Error is { } error && error != toldError;
+        toldError = State.Message.Error;
+        if (isNew && isFollowing && !State.IsBusy && !Win32.AppInFront()) PresentPanel();
     }
 
     void OnHappened(EngineEvent one)
@@ -272,6 +333,8 @@ public partial class App : Application, IShell, ITrayActions
             case EngineEvent.Saved:
                 if (SessionNotices.From(one) is { } notice) Notifier.Show(notice);
                 if (one.Reveal && one.Path is { Length: > 0 } path && !isLeaving && !sessionEnd.IsEnding) Reveal(path);
+                // The first one is shown, so it is known where it went; so is any that ended badly.
+                if ((isFirstSession || one.Failed) && !Win32.AppInFront()) PresentPanel();
                 break;
             case EngineEvent.Open:
                 OpenSettings(one.Page);
@@ -434,13 +497,22 @@ public partial class App : Application, IShell, ITrayActions
         if (!isLeaving) Panel.Show(tray?.Bounds);
     }
 
+    /// <summary>Beside the icon without taking the keyboard: nobody asked for it.</summary>
+    void PresentPanel()
+    {
+        if (!isLeaving && !isQuitting && !sessionEnd.IsEnding) Panel.Show(tray?.Bounds, isQuiet: true);
+    }
+
     public async void PickRegion()
     {
         if (State.IsBusy || isQuitting) return;
+        // The panel steps aside meanwhile, and comes back.
+        var wasOpen = panel?.IsOpen == true;
         panel?.Hide();
         try { await RegionPicker.PickAsync(services); }
         catch (OperationCanceledException) { }
         catch (EngineException error) { Fail(error); }
+        if (wasOpen) OpenPanel();
     }
 
     public void TogglePrimary(string source)

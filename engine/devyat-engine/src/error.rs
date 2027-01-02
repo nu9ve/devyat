@@ -33,6 +33,18 @@ pub mod code {
     /// `presets.json` does not read; `library_reset_presets` makes it again.
     pub const PRESETS_UNREADABLE: &str = "presets_unreadable";
     pub const NOT_FOUND: &str = "not_found";
+    /// The preset records a window and none is chosen.
+    pub const SOURCE_MISSING: &str = "source_missing";
+    /// The input of the preset is not connected, and there are others.
+    pub const MICROPHONE_MISSING: &str = "microphone_missing";
+    pub use devyat_capture::audio::code::{MICROPHONE_BLOCKED, NO_MICROPHONE};
+    /// What the person can fix from the panel: the `obstacle` of the state.
+    pub const OBSTACLES: &[&str] = &[
+        SOURCE_MISSING,
+        MICROPHONE_MISSING,
+        MICROPHONE_BLOCKED,
+        NO_MICROPHONE,
+    ];
     pub const LAST_PRESET: &str = "last_preset";
     pub const FOLDER_UNAVAILABLE: &str = "folder_unavailable";
     pub const INTERNAL: &str = "internal_error";

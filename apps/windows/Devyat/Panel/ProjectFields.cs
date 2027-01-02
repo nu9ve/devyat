@@ -10,7 +10,8 @@ using Devyat.Core;
 namespace Devyat.IconPanel;
 
 /// <summary>
-/// The project and the country of the session, also of the one that is recording: they count until it stops. What is typed
+/// The project of the session, also of the one that is recording: it counts until it stops. Its country is asked for once it has
+/// a name. What is typed
 /// goes to the engine a moment after the last letter, and before anything that uses it (<see cref="FlushAsync"/>); the
 /// engine's own text never replaces what somebody is writing.
 /// </summary>
@@ -21,11 +22,10 @@ sealed class ProjectFields
     static readonly TimeSpan Patience = TimeSpan.FromSeconds(2);
 
     readonly AppServices services;
-    readonly TextBox name = new() { PlaceholderText = "Proyecto (opcional)", MinWidth = 0 };
+    readonly TextBox name = new() { PlaceholderText = "Opcional", MinWidth = 0 };
     readonly TextBox country = new() { PlaceholderText = "País", MinWidth = 0, MaxLength = 8 };
     readonly TextBlock hint = UI.Text("", TextRole.Muted, 12);
-    readonly DropDownButton suggestions = new() { Content = "Sugerencias", FontSize = 12, Padding = new Thickness(8, 2, 8, 2) };
-    readonly NuButton retitle;
+    readonly DropDownButton suggestions = new() { Padding = new Thickness(6, 4, 6, 4), MinWidth = 0, BorderThickness = new Thickness(0) };
     readonly DispatcherQueueTimer pause;
     /// <summary>What the fields had when they and the engine last agreed.</summary>
     (string Name, string Country) agreed = ("", "");
@@ -34,7 +34,7 @@ sealed class ProjectFields
     Task sending = Task.CompletedTask;
     IReadOnlyList<string> offered = [];
 
-    public ProjectFields(AppServices services, Action askRetitle)
+    public ProjectFields(AppServices services)
     {
         this.services = services;
         foreach (var field in new[] { name, country })
@@ -45,26 +45,28 @@ sealed class ProjectFields
         }
         AutomationProperties.SetName(name, "Proyecto, opcional");
         AutomationProperties.SetName(country, "País");
-        hint.TextWrapping = TextWrapping.NoWrap;
-        hint.TextTrimming = TextTrimming.CharacterEllipsis;
-        hint.VerticalAlignment = VerticalAlignment.Center;
-        suggestions.FontFamily = ThemeService.Current.UiFont;
-        AutomationProperties.SetName(suggestions, "Sugerencias de proyecto");
-        retitle = UI.Button("Poner proyecto a la última sesión…", askRetitle);
+        AutomationProperties.SetName(suggestions, "Proyectos conocidos");
+        ToolTipService.SetToolTip(suggestions, "Proyectos conocidos");
         pause = services.Dispatcher.CreateTimer();
         pause.Interval = Pause;
         pause.IsRepeating = false;
         pause.Tick += (_, _) => _ = FlushAsync();
-        Root = UI.Column(6,
-            UI.Columns((name, new GridLength(1, GridUnitType.Star)), (country, new GridLength(72))),
-            UI.Columns((hint, new GridLength(1, GridUnitType.Star)), (suggestions, GridLength.Auto)),
-            retitle);
+        var title = UI.Text("Proyecto");
+        title.VerticalAlignment = suggestions.VerticalAlignment = VerticalAlignment.Center;
+        AutomationProperties.SetAccessibilityView(title, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        country.Width = 64;
+        var row = UI.Columns((title, GridLength.Auto), (name, new GridLength(1, GridUnitType.Star)), (country, GridLength.Auto), (suggestions, GridLength.Auto));
+        // Of each one and not of the row, so those that are not shown leave none.
+        name.Margin = country.Margin = suggestions.Margin = new Thickness(10, 0, 0, 0);
+        row.ColumnSpacing = 0;
+        Root = UI.Column(4, row, hint);
     }
 
     public FrameworkElement Root { get; }
 
     void Edited()
     {
+        ShowCountry();
         // WinUI tells it also of what is written from here, and later.
         if ((name.Text, country.Text) == agreed) return;
         isEdited = true;
@@ -102,21 +104,16 @@ sealed class ProjectFields
         var canEdit = state.IsConnected && state.Phase is not (RecordingPhase.Preparing or RecordingPhase.Stopping);
         name.IsEnabled = country.IsEnabled = suggestions.IsEnabled = canEdit;
         Follow((project.Name, project.Country), isOpening);
-        if (hint.Text != state.ProjectHint)
-        {
-            hint.Text = state.ProjectHint;
-            ToolTipService.SetToolTip(hint, state.ProjectHint);
-        }
+        ShowCountry();
+        // Both from the same moment: while somebody types, the engine still has the one before.
+        var isTyping = isEdited || !sending.IsCompleted || (name.Text, country.Text) != (project.Name, project.Country);
+        if (!isTyping) PanelUI.Write(hint, name.Text.Trim().Length > 0 && project.Preview is null ? "Escribe proyecto y país (MX) con letras o números." : null);
+        ToolTipService.SetToolTip(name, project.Preview is { } folder ? $"La carpeta se llamará {folder}" : "La carpeta de la grabación llevará su nombre");
         if (!ReferenceEquals(offered, project.Suggestions)) Offer(project.Suggestions);
         suggestions.Visibility = offered.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        retitle.Visibility = state.RetitleText is null ? Visibility.Collapsed : Visibility.Visible;
-        if (state.RetitleText is { } text && retitle.Content is TextBlock label && label.Text != text)
-        {
-            label.Text = text;
-            AutomationProperties.SetName(retitle, text);
-            ToolTipService.SetToolTip(retitle, text);
-        }
     }
+
+    void ShowCountry() => PanelUI.Show(country, name.Text.Length > 0);
 
     void Follow((string Name, string Country) engine, bool isOpening)
     {

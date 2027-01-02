@@ -10,78 +10,18 @@ namespace Devyat.Settings.Parts;
 /// <summary>One of a list, in a drop-down. The list may change while it is in view.</summary>
 public sealed class ChoiceRow<T> : SettingRow
 {
-    readonly ComboBox box;
-    IReadOnlyList<(T Value, string Title)> options = [];
-    int selected = -1;
-    bool isFilling;
-    (IReadOnlyList<(T, string)> Options, T Value)? waiting;
+    readonly ChoiceBox<T> choices;
 
     public ChoiceRow(string label, Action<T> changed, IEnumerable<(T Value, string Title)>? options = null, string? help = null, string? info = null)
         : this(label, new ComboBox { MinWidth = 180, MaxWidth = 300 }, changed, options, help, info) { }
 
     ChoiceRow(string label, ComboBox box, Action<T> changed, IEnumerable<(T, string)>? options, string? help, string? info)
-        : base(label, box, help, info)
-    {
-        this.box = box;
-        box.FontFamily = ThemeService.Current.UiFont;
-        if (options is not null) Fill(options.ToArray());
-        box.SelectionChanged += (_, _) =>
-        {
-            if (isFilling || box.SelectedIndex < 0 || box.SelectedIndex == selected) return;
-            selected = box.SelectedIndex;
-            changed(this.options[selected].Value);
-        };
-        // A list that changes under the pointer would choose another thing.
-        box.DropDownClosed += (_, _) =>
-        {
-            if (waiting is not { } next) return;
-            waiting = null;
-            Set(next.Options, next.Value);
-        };
-    }
+        : base(label, box, help, info) => choices = new(box, changed, options);
 
-    public void Set(T value)
-    {
-        var index = IndexOf(value);
-        selected = index;
-        isFilling = true;
-        box.SelectedIndex = index;
-        isFilling = false;
-    }
+    public void Set(T value) => choices.Set(value);
 
     /// <summary>Another list with what is chosen in it.</summary>
-    public void Set(IReadOnlyList<(T Value, string Title)> list, T value)
-    {
-        waiting = null;
-        if (!options.SequenceEqual(list))
-        {
-            if (box.IsDropDownOpen) { waiting = (list, value); return; }
-            Fill(list);
-        }
-        Set(value);
-    }
-
-    int IndexOf(T value)
-    {
-        for (var index = 0; index < options.Count; index++)
-            if (EqualityComparer<T>.Default.Equals(options[index].Value, value)) return index;
-        return -1;
-    }
-
-    void Fill(IReadOnlyList<(T Value, string Title)> list)
-    {
-        options = list;
-        isFilling = true;
-        box.Items.Clear();
-        foreach (var (_, title) in list)
-        {
-            var item = new ComboBoxItem { Content = title };
-            // Long names of windows are cut; the whole one is in the tooltip.
-            if (title.Length > 36) ToolTipService.SetToolTip(item, title);
-            box.Items.Add(item);
-        }
-        isFilling = false;
-    }
+    public void Set(IReadOnlyList<(T Value, string Title)> list, T value) => choices.Set(list, value);
 }
 
 /// <summary>One of two to four, all in view. One tab stop; the arrows go between them.</summary>

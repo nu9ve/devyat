@@ -14,6 +14,8 @@ public sealed class OverlayManager : IDisposable
     ClockOverlay? clock;
     GuideOverlay? guide;
     NoteBubbleOverlay? note;
+    readonly WaveBars voice = new(WaveBars.OfRecording, VoiceBars.RecordingTop);
+    IDisposable? listening;
     IReadOnlyList<OverlayDisplay> displays = [];
     /// <summary>The preset this recording started with: another can be chosen meanwhile.</summary>
     RecordingPreset? recorded;
@@ -121,6 +123,28 @@ public sealed class OverlayManager : IDisposable
         if (kind == RecordingOverlayKind.Clock && ClockDisplay(preset) is { } display)
             (clock ??= new(services)).Show(display, status, isCapturing);
         else clock?.Hide();
+        Listen(kind != RecordingOverlayKind.None && phase == RecordingPhase.Recording && preset.MicrophoneEnabled);
+    }
+
+    /// <summary>The level of the voice, only while there is something to draw it on.</summary>
+    void Listen(bool on)
+    {
+        if (on == listening is not null) return;
+        if (on)
+        {
+            listening = services.Levels.Subscribe(now =>
+            {
+                voice.Push(now.MicrophoneDb);
+                clock?.Hear(voice.Values);
+                guide?.Hear(voice.Values);
+            });
+            return;
+        }
+        listening?.Dispose();
+        listening = null;
+        voice.Clear();
+        clock?.Hear(null);
+        guide?.Hear(null);
     }
 
     /// <summary>The display that is recorded, or the one with the window that is.</summary>
@@ -156,6 +180,7 @@ public sealed class OverlayManager : IDisposable
     {
         if (isDisposed) return;
         isDisposed = true;
+        listening?.Dispose();
         services.State.PropertyChanged -= OnState;
         OverlayUi.Theme.Changed -= OnTheme;
         guide?.EndSession();

@@ -85,7 +85,7 @@ fn a_recording_goes_through_its_phases_and_is_saved() {
     assert_eq!(saved["path"], view["last_session"]["path"]);
     assert_eq!(saved["failed"], false);
     assert_eq!(saved["reveal"], false);
-    assert_eq!(saved["detail"], "1:05 · screen.mp4");
+    assert_eq!(saved["detail"], "1:05 · Pantalla");
     // It is on disk before the phase says it is over.
     assert_eq!(rig.saved_library()["lastSessionPath"], saved["path"]);
 }
@@ -193,6 +193,50 @@ fn a_capture_that_does_not_start_leaves_it_at_rest() {
 }
 
 #[test]
+fn what_would_stop_it_is_said_before_the_countdown() {
+    let rig = Rig::new();
+    let toggle = |code: &str| {
+        rig.ask("recording_toggle", json!({"source": "panel"}));
+        let message = rig.engine.view()["message"].clone();
+        assert_eq!(message["obstacle"], code, "{message}");
+        assert!(message["error"].is_string());
+        assert_eq!(rig.refused("recording_start", json!({})), code);
+    };
+    rig.preset(|preset| preset["microphoneEnabled"] = json!(true));
+    rig.fake.blocks_microphone.store(true, SeqCst);
+    toggle("microphone_blocked");
+    rig.fake.blocks_microphone.store(false, SeqCst);
+    lock(&rig.fake.microphones).clear();
+    toggle("no_microphone");
+    *lock(&rig.fake.microphones) = vec!["mic"];
+    rig.preset(|preset| preset["microphoneDeviceID"] = json!("otro"));
+    toggle("microphone_missing");
+    rig.preset(|preset| preset["captureMode"] = json!("window"));
+    toggle("source_missing");
+    // The change that may be the fix takes the message away.
+    rig.preset(|preset| {
+        preset["captureMode"] = json!("display");
+        preset["microphoneEnabled"] = json!(false);
+    });
+    let message = rig.engine.view()["message"].clone();
+    assert_eq!(message["error"], Value::Null);
+    assert_eq!(message["obstacle"], Value::Null);
+    assert!(rig.cues().is_empty());
+    rig.fake.blocks_microphone.store(true, SeqCst);
+    rig.record();
+    rig.stop();
+}
+
+#[test]
+fn a_microphone_that_goes_during_the_countdown_has_its_fix_too() {
+    let rig = Rig::new();
+    *lock(&rig.fake.start_error) = Some(Error::new("no_microphone", "No hay micrófono."));
+    rig.ask("recording_start", json!({}));
+    rig.until("el error", |state| state.is_idle() && state.error.is_some());
+    assert_eq!(rig.engine.view()["message"]["obstacle"], "no_microphone");
+}
+
+#[test]
 fn a_capture_that_fails_is_closed_and_told() {
     let rig = Rig::new();
     rig.record();
@@ -241,10 +285,9 @@ fn what_a_whole_session_could_not_make_is_a_warning() {
     rig.stop();
     let view = rig.engine.view();
     assert_eq!(view["message"]["error"], Value::Null);
-    let notice = view["message"]["notice"].as_str().unwrap();
-    assert!(
-        notice.contains("No se generó el archivo de voz."),
-        "{notice}"
+    assert_eq!(
+        view["last_session"]["summary"]["warnings"],
+        json!(["No se generó el archivo de voz."])
     );
     assert_eq!(rig.events("saved")[0]["failed"], false);
 }
@@ -284,11 +327,12 @@ fn markers_and_the_guide_go_in_the_session() {
     assert_eq!(rig.engine.view()["recording"]["markers"], 2);
     assert_eq!(rig.engine.view()["settings"]["camera_guide"], moved);
     rig.stop();
-    let notice = rig.engine.view()["message"]["notice"].clone();
-    assert!(
-        notice.as_str().unwrap().contains("2 marcadores"),
-        "{notice}"
-    );
+    let view = rig.engine.view();
+    let files = view["last_session"]["summary"]["files"].as_array().unwrap();
+    let markers = files.iter().find(|file| file["kind"] == "scene").unwrap();
+    assert_eq!(markers["title"], "2 marcadores");
+    // What was saved is not a notice: the summary has it.
+    assert_eq!(view["message"]["notice"], Value::Null);
 }
 
 #[test]

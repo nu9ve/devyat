@@ -176,24 +176,16 @@ public class StateTests
     [Fact]
     public void SummarizesThePreset()
     {
-        Assert.Equal("Pantalla principal", DevyatText.Source(new RecordingPreset()));
-        Assert.Equal("Pantalla guardada + 1 pantalla(s)", DevyatText.Source(new RecordingPreset { DisplayId = "D", AdditionalDisplayIds = ["E"] }));
-        Assert.Equal("Selecciona una ventana en Configuración", DevyatText.Source(new RecordingPreset { CaptureMode = CaptureMode.Window }));
-        Assert.Equal("Región 1280 × 720 pt", DevyatText.Source(new RecordingPreset { CaptureMode = CaptureMode.Region }));
+        Assert.Equal("1280 × 720 pt", DevyatText.Region(new RecordingPreset().Region.Rect));
 
         var audio = new RecordingPreset { SystemAudioScope = SystemAudioScope.ExcludeApps };
-        Assert.Equal("Todo lo que suena → screen.mp4", DevyatText.SystemAudio(audio));
-        Assert.Equal("Todo excepto: Chrome", DevyatText.SystemAudio(audio with { SystemAudioApps = ["chrome.exe"] }, _ => "Chrome"));
-        Assert.Equal("Sólo: elige apps en Configuración", DevyatText.SystemAudio(audio with { SystemAudioScope = SystemAudioScope.OnlyApps }));
+        Assert.Null(DevyatText.SystemAudio(audio));
+        Assert.Equal("Menos Chrome", DevyatText.SystemAudio(audio with { SystemAudioApps = ["chrome.exe"] }, _ => "Chrome"));
+        Assert.Equal("Ninguna app elegida", DevyatText.SystemAudio(audio with { SystemAudioScope = SystemAudioScope.OnlyApps }));
 
-        Assert.Equal("Todas las entradas · nivel original → mic.wav", DevyatText.Voice(new VoiceProcessing()));
-        Assert.Equal("Entrada 2 mono · ganancia +6.5 dB · limitador → mic.wav",
-            DevyatText.Voice(new VoiceProcessing { Channel = 1, Level = VoiceLevelMode.Manual, GainDb = 6.5 }));
-        Assert.Equal("Todas las entradas · auto a -12 dB → mic.wav",
-            DevyatText.Voice(new VoiceProcessing { Level = VoiceLevelMode.Auto, Limiter = false }));
-
-        Assert.Equal("Teclado, mouse y portapapeles: no se registran", DevyatText.Input(new InputCaptureSettings()));
-        Assert.Equal("atajos · clics/cursor · portapapeles → events.ndjson", DevyatText.Input(new InputCaptureSettings
+        Assert.Null(DevyatText.Input(new InputCaptureSettings()));
+        Assert.Equal("Clics", DevyatText.Input(new InputCaptureSettings { Clicks = true }));
+        Assert.Equal("Atajos, clics, cursor y portapapeles", DevyatText.Input(new InputCaptureSettings
         {
             Keyboard = KeyboardCapture.Shortcuts, Clicks = true, Cursor = true, Clipboard = ClipboardCapture.Names,
         }));
@@ -206,17 +198,72 @@ public class StateTests
         // A no-break space between the number and its unit.
         Assert.Equal("~\\Videos\\devyat · 120\u00A0GB libres · ≈ 340 min", state.SpaceText);
         Assert.False(state.IsSpaceLow);
+        Assert.Equal("Caben ≈ 5 h", state.RoomText);
+        state.Apply(Samples.Update(json => json["library"]!["space"] = new JsonObject { ["available_bytes"] = 1_000_000_000, ["estimated_minutes"] = 40, ["is_low"] = true }));
+        Assert.Equal("Queda poco: ≈ 40 min", state.RoomText);
+        Assert.Null(DevyatText.Room(new SpaceState()));
         Assert.Contains("(≈ 6 min con este preset)", DevyatText.LowSpaceBody("D:\\", new LowSpace(1_200_000_000, 6.9)));
         Assert.Equal("Revisar 1 sesión incompleta…", state.UnfinishedText);
     }
 
     [Fact]
-    public void MetersGoFromMinusSixty()
+    public void AQuietVoiceShowsInTheSmallBars()
     {
-        Assert.Equal(0, MeterMath.Fill(null));
-        Assert.Equal(0.5, MeterMath.Fill(-30));
-        Assert.Equal(1, MeterMath.Fill(6));
-        Assert.Equal(0, MeterMath.Fill(double.NegativeInfinity));
-        Assert.Equal((MeterZone.Clipping, MeterZone.High, MeterZone.Good), (MeterMath.Zone(-2), MeterMath.Zone(-3), MeterMath.Zone(-12)));
+        Assert.Equal((0, 0, 1), (VoiceBars.Fill(null), VoiceBars.Fill(double.NegativeInfinity), VoiceBars.Fill(0)));
+        Assert.InRange(VoiceBars.Fill(-38, VoiceBars.RecordingTop), 0.5, 0.7);
+        Assert.True(VoiceBars.Fill(-38) < 0.5);
+    }
+
+    static void Saved(JsonObject json)
+    {
+        json["last_session"]!["summary"] = new JsonObject
+        {
+            ["seconds"] = 252, ["files"] = new JsonArray(new JsonObject { ["kind"] = "screen", ["title"] = "Pantalla", ["name"] = "screen.mp4" }),
+            ["warnings"] = new JsonArray(), ["failure"] = null,
+        };
+        json["events"] = new JsonArray(new JsonObject { ["seq"] = 8, ["type"] = "saved", ["path"] = "C:\\s", ["detail"] = "4:12 · Pantalla" });
+    }
+
+    [Fact]
+    public void ThePanelShowsOneThingAtATime()
+    {
+        state.Apply(Samples.Update(isFirst: true));
+        Assert.Equal(PanelFace.Ready, state.Face);
+        Assert.False(state.TellLastSession());
+        state.Apply(Samples.Update(json => Recording(json, "countdown")));
+        Assert.Equal(PanelFace.Recording, state.Face);
+        PanelFace? told = null;
+        state.Happened += _ => told = state.Face;
+        state.Apply(Samples.Update(Saved));
+        // Whoever hears that it was saved already finds it here.
+        Assert.Equal((PanelFace.Saved, PanelFace.Saved), (told, state.Face));
+        Assert.Equal("4:12", state.LastSession!.Summary!.Clock);
+        state.SeeSession();
+        Assert.Equal(PanelFace.Ready, state.Face);
+        Assert.True(state.TellLastSession());
+        Assert.Equal(PanelFace.Saved, state.Face);
+        // The next one is another thing.
+        state.Apply(Samples.Update(json => { Saved(json); Recording(json, "preparing"); }));
+        Assert.Equal(PanelFace.Recording, state.Face);
+        state.Apply(Samples.Update(Saved));
+        Assert.Equal(PanelFace.Ready, state.Face);
+    }
+
+    [Fact]
+    public void WhatStopsARecordingGoesWithItsFix()
+    {
+        state.Apply(Samples.Update(isFirst: true));
+        state.Apply(Samples.Update(json => { json["message"]!["error"] = "Falta."; json["message"]!["obstacle"] = RecordingObstacles.NoMicrophone; }));
+        Assert.Equal(RecordingObstacles.NoMicrophone, state.Obstacle);
+        // What the app asked for and did not get goes over it.
+        state.ShowError("Otra cosa.", "busy");
+        Assert.Equal(("Otra cosa.", (string?)null), (state.ErrorText, state.Obstacle));
+        state.ShowError("Elige qué ventana grabar.", RecordingObstacles.SourceMissing);
+        Assert.Equal(RecordingObstacles.SourceMissing, state.Obstacle);
+        state.Apply(Samples.Update());
+        Assert.NotNull(state.Obstacle);
+        // The change that may be the fix takes it away.
+        state.Apply(Samples.Update(json => json["library"]!["presets"]![0]!["windowTitle"] = "Editor"));
+        Assert.Equal((null, null), (state.ErrorText, state.Obstacle));
     }
 }

@@ -8,6 +8,7 @@ use crate::os;
 use devyat_capture::audio::devices::AudioInputs;
 use devyat_capture::audio::monitor::{AudioMonitor, TEST};
 use devyat_capture::audio::note::NoteTaker;
+use devyat_capture::audio::permission::{MicrophoneAccess, microphone_access};
 use devyat_capture::clock::Epoch;
 use devyat_capture::d3d::Device;
 use devyat_capture::geometry::PixelRect;
@@ -167,6 +168,10 @@ impl Devices for Machine {
                 sample_rate: input.format.map_or(0, |format| format.sample_rate),
             })
             .collect())
+    }
+
+    fn is_microphone_blocked(&self) -> bool {
+        microphone_access() == MicrophoneAccess::Blocked
     }
 
     fn preview(&self, preset: &RecordingPreset) -> Result<Picture> {

@@ -86,6 +86,16 @@ static unsafe partial class Win32
     public static partial bool GetCursorPos(out POINT point);
 
     [LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int key);
+
+    /// <summary>A button of the mouse is down now, over any window.</summary>
+    public static bool IsMouseDown()
+    {
+        const int left = 1, right = 2;
+        return GetAsyncKeyState(left) < 0 || GetAsyncKeyState(right) < 0;
+    }
+
+    [LibraryImport("user32.dll")]
     public static partial nint GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
@@ -105,10 +115,6 @@ static unsafe partial class Win32
         _ = GetWindowThreadProcessId(front, out var process);
         return process == (uint)Environment.ProcessId;
     }
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static partial bool AllowSetForegroundWindow(uint process);
 
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int MessageBoxW(nint owner, string text, string title, uint type);
